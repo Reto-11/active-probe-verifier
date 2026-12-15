@@ -1,0 +1,470 @@
+{
+ "T05": {
+  "chars": 14581,
+  "est_tokens": 3645,
+  "stripped": null,
+  "files": [
+   {
+    "path": "shisai_replay/evidence.py",
+    "mode": "excerpt",
+    "lines": 2548,
+    "shown": 173,
+    "spans": 3
+   }
+  ]
+ },
+ "T09": {
+  "chars": 14581,
+  "est_tokens": 3645,
+  "stripped": null,
+  "files": [
+   {
+    "path": "shisai_replay/evidence.py",
+    "mode": "excerpt",
+    "lines": 2548,
+    "shown": 173,
+    "spans": 3
+   }
+  ]
+ },
+ "T20": {
+  "chars": 14581,
+  "est_tokens": 3645,
+  "stripped": null,
+  "files": [
+   {
+    "path": "shisai_replay/evidence.py",
+    "mode": "excerpt",
+    "lines": 2548,
+    "shown": 173,
+    "spans": 3
+   }
+  ]
+ },
+ "T03": {
+  "chars": 11118,
+  "est_tokens": 2779,
+  "stripped": {
+   "shisai_replay/evidence.py": {
+    "comments": 135,
+    "docstrings": 56
+   }
+  },
+  "files": [
+   {
+    "path": "shisai_replay/evidence.py",
+    "mode": "excerpt",
+    "lines": 2075,
+    "shown": 143,
+    "spans": 3
+   }
+  ]
+ },
+ "T08": {
+  "chars": 11118,
+  "est_tokens": 2779,
+  "stripped": {
+   "shisai_replay/evidence.py": {
+    "comments": 135,
+    "docstrings": 56
+   }
+  },
+  "files": [
+   {
+    "path": "shisai_replay/evidence.py",
+    "mode": "excerpt",
+    "lines": 2075,
+    "shown": 143,
+    "spans": 3
+   }
+  ]
+ },
+ "T23": {
+  "chars": 11118,
+  "est_tokens": 2779,
+  "stripped": {
+   "shisai_replay/evidence.py": {
+    "comments": 135,
+    "docstrings": 56
+   }
+  },
+  "files": [
+   {
+    "path": "shisai_replay/evidence.py",
+    "mode": "excerpt",
+    "lines": 2075,
+    "shown": 143,
+    "spans": 3
+   }
+  ]
+ },
+ "T21": {
+  "chars": 11118,
+  "est_tokens": 2779,
+  "stripped": {
+   "shisai_replay/evidence.py": {
+    "comments": 135,
+    "docstrings": 56
+   }
+  },
+  "files": [
+   {
+    "path": "shisai_replay/evidence.py",
+    "mode": "excerpt",
+    "lines": 2075,
+    "shown": 143,
+    "spans": 3
+   }
+  ]
+ },
+ "T24": {
+  "chars": 11118,
+  "est_tokens": 2779,
+  "stripped": {
+   "shisai_replay/evidence.py": {
+    "comments": 135,
+    "docstrings": 56
+   }
+  },
+  "files": [
+   {
+    "path": "shisai_replay/evidence.py",
+    "mode": "excerpt",
+    "lines": 2075,
+    "shown": 143,
+    "spans": 3
+   }
+  ]
+ },
+ "T14": {
+  "chars": 11118,
+  "est_tokens": 2779,
+  "stripped": {
+   "shisai_replay/evidence.py": {
+    "comments": 135,
+    "docstrings": 56
+   }
+  },
+  "files": [
+   {
+    "path": "shisai_replay/evidence.py",
+    "mode": "excerpt",
+    "lines": 2075,
+    "shown": 143,
+    "spans": 3
+   }
+  ]
+ },
+ "T11": {
+  "chars": 13451,
+  "est_tokens": 3362,
+  "stripped": null,
+  "files": [
+   {
+    "path": "shisai_replay/evidence.py",
+    "mode": "excerpt",
+    "lines": 2545,
+    "shown": 170,
+    "spans": 3
+   }
+  ]
+ },
+ "T18": {
+  "chars": 13451,
+  "est_tokens": 3362,
+  "stripped": null,
+  "files": [
+   {
+    "path": "shisai_replay/evidence.py",
+    "mode": "excerpt",
+    "lines": 2545,
+    "shown": 170,
+    "spans": 3
+   }
+  ]
+ },
+ "T02": {
+  "chars": 13451,
+  "est_tokens": 3362,
+  "stripped": null,
+  "files": [
+   {
+    "path": "shisai_replay/evidence.py",
+    "mode": "excerpt",
+    "lines": 2545,
+    "shown": 170,
+    "spans": 3
+   }
+  ]
+ },
+ "T25": {
+  "chars": 11466,
+  "est_tokens": 2866,
+  "stripped": {
+   "shisai_replay/evidence.py": {
+    "comments": 128,
+    "docstrings": 56
+   }
+  },
+  "files": [
+   {
+    "path": "shisai_replay/evidence.py",
+    "mode": "excerpt",
+    "lines": 2079,
+    "shown": 145,
+    "spans": 3
+   }
+  ]
+ },
+ "T13": {
+  "chars": 11466,
+  "est_tokens": 2866,
+  "stripped": {
+   "shisai_replay/evidence.py": {
+    "comments": 128,
+    "docstrings": 56
+   }
+  },
+  "files": [
+   {
+    "path": "shisai_replay/evidence.py",
+    "mode": "excerpt",
+    "lines": 2079,
+    "shown": 145,
+    "spans": 3
+   }
+  ]
+ },
+ "T06": {
+  "chars": 11466,
+  "est_tokens": 2866,
+  "stripped": {
+   "shisai_replay/evidence.py": {
+    "comments": 128,
+    "docstrings": 56
+   }
+  },
+  "files": [
+   {
+    "path": "shisai_replay/evidence.py",
+    "mode": "excerpt",
+    "lines": 2079,
+    "shown": 145,
+    "spans": 3
+   }
+  ]
+ },
+ "T07": {
+  "chars": 11466,
+  "est_tokens": 2866,
+  "stripped": {
+   "shisai_replay/evidence.py": {
+    "comments": 128,
+    "docstrings": 56
+   }
+  },
+  "files": [
+   {
+    "path": "shisai_replay/evidence.py",
+    "mode": "excerpt",
+    "lines": 2079,
+    "shown": 145,
+    "spans": 3
+   }
+  ]
+ },
+ "T26": {
+  "chars": 11466,
+  "est_tokens": 2866,
+  "stripped": {
+   "shisai_replay/evidence.py": {
+    "comments": 128,
+    "docstrings": 56
+   }
+  },
+  "files": [
+   {
+    "path": "shisai_replay/evidence.py",
+    "mode": "excerpt",
+    "lines": 2079,
+    "shown": 145,
+    "spans": 3
+   }
+  ]
+ },
+ "T01": {
+  "chars": 11466,
+  "est_tokens": 2866,
+  "stripped": {
+   "shisai_replay/evidence.py": {
+    "comments": 128,
+    "docstrings": 56
+   }
+  },
+  "files": [
+   {
+    "path": "shisai_replay/evidence.py",
+    "mode": "excerpt",
+    "lines": 2079,
+    "shown": 145,
+    "spans": 3
+   }
+  ]
+ },
+ "T04": {
+  "chars": 10396,
+  "est_tokens": 2599,
+  "stripped": null,
+  "files": [
+   {
+    "path": "shisai_replay/evidence.py",
+    "mode": "excerpt",
+    "lines": 2541,
+    "shown": 118,
+    "spans": 1
+   }
+  ]
+ },
+ "T22": {
+  "chars": 10396,
+  "est_tokens": 2599,
+  "stripped": null,
+  "files": [
+   {
+    "path": "shisai_replay/evidence.py",
+    "mode": "excerpt",
+    "lines": 2541,
+    "shown": 118,
+    "spans": 1
+   }
+  ]
+ },
+ "T15": {
+  "chars": 10396,
+  "est_tokens": 2599,
+  "stripped": null,
+  "files": [
+   {
+    "path": "shisai_replay/evidence.py",
+    "mode": "excerpt",
+    "lines": 2541,
+    "shown": 118,
+    "spans": 1
+   }
+  ]
+ },
+ "T19": {
+  "chars": 8569,
+  "est_tokens": 2142,
+  "stripped": {
+   "shisai_replay/evidence.py": {
+    "comments": 130,
+    "docstrings": 56
+   }
+  },
+  "files": [
+   {
+    "path": "shisai_replay/evidence.py",
+    "mode": "excerpt",
+    "lines": 2073,
+    "shown": 97,
+    "spans": 1
+   }
+  ]
+ },
+ "T16": {
+  "chars": 8569,
+  "est_tokens": 2142,
+  "stripped": {
+   "shisai_replay/evidence.py": {
+    "comments": 130,
+    "docstrings": 56
+   }
+  },
+  "files": [
+   {
+    "path": "shisai_replay/evidence.py",
+    "mode": "excerpt",
+    "lines": 2073,
+    "shown": 97,
+    "spans": 1
+   }
+  ]
+ },
+ "T17": {
+  "chars": 8569,
+  "est_tokens": 2142,
+  "stripped": {
+   "shisai_replay/evidence.py": {
+    "comments": 130,
+    "docstrings": 56
+   }
+  },
+  "files": [
+   {
+    "path": "shisai_replay/evidence.py",
+    "mode": "excerpt",
+    "lines": 2073,
+    "shown": 97,
+    "spans": 1
+   }
+  ]
+ },
+ "T27": {
+  "chars": 8569,
+  "est_tokens": 2142,
+  "stripped": {
+   "shisai_replay/evidence.py": {
+    "comments": 130,
+    "docstrings": 56
+   }
+  },
+  "files": [
+   {
+    "path": "shisai_replay/evidence.py",
+    "mode": "excerpt",
+    "lines": 2073,
+    "shown": 97,
+    "spans": 1
+   }
+  ]
+ },
+ "T12": {
+  "chars": 8569,
+  "est_tokens": 2142,
+  "stripped": {
+   "shisai_replay/evidence.py": {
+    "comments": 130,
+    "docstrings": 56
+   }
+  },
+  "files": [
+   {
+    "path": "shisai_replay/evidence.py",
+    "mode": "excerpt",
+    "lines": 2073,
+    "shown": 97,
+    "spans": 1
+   }
+  ]
+ },
+ "T10": {
+  "chars": 8569,
+  "est_tokens": 2142,
+  "stripped": {
+   "shisai_replay/evidence.py": {
+    "comments": 130,
+    "docstrings": 56
+   }
+  },
+  "files": [
+   {
+    "path": "shisai_replay/evidence.py",
+    "mode": "excerpt",
+    "lines": 2073,
+    "shown": 97,
+    "spans": 1
+   }
+  ]
+ }
+}

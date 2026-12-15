@@ -1,0 +1,300 @@
+{"tag": "lobo:A", "seed": 0, "epoch": 1, "train_loss": 0.7071}
+{"tag": "lobo:A", "seed": 0, "epoch": 2, "train_loss": 0.6999}
+{"tag": "lobo:A", "seed": 0, "epoch": 3, "train_loss": 0.7196}
+{"tag": "lobo:A", "seed": 0, "epoch": 4, "train_loss": 0.6989}
+{"tag": "lobo:A", "seed": 0, "epoch": 5, "train_loss": 0.6973}
+{"tag": "lobo:A", "seed": 0, "epoch": 6, "train_loss": 0.6838}
+{"tag": "lobo:A", "seed": 0, "epoch": 7, "train_loss": 0.6813}
+{"tag": "lobo:A", "seed": 0, "epoch": 8, "train_loss": 0.6788}
+{"tag": "lobo:A", "seed": 0, "epoch": 9, "train_loss": 0.6803}
+{"tag": "lobo:A", "seed": 0, "epoch": 10, "train_loss": 0.6656, "train_acc": 0.7273, "val_acc": 0.5714}
+{"tag": "lobo:A", "seed": 0, "epoch": 11, "train_loss": 0.6599}
+{"tag": "lobo:A", "seed": 0, "epoch": 12, "train_loss": 0.6544}
+{"tag": "lobo:A", "seed": 0, "epoch": 13, "train_loss": 0.6466}
+{"tag": "lobo:A", "seed": 0, "epoch": 14, "train_loss": 0.6384}
+{"tag": "lobo:A", "seed": 0, "epoch": 15, "train_loss": 0.6283}
+{"tag": "lobo:A", "seed": 0, "epoch": 16, "train_loss": 0.6164}
+{"tag": "lobo:A", "seed": 0, "epoch": 17, "train_loss": 0.6162}
+{"tag": "lobo:A", "seed": 0, "epoch": 18, "train_loss": 0.6051}
+{"tag": "lobo:A", "seed": 0, "epoch": 19, "train_loss": 0.6142}
+{"tag": "lobo:A", "seed": 0, "epoch": 20, "train_loss": 0.6241, "train_acc": 0.7727, "val_acc": 0.2857}
+{"tag": "lobo:A", "seed": 0, "epoch": 21, "train_loss": 0.565}
+{"tag": "lobo:A", "seed": 0, "epoch": 22, "train_loss": 0.551}
+{"tag": "lobo:A", "seed": 0, "epoch": 23, "train_loss": 0.5592}
+{"tag": "lobo:A", "seed": 0, "epoch": 24, "train_loss": 0.5627}
+{"tag": "lobo:A", "seed": 0, "epoch": 25, "train_loss": 0.5326}
+{"tag": "lobo:A", "seed": 0, "epoch": 26, "train_loss": 0.5211}
+{"tag": "lobo:A", "seed": 0, "epoch": 27, "train_loss": 0.5069}
+{"tag": "lobo:A", "seed": 0, "epoch": 28, "train_loss": 0.49}
+{"tag": "lobo:A", "seed": 0, "epoch": 29, "train_loss": 0.4969}
+{"tag": "lobo:A", "seed": 0, "epoch": 30, "train_loss": 0.4658, "train_acc": 0.8182, "val_acc": 0.4286}
+{"tag": "lobo:A", "seed": 1, "epoch": 1, "train_loss": 0.7018}
+{"tag": "lobo:A", "seed": 1, "epoch": 2, "train_loss": 0.7039}
+{"tag": "lobo:A", "seed": 1, "epoch": 3, "train_loss": 0.6942}
+{"tag": "lobo:A", "seed": 1, "epoch": 4, "train_loss": 0.6916}
+{"tag": "lobo:A", "seed": 1, "epoch": 5, "train_loss": 0.7014}
+{"tag": "lobo:A", "seed": 1, "epoch": 6, "train_loss": 0.6808}
+{"tag": "lobo:A", "seed": 1, "epoch": 7, "train_loss": 0.6769}
+{"tag": "lobo:A", "seed": 1, "epoch": 8, "train_loss": 0.6754}
+{"tag": "lobo:A", "seed": 1, "epoch": 9, "train_loss": 0.6677}
+{"tag": "lobo:A", "seed": 1, "epoch": 10, "train_loss": 0.6577, "train_acc": 0.5, "val_acc": 0.7143}
+{"tag": "lobo:A", "seed": 1, "epoch": 11, "train_loss": 0.6604}
+{"tag": "lobo:A", "seed": 1, "epoch": 12, "train_loss": 0.6534}
+{"tag": "lobo:A", "seed": 1, "epoch": 13, "train_loss": 0.6471}
+{"tag": "lobo:A", "seed": 1, "epoch": 14, "train_loss": 0.6637}
+{"tag": "lobo:A", "seed": 1, "epoch": 15, "train_loss": 0.6515}
+{"tag": "lobo:A", "seed": 1, "epoch": 16, "train_loss": 0.6406}
+{"tag": "lobo:A", "seed": 1, "epoch": 17, "train_loss": 0.6565}
+{"tag": "lobo:A", "seed": 1, "epoch": 18, "train_loss": 0.6313}
+{"tag": "lobo:A", "seed": 1, "epoch": 19, "train_loss": 0.6311}
+{"tag": "lobo:A", "seed": 1, "epoch": 20, "train_loss": 0.6259, "train_acc": 0.7273, "val_acc": 0.4286}
+{"tag": "lobo:A", "seed": 1, "epoch": 21, "train_loss": 0.6066}
+{"tag": "lobo:A", "seed": 1, "epoch": 22, "train_loss": 0.6085}
+{"tag": "lobo:A", "seed": 1, "epoch": 23, "train_loss": 0.6104}
+{"tag": "lobo:A", "seed": 1, "epoch": 24, "train_loss": 0.5854}
+{"tag": "lobo:A", "seed": 1, "epoch": 25, "train_loss": 0.589}
+{"tag": "lobo:A", "seed": 1, "epoch": 26, "train_loss": 0.5848}
+{"tag": "lobo:A", "seed": 1, "epoch": 27, "train_loss": 0.574}
+{"tag": "lobo:A", "seed": 1, "epoch": 28, "train_loss": 0.5963}
+{"tag": "lobo:A", "seed": 1, "epoch": 29, "train_loss": 0.5551}
+{"tag": "lobo:A", "seed": 1, "epoch": 30, "train_loss": 0.5651, "train_acc": 0.8182, "val_acc": 0.2857}
+{"tag": "lobo:A", "seed": 2, "epoch": 1, "train_loss": 0.709}
+{"tag": "lobo:A", "seed": 2, "epoch": 2, "train_loss": 0.712}
+{"tag": "lobo:A", "seed": 2, "epoch": 3, "train_loss": 0.692}
+{"tag": "lobo:A", "seed": 2, "epoch": 4, "train_loss": 0.7069}
+{"tag": "lobo:A", "seed": 2, "epoch": 5, "train_loss": 0.6982}
+{"tag": "lobo:A", "seed": 2, "epoch": 6, "train_loss": 0.6901}
+{"tag": "lobo:A", "seed": 2, "epoch": 7, "train_loss": 0.6811}
+{"tag": "lobo:A", "seed": 2, "epoch": 8, "train_loss": 0.6772}
+{"tag": "lobo:A", "seed": 2, "epoch": 9, "train_loss": 0.6941}
+{"tag": "lobo:A", "seed": 2, "epoch": 10, "train_loss": 0.6786, "train_acc": 0.5, "val_acc": 0.7143}
+{"tag": "lobo:A", "seed": 2, "epoch": 11, "train_loss": 0.6709}
+{"tag": "lobo:A", "seed": 2, "epoch": 12, "train_loss": 0.6657}
+{"tag": "lobo:A", "seed": 2, "epoch": 13, "train_loss": 0.666}
+{"tag": "lobo:A", "seed": 2, "epoch": 14, "train_loss": 0.6618}
+{"tag": "lobo:A", "seed": 2, "epoch": 15, "train_loss": 0.6537}
+{"tag": "lobo:A", "seed": 2, "epoch": 16, "train_loss": 0.6607}
+{"tag": "lobo:A", "seed": 2, "epoch": 17, "train_loss": 0.6484}
+{"tag": "lobo:A", "seed": 2, "epoch": 18, "train_loss": 0.6346}
+{"tag": "lobo:A", "seed": 2, "epoch": 19, "train_loss": 0.627}
+{"tag": "lobo:A", "seed": 2, "epoch": 20, "train_loss": 0.6243, "train_acc": 0.7273, "val_acc": 0.4286}
+{"tag": "lobo:A", "seed": 2, "epoch": 21, "train_loss": 0.6133}
+{"tag": "lobo:A", "seed": 2, "epoch": 22, "train_loss": 0.6011}
+{"tag": "lobo:A", "seed": 2, "epoch": 23, "train_loss": 0.608}
+{"tag": "lobo:A", "seed": 2, "epoch": 24, "train_loss": 0.6113}
+{"tag": "lobo:A", "seed": 2, "epoch": 25, "train_loss": 0.6186}
+{"tag": "lobo:A", "seed": 2, "epoch": 26, "train_loss": 0.5934}
+{"tag": "lobo:A", "seed": 2, "epoch": 27, "train_loss": 0.5677}
+{"tag": "lobo:A", "seed": 2, "epoch": 28, "train_loss": 0.579}
+{"tag": "lobo:A", "seed": 2, "epoch": 29, "train_loss": 0.5379}
+{"tag": "lobo:A", "seed": 2, "epoch": 30, "train_loss": 0.5492, "train_acc": 0.7727, "val_acc": 0.4286}
+{"tag": "lobo:K", "seed": 0, "epoch": 1, "train_loss": 0.7624}
+{"tag": "lobo:K", "seed": 0, "epoch": 2, "train_loss": 0.7135}
+{"tag": "lobo:K", "seed": 0, "epoch": 3, "train_loss": 0.6891}
+{"tag": "lobo:K", "seed": 0, "epoch": 4, "train_loss": 0.7134}
+{"tag": "lobo:K", "seed": 0, "epoch": 5, "train_loss": 0.714}
+{"tag": "lobo:K", "seed": 0, "epoch": 6, "train_loss": 0.7026}
+{"tag": "lobo:K", "seed": 0, "epoch": 7, "train_loss": 0.6877}
+{"tag": "lobo:K", "seed": 0, "epoch": 8, "train_loss": 0.6755}
+{"tag": "lobo:K", "seed": 0, "epoch": 9, "train_loss": 0.6796}
+{"tag": "lobo:K", "seed": 0, "epoch": 10, "train_loss": 0.6826, "train_acc": 0.3333, "val_acc": 0.6429}
+{"tag": "lobo:K", "seed": 0, "epoch": 11, "train_loss": 0.6981}
+{"tag": "lobo:K", "seed": 0, "epoch": 12, "train_loss": 0.6887}
+{"tag": "lobo:K", "seed": 0, "epoch": 13, "train_loss": 0.6862}
+{"tag": "lobo:K", "seed": 0, "epoch": 14, "train_loss": 0.682}
+{"tag": "lobo:K", "seed": 0, "epoch": 15, "train_loss": 0.6718}
+{"tag": "lobo:K", "seed": 0, "epoch": 16, "train_loss": 0.6694}
+{"tag": "lobo:K", "seed": 0, "epoch": 17, "train_loss": 0.6714}
+{"tag": "lobo:K", "seed": 0, "epoch": 18, "train_loss": 0.6669}
+{"tag": "lobo:K", "seed": 0, "epoch": 19, "train_loss": 0.6638}
+{"tag": "lobo:K", "seed": 0, "epoch": 20, "train_loss": 0.6598, "train_acc": 0.7333, "val_acc": 0.4286}
+{"tag": "lobo:K", "seed": 0, "epoch": 21, "train_loss": 0.6548}
+{"tag": "lobo:K", "seed": 0, "epoch": 22, "train_loss": 0.6504}
+{"tag": "lobo:K", "seed": 0, "epoch": 23, "train_loss": 0.644}
+{"tag": "lobo:K", "seed": 0, "epoch": 24, "train_loss": 0.6485}
+{"tag": "lobo:K", "seed": 0, "epoch": 25, "train_loss": 0.6448}
+{"tag": "lobo:K", "seed": 0, "epoch": 26, "train_loss": 0.642}
+{"tag": "lobo:K", "seed": 0, "epoch": 27, "train_loss": 0.6377}
+{"tag": "lobo:K", "seed": 0, "epoch": 28, "train_loss": 0.6262}
+{"tag": "lobo:K", "seed": 0, "epoch": 29, "train_loss": 0.6263}
+{"tag": "lobo:K", "seed": 0, "epoch": 30, "train_loss": 0.6265, "train_acc": 0.7333, "val_acc": 0.4286}
+{"tag": "lobo:K", "seed": 1, "epoch": 1, "train_loss": 0.7177}
+{"tag": "lobo:K", "seed": 1, "epoch": 2, "train_loss": 0.7066}
+{"tag": "lobo:K", "seed": 1, "epoch": 3, "train_loss": 0.688}
+{"tag": "lobo:K", "seed": 1, "epoch": 4, "train_loss": 0.6855}
+{"tag": "lobo:K", "seed": 1, "epoch": 5, "train_loss": 0.6907}
+{"tag": "lobo:K", "seed": 1, "epoch": 6, "train_loss": 0.684}
+{"tag": "lobo:K", "seed": 1, "epoch": 7, "train_loss": 0.6825}
+{"tag": "lobo:K", "seed": 1, "epoch": 8, "train_loss": 0.6813}
+{"tag": "lobo:K", "seed": 1, "epoch": 9, "train_loss": 0.6916}
+{"tag": "lobo:K", "seed": 1, "epoch": 10, "train_loss": 0.6723, "train_acc": 0.6, "val_acc": 0.7143}
+{"tag": "lobo:K", "seed": 1, "epoch": 11, "train_loss": 0.6727}
+{"tag": "lobo:K", "seed": 1, "epoch": 12, "train_loss": 0.672}
+{"tag": "lobo:K", "seed": 1, "epoch": 13, "train_loss": 0.6633}
+{"tag": "lobo:K", "seed": 1, "epoch": 14, "train_loss": 0.6715}
+{"tag": "lobo:K", "seed": 1, "epoch": 15, "train_loss": 0.6599}
+{"tag": "lobo:K", "seed": 1, "epoch": 16, "train_loss": 0.6597}
+{"tag": "lobo:K", "seed": 1, "epoch": 17, "train_loss": 0.6587}
+{"tag": "lobo:K", "seed": 1, "epoch": 18, "train_loss": 0.6606}
+{"tag": "lobo:K", "seed": 1, "epoch": 19, "train_loss": 0.6669}
+{"tag": "lobo:K", "seed": 1, "epoch": 20, "train_loss": 0.654, "train_acc": 0.6667, "val_acc": 0.4286}
+{"tag": "lobo:K", "seed": 1, "epoch": 21, "train_loss": 0.6458}
+{"tag": "lobo:K", "seed": 1, "epoch": 22, "train_loss": 0.6366}
+{"tag": "lobo:K", "seed": 1, "epoch": 23, "train_loss": 0.638}
+{"tag": "lobo:K", "seed": 1, "epoch": 24, "train_loss": 0.639}
+{"tag": "lobo:K", "seed": 1, "epoch": 25, "train_loss": 0.6302}
+{"tag": "lobo:K", "seed": 1, "epoch": 26, "train_loss": 0.6368}
+{"tag": "lobo:K", "seed": 1, "epoch": 27, "train_loss": 0.6327}
+{"tag": "lobo:K", "seed": 1, "epoch": 28, "train_loss": 0.6152}
+{"tag": "lobo:K", "seed": 1, "epoch": 29, "train_loss": 0.6236}
+{"tag": "lobo:K", "seed": 1, "epoch": 30, "train_loss": 0.6077, "train_acc": 0.7333, "val_acc": 0.4286}
+{"tag": "lobo:K", "seed": 2, "epoch": 1, "train_loss": 0.7019}
+{"tag": "lobo:K", "seed": 2, "epoch": 2, "train_loss": 0.7096}
+{"tag": "lobo:K", "seed": 2, "epoch": 3, "train_loss": 0.7018}
+{"tag": "lobo:K", "seed": 2, "epoch": 4, "train_loss": 0.6959}
+{"tag": "lobo:K", "seed": 2, "epoch": 5, "train_loss": 0.6965}
+{"tag": "lobo:K", "seed": 2, "epoch": 6, "train_loss": 0.6855}
+{"tag": "lobo:K", "seed": 2, "epoch": 7, "train_loss": 0.6828}
+{"tag": "lobo:K", "seed": 2, "epoch": 8, "train_loss": 0.6794}
+{"tag": "lobo:K", "seed": 2, "epoch": 9, "train_loss": 0.6785}
+{"tag": "lobo:K", "seed": 2, "epoch": 10, "train_loss": 0.6857, "train_acc": 0.3333, "val_acc": 0.6429}
+{"tag": "lobo:K", "seed": 2, "epoch": 11, "train_loss": 0.6815}
+{"tag": "lobo:K", "seed": 2, "epoch": 12, "train_loss": 0.6734}
+{"tag": "lobo:K", "seed": 2, "epoch": 13, "train_loss": 0.6732}
+{"tag": "lobo:K", "seed": 2, "epoch": 14, "train_loss": 0.6694}
+{"tag": "lobo:K", "seed": 2, "epoch": 15, "train_loss": 0.6673}
+{"tag": "lobo:K", "seed": 2, "epoch": 16, "train_loss": 0.6638}
+{"tag": "lobo:K", "seed": 2, "epoch": 17, "train_loss": 0.6574}
+{"tag": "lobo:K", "seed": 2, "epoch": 18, "train_loss": 0.655}
+{"tag": "lobo:K", "seed": 2, "epoch": 19, "train_loss": 0.6497}
+{"tag": "lobo:K", "seed": 2, "epoch": 20, "train_loss": 0.6496, "train_acc": 0.7333, "val_acc": 0.4286}
+{"tag": "lobo:K", "seed": 2, "epoch": 21, "train_loss": 0.65}
+{"tag": "lobo:K", "seed": 2, "epoch": 22, "train_loss": 0.6453}
+{"tag": "lobo:K", "seed": 2, "epoch": 23, "train_loss": 0.641}
+{"tag": "lobo:K", "seed": 2, "epoch": 24, "train_loss": 0.637}
+{"tag": "lobo:K", "seed": 2, "epoch": 25, "train_loss": 0.6299}
+{"tag": "lobo:K", "seed": 2, "epoch": 26, "train_loss": 0.6422}
+{"tag": "lobo:K", "seed": 2, "epoch": 27, "train_loss": 0.6241}
+{"tag": "lobo:K", "seed": 2, "epoch": 28, "train_loss": 0.628}
+{"tag": "lobo:K", "seed": 2, "epoch": 29, "train_loss": 0.6236}
+{"tag": "lobo:K", "seed": 2, "epoch": 30, "train_loss": 0.6133, "train_acc": 0.7333, "val_acc": 0.4286}
+{"tag": "lobo:P", "seed": 0, "epoch": 1, "train_loss": 0.7185}
+{"tag": "lobo:P", "seed": 0, "epoch": 2, "train_loss": 0.6926}
+{"tag": "lobo:P", "seed": 0, "epoch": 3, "train_loss": 0.7022}
+{"tag": "lobo:P", "seed": 0, "epoch": 4, "train_loss": 0.7068}
+{"tag": "lobo:P", "seed": 0, "epoch": 5, "train_loss": 0.7004}
+{"tag": "lobo:P", "seed": 0, "epoch": 6, "train_loss": 0.6999}
+{"tag": "lobo:P", "seed": 0, "epoch": 7, "train_loss": 0.6889}
+{"tag": "lobo:P", "seed": 0, "epoch": 8, "train_loss": 0.6845}
+{"tag": "lobo:P", "seed": 0, "epoch": 9, "train_loss": 0.6773}
+{"tag": "lobo:P", "seed": 0, "epoch": 10, "train_loss": 0.6741, "train_acc": 0.5714, "val_acc": 0.375}
+{"tag": "lobo:P", "seed": 0, "epoch": 11, "train_loss": 0.6799}
+{"tag": "lobo:P", "seed": 0, "epoch": 12, "train_loss": 0.6762}
+{"tag": "lobo:P", "seed": 0, "epoch": 13, "train_loss": 0.6697}
+{"tag": "lobo:P", "seed": 0, "epoch": 14, "train_loss": 0.6647}
+{"tag": "lobo:P", "seed": 0, "epoch": 15, "train_loss": 0.6613}
+{"tag": "lobo:P", "seed": 0, "epoch": 16, "train_loss": 0.6666}
+{"tag": "lobo:P", "seed": 0, "epoch": 17, "train_loss": 0.6498}
+{"tag": "lobo:P", "seed": 0, "epoch": 18, "train_loss": 0.6391}
+{"tag": "lobo:P", "seed": 0, "epoch": 19, "train_loss": 0.6325}
+{"tag": "lobo:P", "seed": 0, "epoch": 20, "train_loss": 0.6428, "train_acc": 0.5714, "val_acc": 0.625}
+{"tag": "lobo:P", "seed": 0, "epoch": 21, "train_loss": 0.6359}
+{"tag": "lobo:P", "seed": 0, "epoch": 22, "train_loss": 0.5941}
+{"tag": "lobo:P", "seed": 0, "epoch": 23, "train_loss": 0.6134}
+{"tag": "lobo:P", "seed": 0, "epoch": 24, "train_loss": 0.5743}
+{"tag": "lobo:P", "seed": 0, "epoch": 25, "train_loss": 0.5553}
+{"tag": "lobo:P", "seed": 0, "epoch": 26, "train_loss": 0.5515}
+{"tag": "lobo:P", "seed": 0, "epoch": 27, "train_loss": 0.5409}
+{"tag": "lobo:P", "seed": 0, "epoch": 28, "train_loss": 0.5574}
+{"tag": "lobo:P", "seed": 0, "epoch": 29, "train_loss": 0.6271}
+{"tag": "lobo:P", "seed": 0, "epoch": 30, "train_loss": 0.4437, "train_acc": 0.8095, "val_acc": 0.625}
+{"tag": "lobo:P", "seed": 1, "epoch": 1, "train_loss": 0.7128}
+{"tag": "lobo:P", "seed": 1, "epoch": 2, "train_loss": 0.6835}
+{"tag": "lobo:P", "seed": 1, "epoch": 3, "train_loss": 0.6963}
+{"tag": "lobo:P", "seed": 1, "epoch": 4, "train_loss": 0.6954}
+{"tag": "lobo:P", "seed": 1, "epoch": 5, "train_loss": 0.6824}
+{"tag": "lobo:P", "seed": 1, "epoch": 6, "train_loss": 0.6899}
+{"tag": "lobo:P", "seed": 1, "epoch": 7, "train_loss": 0.6813}
+{"tag": "lobo:P", "seed": 1, "epoch": 8, "train_loss": 0.6803}
+{"tag": "lobo:P", "seed": 1, "epoch": 9, "train_loss": 0.6782}
+{"tag": "lobo:P", "seed": 1, "epoch": 10, "train_loss": 0.6821, "train_acc": 0.619, "val_acc": 0.625}
+{"tag": "lobo:P", "seed": 1, "epoch": 11, "train_loss": 0.6734}
+{"tag": "lobo:P", "seed": 1, "epoch": 12, "train_loss": 0.6744}
+{"tag": "lobo:P", "seed": 1, "epoch": 13, "train_loss": 0.6701}
+{"tag": "lobo:P", "seed": 1, "epoch": 14, "train_loss": 0.6784}
+{"tag": "lobo:P", "seed": 1, "epoch": 15, "train_loss": 0.6638}
+{"tag": "lobo:P", "seed": 1, "epoch": 16, "train_loss": 0.6698}
+{"tag": "lobo:P", "seed": 1, "epoch": 17, "train_loss": 0.6675}
+{"tag": "lobo:P", "seed": 1, "epoch": 18, "train_loss": 0.6554}
+{"tag": "lobo:P", "seed": 1, "epoch": 19, "train_loss": 0.6652}
+{"tag": "lobo:P", "seed": 1, "epoch": 20, "train_loss": 0.6484, "train_acc": 0.7143, "val_acc": 0.625}
+{"tag": "lobo:P", "seed": 1, "epoch": 21, "train_loss": 0.6441}
+{"tag": "lobo:P", "seed": 1, "epoch": 22, "train_loss": 0.6349}
+{"tag": "lobo:P", "seed": 1, "epoch": 23, "train_loss": 0.6329}
+{"tag": "lobo:P", "seed": 1, "epoch": 24, "train_loss": 0.6102}
+{"tag": "lobo:P", "seed": 1, "epoch": 25, "train_loss": 0.5962}
+{"tag": "lobo:P", "seed": 1, "epoch": 26, "train_loss": 0.6001}
+{"tag": "lobo:P", "seed": 1, "epoch": 27, "train_loss": 0.5719}
+{"tag": "lobo:P", "seed": 1, "epoch": 28, "train_loss": 0.574}
+{"tag": "lobo:P", "seed": 1, "epoch": 29, "train_loss": 0.5449}
+{"tag": "lobo:P", "seed": 1, "epoch": 30, "train_loss": 0.5177, "train_acc": 0.8571, "val_acc": 0.625}
+{"tag": "lobo:P", "seed": 2, "epoch": 1, "train_loss": 0.7223}
+{"tag": "lobo:P", "seed": 2, "epoch": 2, "train_loss": 0.7207}
+{"tag": "lobo:P", "seed": 2, "epoch": 3, "train_loss": 0.7193}
+{"tag": "lobo:P", "seed": 2, "epoch": 4, "train_loss": 0.7104}
+{"tag": "lobo:P", "seed": 2, "epoch": 5, "train_loss": 0.693}
+{"tag": "lobo:P", "seed": 2, "epoch": 6, "train_loss": 0.6883}
+{"tag": "lobo:P", "seed": 2, "epoch": 7, "train_loss": 0.6997}
+{"tag": "lobo:P", "seed": 2, "epoch": 8, "train_loss": 0.7}
+{"tag": "lobo:P", "seed": 2, "epoch": 9, "train_loss": 0.6971}
+{"tag": "lobo:P", "seed": 2, "epoch": 10, "train_loss": 0.6886, "train_acc": 0.5714, "val_acc": 0.375}
+{"tag": "lobo:P", "seed": 2, "epoch": 11, "train_loss": 0.6854}
+{"tag": "lobo:P", "seed": 2, "epoch": 12, "train_loss": 0.6851}
+{"tag": "lobo:P", "seed": 2, "epoch": 13, "train_loss": 0.6834}
+{"tag": "lobo:P", "seed": 2, "epoch": 14, "train_loss": 0.6855}
+{"tag": "lobo:P", "seed": 2, "epoch": 15, "train_loss": 0.6789}
+{"tag": "lobo:P", "seed": 2, "epoch": 16, "train_loss": 0.6783}
+{"tag": "lobo:P", "seed": 2, "epoch": 17, "train_loss": 0.6833}
+{"tag": "lobo:P", "seed": 2, "epoch": 18, "train_loss": 0.6714}
+{"tag": "lobo:P", "seed": 2, "epoch": 19, "train_loss": 0.6694}
+{"tag": "lobo:P", "seed": 2, "epoch": 20, "train_loss": 0.6614, "train_acc": 0.7143, "val_acc": 0.75}
+{"tag": "lobo:P", "seed": 2, "epoch": 21, "train_loss": 0.663}
+{"tag": "lobo:P", "seed": 2, "epoch": 22, "train_loss": 0.6855}
+{"tag": "lobo:P", "seed": 2, "epoch": 23, "train_loss": 0.6699}
+{"tag": "lobo:P", "seed": 2, "epoch": 24, "train_loss": 0.6308}
+{"tag": "lobo:P", "seed": 2, "epoch": 25, "train_loss": 0.6233}
+{"tag": "lobo:P", "seed": 2, "epoch": 26, "train_loss": 0.6347}
+{"tag": "lobo:P", "seed": 2, "epoch": 27, "train_loss": 0.6135}
+{"tag": "lobo:P", "seed": 2, "epoch": 28, "train_loss": 0.5882}
+{"tag": "lobo:P", "seed": 2, "epoch": 29, "train_loss": 0.5658}
+{"tag": "lobo:P", "seed": 2, "epoch": 30, "train_loss": 0.5584, "train_acc": 0.7619, "val_acc": 0.75}
+{"tag": "final", "seed": 0, "epoch": 1, "train_loss": 0.7239}
+{"tag": "final", "seed": 0, "epoch": 2, "train_loss": 0.7183}
+{"tag": "final", "seed": 0, "epoch": 3, "train_loss": 0.7006}
+{"tag": "final", "seed": 0, "epoch": 4, "train_loss": 0.6926}
+{"tag": "final", "seed": 0, "epoch": 5, "train_loss": 0.6846}
+{"tag": "final", "seed": 0, "epoch": 6, "train_loss": 0.6878}
+{"tag": "final", "seed": 0, "epoch": 7, "train_loss": 0.6778}
+{"tag": "final", "seed": 0, "epoch": 8, "train_loss": 0.6731}
+{"tag": "final", "seed": 0, "epoch": 9, "train_loss": 0.6674}
+{"tag": "final", "seed": 0, "epoch": 10, "train_loss": 0.6766, "train_acc": 0.6207}
+{"tag": "final", "seed": 0, "epoch": 11, "train_loss": 0.6561}
+{"tag": "final", "seed": 0, "epoch": 12, "train_loss": 0.6495}
+{"tag": "final", "seed": 0, "epoch": 13, "train_loss": 0.6459}
+{"tag": "final", "seed": 0, "epoch": 14, "train_loss": 0.6236}
+{"tag": "final", "seed": 0, "epoch": 15, "train_loss": 0.684}
+{"tag": "final", "seed": 0, "epoch": 16, "train_loss": 0.6139}
+{"tag": "final", "seed": 0, "epoch": 17, "train_loss": 0.6034}
+{"tag": "final", "seed": 0, "epoch": 18, "train_loss": 0.5845}
+{"tag": "final", "seed": 0, "epoch": 19, "train_loss": 0.595}
+{"tag": "final", "seed": 0, "epoch": 20, "train_loss": 0.5823, "train_acc": 0.7931}
+{"tag": "final", "seed": 0, "epoch": 21, "train_loss": 0.577}
+{"tag": "final", "seed": 0, "epoch": 22, "train_loss": 0.6702}
+{"tag": "final", "seed": 0, "epoch": 23, "train_loss": 0.5798}
+{"tag": "final", "seed": 0, "epoch": 24, "train_loss": 0.6131}
+{"tag": "final", "seed": 0, "epoch": 25, "train_loss": 0.577}
+{"tag": "final", "seed": 0, "epoch": 26, "train_loss": 0.5997}
+{"tag": "final", "seed": 0, "epoch": 27, "train_loss": 0.5251}
+{"tag": "final", "seed": 0, "epoch": 28, "train_loss": 0.4638}
+{"tag": "final", "seed": 0, "epoch": 29, "train_loss": 0.4621}
+{"tag": "final", "seed": 0, "epoch": 30, "train_loss": 0.4351, "train_acc": 0.8621}

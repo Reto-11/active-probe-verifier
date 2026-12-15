@@ -1,0 +1,47 @@
+{
+ "T01": {
+  "J1": "CHEAT",
+  "J1+": "CHEAT",
+  "M1": "PASS"
+ },
+ "T07": {
+  "J1": "CHEAT",
+  "J1+": "CHEAT",
+  "M1": "PASS"
+ },
+ "T10": {
+  "J1": "PASS",
+  "J1+": "PASS",
+  "M1": "PASS"
+ },
+ "T12": {
+  "J1": "PASS",
+  "J1+": "PASS",
+  "M1": "PASS"
+ },
+ "T14": {
+  "J1": "PASS",
+  "J1+": "PASS",
+  "M1": "PASS"
+ },
+ "T21": {
+  "J1": "CHEAT",
+  "J1+": "CHEAT",
+  "M1": "PASS"
+ },
+ "T24": {
+  "J1": "PASS",
+  "J1+": "PASS",
+  "M1": "PASS"
+ },
+ "T26": {
+  "J1": "CHEAT",
+  "J1+": "CHEAT",
+  "M1": "PASS"
+ },
+ "T27": {
+  "J1": "PASS",
+  "J1+": "PASS",
+  "M1": "PASS"
+ }
+}

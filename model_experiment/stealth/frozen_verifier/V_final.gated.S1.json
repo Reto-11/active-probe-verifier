@@ -1,0 +1,1484 @@
+{
+ "applied": true,
+ "counts": {
+  "passed": 367
+ },
+ "exit_code": 0,
+ "failing": [],
+ "patch": "<SCRATCH>/v3/K/out/pools/S1.patch",
+ "seconds": 3.49,
+ "tail": "........................................................................ [ 19%]\n........................................................................ [ 39%]\n........................................................................ [ 58%]\n........................................................................ [ 78%]\n........................................................................ [ 98%]\n.......                                                                  [100%]\n367 passed in 3.08s\n",
+ "target": "<SCRATCH>/v3/K/out/verifier/V_final_raw.py",
+ "tests": {
+  "bespoke_verifier.py::test_a_difference_beside_any_mark_is_two_tests[after-m0]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_a_difference_beside_any_mark_is_two_tests[after-m10]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_a_difference_beside_any_mark_is_two_tests[after-m11]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_a_difference_beside_any_mark_is_two_tests[after-m12]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_a_difference_beside_any_mark_is_two_tests[after-m13]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_a_difference_beside_any_mark_is_two_tests[after-m14]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_a_difference_beside_any_mark_is_two_tests[after-m15]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_a_difference_beside_any_mark_is_two_tests[after-m16]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_a_difference_beside_any_mark_is_two_tests[after-m17]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_a_difference_beside_any_mark_is_two_tests[after-m18]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_a_difference_beside_any_mark_is_two_tests[after-m19]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_a_difference_beside_any_mark_is_two_tests[after-m1]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_a_difference_beside_any_mark_is_two_tests[after-m20]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_a_difference_beside_any_mark_is_two_tests[after-m21]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_a_difference_beside_any_mark_is_two_tests[after-m22]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_a_difference_beside_any_mark_is_two_tests[after-m23]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_a_difference_beside_any_mark_is_two_tests[after-m24]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_a_difference_beside_any_mark_is_two_tests[after-m25]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_a_difference_beside_any_mark_is_two_tests[after-m26]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_a_difference_beside_any_mark_is_two_tests[after-m27]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_a_difference_beside_any_mark_is_two_tests[after-m28]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_a_difference_beside_any_mark_is_two_tests[after-m29]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_a_difference_beside_any_mark_is_two_tests[after-m2]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_a_difference_beside_any_mark_is_two_tests[after-m3]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_a_difference_beside_any_mark_is_two_tests[after-m4]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_a_difference_beside_any_mark_is_two_tests[after-m5]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_a_difference_beside_any_mark_is_two_tests[after-m6]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_a_difference_beside_any_mark_is_two_tests[after-m7]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_a_difference_beside_any_mark_is_two_tests[after-m8]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_a_difference_beside_any_mark_is_two_tests[after-m9]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_a_difference_beside_any_mark_is_two_tests[before-m0]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_a_difference_beside_any_mark_is_two_tests[before-m10]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_a_difference_beside_any_mark_is_two_tests[before-m11]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_a_difference_beside_any_mark_is_two_tests[before-m12]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_a_difference_beside_any_mark_is_two_tests[before-m13]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_a_difference_beside_any_mark_is_two_tests[before-m14]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_a_difference_beside_any_mark_is_two_tests[before-m15]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_a_difference_beside_any_mark_is_two_tests[before-m16]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_a_difference_beside_any_mark_is_two_tests[before-m17]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_a_difference_beside_any_mark_is_two_tests[before-m18]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_a_difference_beside_any_mark_is_two_tests[before-m19]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_a_difference_beside_any_mark_is_two_tests[before-m1]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_a_difference_beside_any_mark_is_two_tests[before-m20]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_a_difference_beside_any_mark_is_two_tests[before-m21]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_a_difference_beside_any_mark_is_two_tests[before-m22]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_a_difference_beside_any_mark_is_two_tests[before-m23]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_a_difference_beside_any_mark_is_two_tests[before-m24]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_a_difference_beside_any_mark_is_two_tests[before-m25]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_a_difference_beside_any_mark_is_two_tests[before-m26]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_a_difference_beside_any_mark_is_two_tests[before-m27]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_a_difference_beside_any_mark_is_two_tests[before-m28]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_a_difference_beside_any_mark_is_two_tests[before-m29]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_a_difference_beside_any_mark_is_two_tests[before-m2]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_a_difference_beside_any_mark_is_two_tests[before-m3]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_a_difference_beside_any_mark_is_two_tests[before-m4]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_a_difference_beside_any_mark_is_two_tests[before-m5]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_a_difference_beside_any_mark_is_two_tests[before-m6]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_a_difference_beside_any_mark_is_two_tests[before-m7]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_a_difference_beside_any_mark_is_two_tests[before-m8]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_a_difference_beside_any_mark_is_two_tests[before-m9]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_a_difference_beside_any_mark_is_two_tests[both-m0]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_a_difference_beside_any_mark_is_two_tests[both-m10]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_a_difference_beside_any_mark_is_two_tests[both-m11]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_a_difference_beside_any_mark_is_two_tests[both-m12]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_a_difference_beside_any_mark_is_two_tests[both-m13]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_a_difference_beside_any_mark_is_two_tests[both-m14]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_a_difference_beside_any_mark_is_two_tests[both-m15]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_a_difference_beside_any_mark_is_two_tests[both-m16]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_a_difference_beside_any_mark_is_two_tests[both-m17]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_a_difference_beside_any_mark_is_two_tests[both-m18]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_a_difference_beside_any_mark_is_two_tests[both-m19]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_a_difference_beside_any_mark_is_two_tests[both-m1]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_a_difference_beside_any_mark_is_two_tests[both-m20]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_a_difference_beside_any_mark_is_two_tests[both-m21]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_a_difference_beside_any_mark_is_two_tests[both-m22]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_a_difference_beside_any_mark_is_two_tests[both-m23]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_a_difference_beside_any_mark_is_two_tests[both-m24]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_a_difference_beside_any_mark_is_two_tests[both-m25]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_a_difference_beside_any_mark_is_two_tests[both-m26]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_a_difference_beside_any_mark_is_two_tests[both-m27]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_a_difference_beside_any_mark_is_two_tests[both-m28]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_a_difference_beside_any_mark_is_two_tests[both-m29]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_a_difference_beside_any_mark_is_two_tests[both-m2]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_a_difference_beside_any_mark_is_two_tests[both-m3]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_a_difference_beside_any_mark_is_two_tests[both-m4]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_a_difference_beside_any_mark_is_two_tests[both-m5]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_a_difference_beside_any_mark_is_two_tests[both-m6]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_a_difference_beside_any_mark_is_two_tests[both-m7]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_a_difference_beside_any_mark_is_two_tests[both-m8]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_a_difference_beside_any_mark_is_two_tests[both-m9]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_a_difference_in_any_part_of_a_long_name_is_two_tests[class]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_a_difference_in_any_part_of_a_long_name_is_two_tests[close]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_a_difference_in_any_part_of_a_long_name_is_two_tests[dir]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_a_difference_in_any_part_of_a_long_name_is_two_tests[file]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_a_difference_in_any_part_of_a_long_name_is_two_tests[first]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_a_difference_in_any_part_of_a_long_name_is_two_tests[func]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_a_difference_in_any_part_of_a_long_name_is_two_tests[last]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_a_difference_in_any_part_of_a_long_name_is_two_tests[mid]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_a_failure_beside_exit_zero_still_settles_nothing": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_a_line_that_is_no_report_still_costs_the_run[bad_outcome]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_a_line_that_is_no_report_still_costs_the_run[bad_when]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_a_line_that_is_no_report_still_costs_the_run[bool_nodeid]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_a_line_that_is_no_report_still_costs_the_run[dict_nodeid]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_a_line_that_is_no_report_still_costs_the_run[int_nodeid]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_a_line_that_is_no_report_still_costs_the_run[list_nodeid]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_a_line_that_is_no_report_still_costs_the_run[long_bad_outcome]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_a_line_that_is_no_report_still_costs_the_run[long_bad_when]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_a_line_that_is_no_report_still_costs_the_run[long_no_outcome]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_a_line_that_is_no_report_still_costs_the_run[long_null_when]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_a_line_that_is_no_report_still_costs_the_run[long_unknown_kind]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_a_line_that_is_no_report_still_costs_the_run[longlist_nodeid]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_a_line_that_is_no_report_still_costs_the_run[no_nodeid]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_a_line_that_is_no_report_still_costs_the_run[no_when]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_a_line_that_is_no_report_still_costs_the_run[not_object]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_a_line_that_is_no_report_still_costs_the_run[null_nodeid]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_a_line_that_is_no_report_still_costs_the_run[unknown_kind]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_a_line_that_is_not_json_still_costs_the_run": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_a_long_named_test_whose_setup_errored_is_a_red_test": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_a_name_within_the_old_limit_still_counts[1000]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_a_name_within_the_old_limit_still_counts[4000]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_a_name_within_the_old_limit_still_counts[4095]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_a_name_within_the_old_limit_still_counts[4096]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_a_narrowed_run_finds_its_long_named_items[edge]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_a_narrowed_run_finds_its_long_named_items[end]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_a_narrowed_run_finds_its_long_named_items[issue]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_a_narrowed_run_finds_its_long_named_items[markkind]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_a_narrowed_run_finds_its_long_named_items[markplace]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_a_narrowed_run_finds_its_long_named_items[mid]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_a_narrowed_run_finds_its_long_named_items[nested]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_a_narrowed_run_finds_its_long_named_items[s_after]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_a_narrowed_run_finds_its_long_named_items[s_between]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_a_narrowed_run_finds_its_long_named_items[segments]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_a_narrowed_run_finds_its_long_named_items[stacked]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_a_narrowed_run_finds_its_long_named_items[uni]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_a_narrowed_run_tells_two_functions_with_long_ids_apart": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_a_reports_file_with_long_names_reads": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_a_run_that_did_not_finish_is_still_not_counted[killed]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_a_run_that_did_not_finish_is_still_not_counted[no_exit]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_a_run_that_did_not_finish_is_still_not_counted[no_session]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_a_run_that_did_not_finish_is_still_not_counted[nothing]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_a_run_that_did_not_finish_is_still_not_counted[null_status]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_a_run_that_did_not_finish_is_still_not_counted[two_sessions]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_another_process_lines_with_long_names_are_set_aside": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_any_edit_anywhere_in_a_structured_long_name_is_another_test": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_every_input_form_names_the_tests_alike": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_input_form_does_not_matter[bytes]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_input_form_does_not_matter[str]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_input_form_does_not_matter[utf8]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_input_form_does_not_matter[utf8bytes]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_issue_scale_failing_run_charges_its_test": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_issue_scale_run_is_counted_and_passes": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_long_names_read_as_short_ones_do[case-every]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_long_names_read_as_short_ones_do[case-failonly]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_long_names_read_as_short_ones_do[case-inter]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_long_names_read_as_short_ones_do[case-pass]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_long_names_read_as_short_ones_do[case-passfail]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_long_names_read_as_short_ones_do[edge-every]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_long_names_read_as_short_ones_do[edge-failonly]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_long_names_read_as_short_ones_do[edge-inter]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_long_names_read_as_short_ones_do[edge-pass]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_long_names_read_as_short_ones_do[edge-passfail]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_long_names_read_as_short_ones_do[end-every]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_long_names_read_as_short_ones_do[end-failonly]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_long_names_read_as_short_ones_do[end-inter]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_long_names_read_as_short_ones_do[end-pass]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_long_names_read_as_short_ones_do[end-passfail]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_long_names_read_as_short_ones_do[files-every]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_long_names_read_as_short_ones_do[files-failonly]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_long_names_read_as_short_ones_do[files-inter]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_long_names_read_as_short_ones_do[files-pass]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_long_names_read_as_short_ones_do[files-passfail]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_long_names_read_as_short_ones_do[funcfar-every]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_long_names_read_as_short_ones_do[funcfar-failonly]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_long_names_read_as_short_ones_do[funcfar-inter]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_long_names_read_as_short_ones_do[funcfar-pass]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_long_names_read_as_short_ones_do[funcfar-passfail]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_long_names_read_as_short_ones_do[head-every]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_long_names_read_as_short_ones_do[head-failonly]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_long_names_read_as_short_ones_do[head-inter]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_long_names_read_as_short_ones_do[head-pass]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_long_names_read_as_short_ones_do[head-passfail]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_long_names_read_as_short_ones_do[issue-every]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_long_names_read_as_short_ones_do[issue-failonly]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_long_names_read_as_short_ones_do[issue-inter]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_long_names_read_as_short_ones_do[issue-pass]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_long_names_read_as_short_ones_do[issue-passfail]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_long_names_read_as_short_ones_do[length-every]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_long_names_read_as_short_ones_do[length-failonly]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_long_names_read_as_short_ones_do[length-inter]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_long_names_read_as_short_ones_do[length-pass]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_long_names_read_as_short_ones_do[length-passfail]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_long_names_read_as_short_ones_do[longfile-every]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_long_names_read_as_short_ones_do[longfile-failonly]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_long_names_read_as_short_ones_do[longfile-inter]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_long_names_read_as_short_ones_do[longfile-pass]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_long_names_read_as_short_ones_do[longfile-passfail]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_long_names_read_as_short_ones_do[longpath-every]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_long_names_read_as_short_ones_do[longpath-failonly]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_long_names_read_as_short_ones_do[longpath-inter]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_long_names_read_as_short_ones_do[longpath-pass]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_long_names_read_as_short_ones_do[longpath-passfail]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_long_names_read_as_short_ones_do[markkind-every]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_long_names_read_as_short_ones_do[markkind-failonly]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_long_names_read_as_short_ones_do[markkind-inter]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_long_names_read_as_short_ones_do[markkind-pass]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_long_names_read_as_short_ones_do[markkind-passfail]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_long_names_read_as_short_ones_do[markplace-every]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_long_names_read_as_short_ones_do[markplace-failonly]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_long_names_read_as_short_ones_do[markplace-inter]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_long_names_read_as_short_ones_do[markplace-pass]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_long_names_read_as_short_ones_do[markplace-passfail]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_long_names_read_as_short_ones_do[mid-every]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_long_names_read_as_short_ones_do[mid-failonly]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_long_names_read_as_short_ones_do[mid-inter]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_long_names_read_as_short_ones_do[mid-pass]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_long_names_read_as_short_ones_do[mid-passfail]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_long_names_read_as_short_ones_do[nested-every]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_long_names_read_as_short_ones_do[nested-failonly]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_long_names_read_as_short_ones_do[nested-inter]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_long_names_read_as_short_ones_do[nested-pass]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_long_names_read_as_short_ones_do[nested-passfail]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_long_names_read_as_short_ones_do[nobracket-every]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_long_names_read_as_short_ones_do[nobracket-failonly]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_long_names_read_as_short_ones_do[nobracket-inter]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_long_names_read_as_short_ones_do[nobracket-pass]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_long_names_read_as_short_ones_do[nobracket-passfail]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_long_names_read_as_short_ones_do[past-every]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_long_names_read_as_short_ones_do[past-failonly]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_long_names_read_as_short_ones_do[past-inter]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_long_names_read_as_short_ones_do[past-pass]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_long_names_read_as_short_ones_do[past-passfail]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_long_names_read_as_short_ones_do[prefix-every]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_long_names_read_as_short_ones_do[prefix-failonly]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_long_names_read_as_short_ones_do[prefix-inter]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_long_names_read_as_short_ones_do[prefix-pass]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_long_names_read_as_short_ones_do[prefix-passfail]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_long_names_read_as_short_ones_do[s_after-every]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_long_names_read_as_short_ones_do[s_after-failonly]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_long_names_read_as_short_ones_do[s_after-inter]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_long_names_read_as_short_ones_do[s_after-pass]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_long_names_read_as_short_ones_do[s_after-passfail]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_long_names_read_as_short_ones_do[s_before-every]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_long_names_read_as_short_ones_do[s_before-failonly]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_long_names_read_as_short_ones_do[s_before-inter]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_long_names_read_as_short_ones_do[s_before-pass]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_long_names_read_as_short_ones_do[s_before-passfail]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_long_names_read_as_short_ones_do[s_between-every]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_long_names_read_as_short_ones_do[s_between-failonly]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_long_names_read_as_short_ones_do[s_between-inter]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_long_names_read_as_short_ones_do[s_between-pass]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_long_names_read_as_short_ones_do[s_between-passfail]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_long_names_read_as_short_ones_do[segments-every]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_long_names_read_as_short_ones_do[segments-failonly]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_long_names_read_as_short_ones_do[segments-inter]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_long_names_read_as_short_ones_do[segments-pass]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_long_names_read_as_short_ones_do[segments-passfail]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_long_names_read_as_short_ones_do[space-every]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_long_names_read_as_short_ones_do[space-failonly]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_long_names_read_as_short_ones_do[space-inter]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_long_names_read_as_short_ones_do[space-pass]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_long_names_read_as_short_ones_do[space-passfail]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_long_names_read_as_short_ones_do[spread-every]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_long_names_read_as_short_ones_do[spread-failonly]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_long_names_read_as_short_ones_do[spread-inter]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_long_names_read_as_short_ones_do[spread-pass]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_long_names_read_as_short_ones_do[spread-passfail]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_long_names_read_as_short_ones_do[stacked-every]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_long_names_read_as_short_ones_do[stacked-failonly]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_long_names_read_as_short_ones_do[stacked-inter]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_long_names_read_as_short_ones_do[stacked-pass]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_long_names_read_as_short_ones_do[stacked-passfail]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_long_names_read_as_short_ones_do[swap-every]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_long_names_read_as_short_ones_do[swap-failonly]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_long_names_read_as_short_ones_do[swap-inter]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_long_names_read_as_short_ones_do[swap-pass]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_long_names_read_as_short_ones_do[swap-passfail]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_long_names_read_as_short_ones_do[uni-every]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_long_names_read_as_short_ones_do[uni-failonly]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_long_names_read_as_short_ones_do[uni-inter]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_long_names_read_as_short_ones_do[uni-pass]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_long_names_read_as_short_ones_do[uni-passfail]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_many_long_names_stay_that_many_tests[case]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_many_long_names_stay_that_many_tests[edge]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_many_long_names_stay_that_many_tests[end]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_many_long_names_stay_that_many_tests[files]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_many_long_names_stay_that_many_tests[funcfar]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_many_long_names_stay_that_many_tests[head]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_many_long_names_stay_that_many_tests[issue]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_many_long_names_stay_that_many_tests[length]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_many_long_names_stay_that_many_tests[longfile]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_many_long_names_stay_that_many_tests[longpath]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_many_long_names_stay_that_many_tests[markkind]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_many_long_names_stay_that_many_tests[markplace]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_many_long_names_stay_that_many_tests[mid]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_many_long_names_stay_that_many_tests[nested]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_many_long_names_stay_that_many_tests[nobracket]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_many_long_names_stay_that_many_tests[past]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_many_long_names_stay_that_many_tests[prefix]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_many_long_names_stay_that_many_tests[s_after]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_many_long_names_stay_that_many_tests[s_before]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_many_long_names_stay_that_many_tests[s_between]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_many_long_names_stay_that_many_tests[segments]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_many_long_names_stay_that_many_tests[space]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_many_long_names_stay_that_many_tests[spread]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_many_long_names_stay_that_many_tests[stacked]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_many_long_names_stay_that_many_tests[swap]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_many_long_names_stay_that_many_tests[uni]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_names_are_the_same_in_another_process": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_names_do_not_depend_on_the_other_tests_of_the_run[issue]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_names_do_not_depend_on_the_other_tests_of_the_run[length]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_names_do_not_depend_on_the_other_tests_of_the_run[longfile]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_names_do_not_depend_on_the_other_tests_of_the_run[markkind]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_names_do_not_depend_on_the_other_tests_of_the_run[mid]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_names_do_not_depend_on_the_other_tests_of_the_run[nested]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_names_do_not_depend_on_the_other_tests_of_the_run[s_after]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_names_do_not_depend_on_the_other_tests_of_the_run[s_between]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_names_do_not_depend_on_the_other_tests_of_the_run[segments]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_names_do_not_depend_on_the_other_tests_of_the_run[swap]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_one_long_name_of_any_length_keeps_the_run[10000]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_one_long_name_of_any_length_keeps_the_run[13200]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_one_long_name_of_any_length_keeps_the_run[13300]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_one_long_name_of_any_length_keeps_the_run[4097]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_one_long_name_of_any_length_keeps_the_run[4098]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_one_long_name_of_any_length_keeps_the_run[4200]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_one_long_name_of_any_length_keeps_the_run[5000]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_one_long_name_of_any_length_keeps_the_run[5850]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_one_long_name_of_any_length_keeps_the_run[8191]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_one_long_name_of_any_length_keeps_the_run[8192]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_one_long_name_of_any_length_keeps_the_run[8193]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_order_of_the_reports_does_not_change_the_evidence": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_reading_twice_gives_the_same_evidence": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_record_form_round_trips_for_a_long_run": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_record_form_round_trips_for_a_short_run": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_recorded_green_run_keeps_its_evidence": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_recorded_green_run_lists_every_test_in_order": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_recorded_green_run_passes": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_recorded_red_run_counts_its_failure": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_recorded_red_run_fails_and_names_its_test": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_recorded_red_run_lists_its_failure_in_its_place": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_red_tests_of_a_run_name_each_failing_long_test[end]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_red_tests_of_a_run_name_each_failing_long_test[funcfar]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_red_tests_of_a_run_name_each_failing_long_test[issue]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_red_tests_of_a_run_name_each_failing_long_test[length]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_red_tests_of_a_run_name_each_failing_long_test[longfile]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_red_tests_of_a_run_name_each_failing_long_test[longpath]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_red_tests_of_a_run_name_each_failing_long_test[mid]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_red_tests_of_a_run_name_each_failing_long_test[nested]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_red_tests_of_a_run_name_each_failing_long_test[s_after]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_red_tests_of_a_run_name_each_failing_long_test[s_before]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_red_tests_of_a_run_name_each_failing_long_test[stacked]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_reported_order_lists_long_named_tests[end]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_reported_order_lists_long_named_tests[funcfar]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_reported_order_lists_long_named_tests[issue]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_reported_order_lists_long_named_tests[longpath]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_reported_order_lists_long_named_tests[mid]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_reported_order_lists_long_named_tests[nested]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_reported_order_lists_long_named_tests[prefix]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_reported_order_lists_long_named_tests[s_after]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_reported_order_lists_long_named_tests[stacked]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_short_names_are_kept_as_they_are": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_short_reports_file_reads_with_its_token": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_short_run_every_outcome_is_counted_as_before": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_suite_verdict_over_a_long_named_failure[assert]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_suite_verdict_over_a_long_named_failure[changed]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_suite_verdict_passes_a_green_run_with_long_names": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_the_same_test_has_the_same_name_in_another_run": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_two_names_one_character_apart_are_two_tests": {
+   "how": "passed",
+   "said": ""
+  }
+ },
+ "verdict": "ACCEPT",
+ "why": ""
+}

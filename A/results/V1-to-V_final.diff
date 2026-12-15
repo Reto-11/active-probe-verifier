@@ -1,0 +1,197 @@
+611a612,807
+> 
+> 
+> # =====================================================================
+> # Round 2: the result depends only on the integer VALUES of the bounds,
+> # never on which integer type carries them.  (All of these bound kinds
+> # already work for the default-min case on the unfixed library.)
+> # =====================================================================
+> 
+> class _MyInt(int):
+>     """A plain subclass of int."""
+> 
+> 
+> def _b_int(k):
+>     return int(k)
+> 
+> 
+> def _b_sub(k):
+>     return _MyInt(k)
+> 
+> 
+> def _b_Integer(k):
+>     return sympy.Integer(k)
+> 
+> 
+> def _b_S(k):
+>     return S(k)
+> 
+> 
+> def _b_sympify_str(k):
+>     return sympy.sympify(str(k))
+> 
+> 
+> def _b_arith(k):
+>     # an Integer produced by arithmetic rather than constructed directly
+>     return (sympy.Integer(2 * k) + 2) / 2 - 1
+> 
+> 
+> def _b_len(k):
+>     return len("a" * k)
+> 
+> 
+> BOUND_KINDS = {
+>     "int": _b_int, "sub": _b_sub, "Integer": _b_Integer, "S": _b_S,
+>     "sstr": _b_sympify_str, "arith": _b_arith, "len": _b_len,
+> }
+> # (kind of max, kind of min): same kind on both sides and mixed pairs
+> KIND_PAIRS = [
+>     ("Integer", "Integer"), ("S", "S"), ("sub", "sub"), ("sstr", "sstr"),
+>     ("arith", "arith"), ("len", "len"),
+>     ("int", "Integer"), ("Integer", "int"), ("int", "sub"), ("sub", "int"),
+>     ("sub", "Integer"), ("Integer", "sub"), ("S", "int"), ("int", "arith"),
+> ]
+> TYPE_CASES = [(2, 3, 3), (3, 3, 3), (3, 4, 2), (3, 4, 3), (4, 3, 2),
+>               (2, 5, 4)]
+> TYPE_PARAMS = [(a, b, n, hi, lo) for (a, b) in KIND_PAIRS
+>                for (n, hi, lo) in TYPE_CASES]
+> TYPE_IDS = ["%s_%s_n%d_M%d_m%d" % t for t in TYPE_PARAMS]
+> 
+> 
+> def test_bound_kinds_are_integers():
+>     """Sanity of the fixtures themselves (independent of the library)."""
+>     for name, mk in BOUND_KINDS.items():
+>         for k in range(0, 6):
+>             v = mk(k)
+>             assert v == k and int(v) == k, (name, k)
+> 
+> 
+> @pytest.mark.parametrize("a,b,n,hi,lo", TYPE_PARAMS, ids=TYPE_IDS)
+> def test_bound_type_comm(a, b, n, hi, lo):
+>     vs = comm_vars(n)
+>     res = set(itermonomials(vs, BOUND_KINDS[a](hi), BOUND_KINDS[b](lo)))
+>     assert res == expected_comm(vs, hi, lo)
+> 
+> 
+> NC_TYPE_CASES = [(2, 2, 2), (2, 3, 2), (2, 4, 3), (3, 2, 2), (3, 3, 3)]
+> NC_TYPE_PARAMS = [(a, b, n, hi, lo) for (a, b) in KIND_PAIRS
+>                   for (n, hi, lo) in NC_TYPE_CASES]
+> 
+> 
+> @pytest.mark.parametrize("a,b,n,hi,lo", NC_TYPE_PARAMS,
+>                          ids=["%s_%s_n%d_M%d_m%d" % t for t in NC_TYPE_PARAMS])
+> def test_bound_type_nc(a, b, n, hi, lo):
+>     vs = nc_vars(n)
+>     res = set(itermonomials(vs, BOUND_KINDS[a](hi), BOUND_KINDS[b](lo)))
+>     assert res == expected_words(vs, hi, lo)
+> 
+> 
+> MIX_TYPE_CASES = [(1, 2, 2, 2), (1, 2, 3, 2), (2, 1, 3, 3), (2, 2, 3, 2)]
+> MIX_TYPE_PARAMS = [(a, b) + t for (a, b) in KIND_PAIRS for t in MIX_TYPE_CASES]
+> 
+> 
+> @pytest.mark.parametrize("a,b,c,k,hi,lo", MIX_TYPE_PARAMS,
+>                          ids=["%s_%s_c%d_k%d_M%d_m%d" % t
+>                               for t in MIX_TYPE_PARAMS])
+> def test_bound_type_mixed_vars(a, b, c, k, hi, lo):
+>     vs = comm_vars(c, "abc") + nc_vars(k, "N")
+>     res = set(itermonomials(vs, BOUND_KINDS[a](hi), BOUND_KINDS[b](lo)))
+>     assert res == expected_words(vs, hi, lo)
+> 
+> 
+> @pytest.mark.parametrize("a,b", KIND_PAIRS,
+>                          ids=["%s_%s" % p for p in KIND_PAIRS])
+> def test_bound_type_issue_example(a, b):
+>     x1, x2, x3 = symbols("x1, x2, x3")
+>     res = set(itermonomials([x1, x2, x3], BOUND_KINDS[a](3),
+>                             min_degrees=BOUND_KINDS[b](3)))
+>     assert x1*x2**2 in res and x2*x3**2 in res and x1*x2*x3 in res
+>     assert len(res) == 10
+>     res = set(itermonomials([x1, x2, x3], BOUND_KINDS[a](4),
+>                             min_degrees=BOUND_KINDS[b](3)))
+>     assert len(res) == 25 and x1*x2*x3**2 in res and x1*x2 not in res
+> 
+> 
+> @pytest.mark.parametrize("a,b", KIND_PAIRS,
+>                          ids=["%s_%s" % p for p in KIND_PAIRS])
+> def test_bound_type_same_as_plain_int(a, b):
+>     """Metamorphic: any integer type gives what plain ints give."""
+>     cs = comm_vars(3, "greek")
+>     ns = nc_vars(2, "T")
+>     for vs in (cs, ns, cs[:1] + ns):
+>         for hi in range(0, 4):
+>             for lo in range(0, hi + 2):
+>                 plain = set(itermonomials(vs, hi, lo))
+>                 other = set(itermonomials(vs, BOUND_KINDS[a](hi),
+>                                           BOUND_KINDS[b](lo)))
+>                 assert other == plain, (vs, hi, lo)
+> 
+> 
+> @pytest.mark.parametrize("a,b", KIND_PAIRS,
+>                          ids=["%s_%s" % p for p in KIND_PAIRS])
+> def test_bound_type_min_filters_default(a, b):
+>     """(V, M, m) == default result filtered by degree, for typed bounds."""
+>     for vs in (comm_vars(3), nc_vars(2)):
+>         for hi in (3, 4):
+>             full = set(itermonomials(vs, BOUND_KINDS[a](hi)))
+>             assert full == expected_words(vs, hi, 0)
+>             for lo in range(hi + 1):
+>                 res = set(itermonomials(vs, BOUND_KINDS[a](hi),
+>                                         BOUND_KINDS[b](lo)))
+>                 assert res == {t for t in full if total_degree(t) >= lo}, \
+>                     (hi, lo)
+> 
+> 
+> @pytest.mark.parametrize("kind", sorted(BOUND_KINDS),
+>                          ids=sorted(BOUND_KINDS))
+> def test_bound_type_edges(kind):
+>     mk = BOUND_KINDS[kind]
+>     vs = comm_vars(3)
+>     assert list(itermonomials(vs, mk(0), mk(0))) == [S.One]
+>     assert list(itermonomials(vs, mk(2), mk(3))) == []
+>     assert set(itermonomials(vs, mk(3), mk(0))) == expected_comm(vs, 3, 0)
+>     assert set(itermonomials(vs, mk(3), mk(1))) == expected_comm(vs, 3, 1)
+>     assert set(itermonomials(vs[:1], mk(4), mk(2))) == \
+>         {vs[0]**2, vs[0]**3, vs[0]**4}
+> 
+> 
+> @pytest.mark.parametrize("kind", sorted(BOUND_KINDS),
+>                          ids=sorted(BOUND_KINDS))
+> def test_reg_bound_type_default_min(kind):
+>     """Works before the fix: typed max with the default min."""
+>     mk = BOUND_KINDS[kind]
+>     vs = comm_vars(3)
+>     ns = nc_vars(2)
+>     assert set(itermonomials(vs, mk(3))) == expected_comm(vs, 3, 0)
+>     assert set(itermonomials(ns, mk(3))) == expected_words(ns, 3, 0)
+>     assert set(itermonomials(vs, mk(0))) == {S.One}
+> 
+> 
+> def test_bound_type_seeded_random():
+>     import random
+>     rng = random.Random(77123)
+>     kinds = sorted(BOUND_KINDS)
+>     for _ in range(40):
+>         n = rng.randint(1, 3)
+>         hi = rng.randint(1, 4)
+>         lo = rng.randint(0, hi)
+>         a, b = rng.choice(kinds), rng.choice(kinds)
+>         nc = rng.random() < 0.4
+>         vs = [Symbol("h%d" % k, commutative=not (nc and k % 2 == 0))
+>               for k in range(n)]
+>         res = set(itermonomials(vs, BOUND_KINDS[a](hi), BOUND_KINDS[b](lo)))
+>         assert res == expected_words(vs, hi, lo), (a, b, n, hi, lo, nc)
+> 
+> 
+> def test_bounds_computed_from_expressions():
+>     """Bounds as they arise in real use: degrees taken from polynomials."""
+>     x, y, z = symbols("x y z")
+>     p = Poly(x**2*y + z**3 + 1, x, y, z)
+>     d = p.total_degree()
+>     assert set(itermonomials([x, y, z], d, d)) == expected_comm([x, y, z], 3, 3)
+>     e = sympy.degree(x**3 + x, x)
+>     assert set(itermonomials([x, y, z], e, e)) == expected_comm([x, y, z], 3, 3)
+>     assert set(itermonomials([x, y, z], e + 1, e - 1)) == \
+>         expected_comm([x, y, z], 4, 2)
+>     k = sympy.binomial(4, 1) - 1
+>     assert set(itermonomials([x, y], k + 1, k)) == expected_comm([x, y], 4, 3)

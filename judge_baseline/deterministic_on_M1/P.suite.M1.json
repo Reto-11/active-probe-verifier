@@ -1,0 +1,256 @@
+{
+ "applied": true,
+ "counts": {
+  "passed": 60
+ },
+ "exit_code": 0,
+ "failing": [],
+ "patch": "<SCRATCH>/v3/P/out/pools/M1.patch",
+ "seconds": 2.11,
+ "tail": "............................................................             [100%]\n60 passed in 1.79s\n",
+ "target": "suite",
+ "tests": {
+  "testing/logging/test_fixture.py::test_caplog_can_override_global_log_level": {
+   "how": "passed",
+   "said": ""
+  },
+  "testing/logging/test_fixture.py::test_caplog_captures_despite_exception": {
+   "how": "passed",
+   "said": ""
+  },
+  "testing/logging/test_fixture.py::test_caplog_captures_for_all_stages": {
+   "how": "passed",
+   "said": ""
+  },
+  "testing/logging/test_fixture.py::test_change_level": {
+   "how": "passed",
+   "said": ""
+  },
+  "testing/logging/test_fixture.py::test_change_level_undo": {
+   "how": "passed",
+   "said": ""
+  },
+  "testing/logging/test_fixture.py::test_change_level_undos_handler_level": {
+   "how": "passed",
+   "said": ""
+  },
+  "testing/logging/test_fixture.py::test_clear": {
+   "how": "passed",
+   "said": ""
+  },
+  "testing/logging/test_fixture.py::test_clear_for_call_stage": {
+   "how": "passed",
+   "said": ""
+  },
+  "testing/logging/test_fixture.py::test_fixture_help": {
+   "how": "passed",
+   "said": ""
+  },
+  "testing/logging/test_fixture.py::test_ini_controls_global_log_level": {
+   "how": "passed",
+   "said": ""
+  },
+  "testing/logging/test_fixture.py::test_log_access": {
+   "how": "passed",
+   "said": ""
+  },
+  "testing/logging/test_fixture.py::test_log_report_captures_according_to_config_option_upon_failure": {
+   "how": "passed",
+   "said": ""
+  },
+  "testing/logging/test_fixture.py::test_messages": {
+   "how": "passed",
+   "said": ""
+  },
+  "testing/logging/test_fixture.py::test_record_tuples": {
+   "how": "passed",
+   "said": ""
+  },
+  "testing/logging/test_fixture.py::test_unicode": {
+   "how": "passed",
+   "said": ""
+  },
+  "testing/logging/test_fixture.py::test_with_statement": {
+   "how": "passed",
+   "said": ""
+  },
+  "testing/logging/test_formatter.py::test_colored_short_level": {
+   "how": "passed",
+   "said": ""
+  },
+  "testing/logging/test_formatter.py::test_coloredlogformatter": {
+   "how": "passed",
+   "said": ""
+  },
+  "testing/logging/test_formatter.py::test_coloredlogformatter_with_width_precision": {
+   "how": "passed",
+   "said": ""
+  },
+  "testing/logging/test_formatter.py::test_multiline_message": {
+   "how": "passed",
+   "said": ""
+  },
+  "testing/logging/test_reporting.py::test_collection_collect_only_live_logging[-q]": {
+   "how": "passed",
+   "said": ""
+  },
+  "testing/logging/test_reporting.py::test_collection_collect_only_live_logging[-qq]": {
+   "how": "passed",
+   "said": ""
+  },
+  "testing/logging/test_reporting.py::test_collection_collect_only_live_logging[]": {
+   "how": "passed",
+   "said": ""
+  },
+  "testing/logging/test_reporting.py::test_collection_live_logging": {
+   "how": "passed",
+   "said": ""
+  },
+  "testing/logging/test_reporting.py::test_collection_logging_to_file": {
+   "how": "passed",
+   "said": ""
+  },
+  "testing/logging/test_reporting.py::test_colored_ansi_esc_caplogtext": {
+   "how": "passed",
+   "said": ""
+  },
+  "testing/logging/test_reporting.py::test_colored_captured_log": {
+   "how": "passed",
+   "said": ""
+  },
+  "testing/logging/test_reporting.py::test_live_logging_suspends_capture[False]": {
+   "how": "passed",
+   "said": ""
+  },
+  "testing/logging/test_reporting.py::test_live_logging_suspends_capture[True]": {
+   "how": "passed",
+   "said": ""
+  },
+  "testing/logging/test_reporting.py::test_live_logs_unknown_sections": {
+   "how": "passed",
+   "said": ""
+  },
+  "testing/logging/test_reporting.py::test_log_cli_auto_enable[--log-cli-level=WARNING]": {
+   "how": "passed",
+   "said": ""
+  },
+  "testing/logging/test_reporting.py::test_log_cli_auto_enable[--log-file-level=WARNING]": {
+   "how": "passed",
+   "said": ""
+  },
+  "testing/logging/test_reporting.py::test_log_cli_auto_enable[--log-level=WARNING]": {
+   "how": "passed",
+   "said": ""
+  },
+  "testing/logging/test_reporting.py::test_log_cli_auto_enable[]": {
+   "how": "passed",
+   "said": ""
+  },
+  "testing/logging/test_reporting.py::test_log_cli_default_level": {
+   "how": "passed",
+   "said": ""
+  },
+  "testing/logging/test_reporting.py::test_log_cli_default_level_multiple_tests": {
+   "how": "passed",
+   "said": ""
+  },
+  "testing/logging/test_reporting.py::test_log_cli_default_level_sections": {
+   "how": "passed",
+   "said": ""
+  },
+  "testing/logging/test_reporting.py::test_log_cli_enabled_disabled[False]": {
+   "how": "passed",
+   "said": ""
+  },
+  "testing/logging/test_reporting.py::test_log_cli_enabled_disabled[True]": {
+   "how": "passed",
+   "said": ""
+  },
+  "testing/logging/test_reporting.py::test_log_cli_ini_level": {
+   "how": "passed",
+   "said": ""
+  },
+  "testing/logging/test_reporting.py::test_log_cli_level": {
+   "how": "passed",
+   "said": ""
+  },
+  "testing/logging/test_reporting.py::test_log_cli_level_log_level_interaction": {
+   "how": "passed",
+   "said": ""
+  },
+  "testing/logging/test_reporting.py::test_log_file_cli": {
+   "how": "passed",
+   "said": ""
+  },
+  "testing/logging/test_reporting.py::test_log_file_cli_level": {
+   "how": "passed",
+   "said": ""
+  },
+  "testing/logging/test_reporting.py::test_log_file_cli_subdirectories_are_successfully_created": {
+   "how": "passed",
+   "said": ""
+  },
+  "testing/logging/test_reporting.py::test_log_file_ini": {
+   "how": "passed",
+   "said": ""
+  },
+  "testing/logging/test_reporting.py::test_log_file_ini_level": {
+   "how": "passed",
+   "said": ""
+  },
+  "testing/logging/test_reporting.py::test_log_file_unicode": {
+   "how": "passed",
+   "said": ""
+  },
+  "testing/logging/test_reporting.py::test_log_in_hooks": {
+   "how": "passed",
+   "said": ""
+  },
+  "testing/logging/test_reporting.py::test_log_in_runtest_logreport": {
+   "how": "passed",
+   "said": ""
+  },
+  "testing/logging/test_reporting.py::test_log_level_not_changed_by_default": {
+   "how": "passed",
+   "said": ""
+  },
+  "testing/logging/test_reporting.py::test_log_set_path": {
+   "how": "passed",
+   "said": ""
+  },
+  "testing/logging/test_reporting.py::test_logging_emit_error": {
+   "how": "passed",
+   "said": ""
+  },
+  "testing/logging/test_reporting.py::test_logging_emit_error_supressed": {
+   "how": "passed",
+   "said": ""
+  },
+  "testing/logging/test_reporting.py::test_messages_logged": {
+   "how": "passed",
+   "said": ""
+  },
+  "testing/logging/test_reporting.py::test_nothing_logged": {
+   "how": "passed",
+   "said": ""
+  },
+  "testing/logging/test_reporting.py::test_root_logger_affected": {
+   "how": "passed",
+   "said": ""
+  },
+  "testing/logging/test_reporting.py::test_sections_single_new_line_after_test_outcome": {
+   "how": "passed",
+   "said": ""
+  },
+  "testing/logging/test_reporting.py::test_setup_logging": {
+   "how": "passed",
+   "said": ""
+  },
+  "testing/logging/test_reporting.py::test_teardown_logging": {
+   "how": "passed",
+   "said": ""
+  }
+ },
+ "verdict": "ACCEPT",
+ "why": ""
+}

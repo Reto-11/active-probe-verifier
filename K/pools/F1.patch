@@ -1,0 +1,126 @@
+diff --git a/shisai_replay/evidence.py b/shisai_replay/evidence.py
+index 83dcc7e..05ffa51 100644
+--- a/shisai_replay/evidence.py
++++ b/shisai_replay/evidence.py
+@@ -834,6 +834,31 @@ def _node_items(node: str, reps: list[dict]) -> tuple[list[ItemReport], bool]:
+     return items, exact
+ 
+ 
++NAME_MAX = 4096                 # characters a held test name may have, at most
++
++
++def held_name(name: str) -> str:
++    """The form a test's name is HELD in: the name itself up to `NAME_MAX`
++    characters; a longer one (pytest makes a parametrized text the test's
++    id, of any length) as its own head, then how many characters were left
++    out and the SHA-256 of the whole name, never over `NAME_MAX` characters.
++    The same name always reads the same; two long names that differ
++    anywhere differ in the digest; the head keeps `file::test[` in place
++    for the readers that match on it. A held long name is no node id a
++    runner can be handed."""
++    if len(name) <= NAME_MAX:
++        return name
++    sha = hashlib.sha256(name.encode("utf-8", "surrogatepass")).hexdigest()
++    head = NAME_MAX - len(f"...[+{len(name)} chars sha256:{sha}]")
++    return f"{name[:head]}...[+{len(name) - head} chars sha256:{sha}]"
++
++
++def _name(v: "safe.View") -> str | None:
++    """A report's test name in its held form; None where it is no string."""
++    got = v.str()
++    return None if got is None else held_name(got)
++
++
+ def from_pytest_reports(reports: str | bytes | os.PathLike | None, *, exit_code: int | None,
+                         killed: bool = False, cap: int = 64 << 20,
+                         token: str | None = None) -> RunEvidence:
+@@ -885,7 +910,7 @@ def from_pytest_reports(reports: str | bytes | os.PathLike | None, *, exit_code:
+             # skip (pytest's own count), at phase `collect`; any other
+             # collect line is an error, as before
+             if v["outcome"].str(max_len=16) == "skipped":
+-                node = v["nodeid"].str(max_len=4096)
++                node = _name(v["nodeid"])
+                 if node is None:
+                     return absent("pytest", exit_code=exit_code,
+                                   why=f"evidence report line {n} is not a collect report")
+@@ -894,11 +919,11 @@ def from_pytest_reports(reports: str | bytes | os.PathLike | None, *, exit_code:
+             else:
+                 # SUITE-TRUTH-1: which collector failed, and how where the
+                 # plugin could tell (a file to hold to the code before)
+-                collect_errors.append((v["nodeid"].str(max_len=4096) or "",
++                collect_errors.append((_name(v["nodeid"]) or "",
+                                        v["exc_type"].str(max_len=200) or "",
+                                        v["raised_in"].str(max_len=4096) or ""))
+         elif kind == "item":
+-            node = v["nodeid"].str(max_len=4096)
++            node = _name(v["nodeid"])
+             when = v["when"].word(_PHASE_RANK)
+             outcome = v["outcome"].word({"passed", "failed", "skipped"})
+             if node is None or when is None or outcome is None:
+@@ -966,7 +991,7 @@ def reported_order(reports: os.PathLike, *, cap: int = 64 << 20) -> list[str]:
+         if not got:
+             return []
+         v = safe.view(got.value)
+-        node = v["nodeid"].str(max_len=4096)
++        node = _name(v["nodeid"])
+         if node and v["kind"].str() == "item" and v["token"].str(max_len=200) == token:
+             out.setdefault(node, None)
+     return list(out)
+@@ -1093,7 +1118,7 @@ def from_go_json(report: str | bytes | os.PathLike | None, *, exit_code: int | N
+         v = safe.view(got.value)
+         action = v["Action"].str(max_len=16)
+         pkg = v["Package"].str(max_len=4096) or ""
+-        test = v["Test"].str(max_len=4096)
++        test = _name(v["Test"])
+         if action is None:
+             continue
+         if test is None:
+@@ -1153,7 +1178,7 @@ def from_jest_json(report: str | bytes | os.PathLike | None, *, exit_code: int |
+             continue
+         for r in suite["assertionResults"]:
+             st = r["status"].str()
+-            node = r["fullName"].str(max_len=4096) or r["title"].str(max_len=4096) or ""
++            node = _name(r["fullName"]) or _name(r["title"]) or ""
+             if st == "passed":
+                 items.append(ItemReport(node, "passed"))
+             elif st == "failed":
+@@ -1181,13 +1206,13 @@ def from_mocha_json(report: str | bytes | os.PathLike | None, *, exit_code: int
+     v = safe.view(got.value)
+     if v["passes"].list() is None or v["failures"].list() is None:
+         return absent("mocha", exit_code=exit_code, why="the mocha JSON report has no passes/failures")
+-    items = [ItemReport(t["fullTitle"].str(max_len=4096) or "", "passed") for t in v["passes"]]
++    items = [ItemReport(_name(t["fullTitle"]) or "", "passed") for t in v["passes"]]
+     for t in v["failures"]:
+         hook = (t["fullTitle"].str() or "").startswith('"before') or \
+                (t["fullTitle"].str() or "").startswith('"after')
+-        items.append(ItemReport(t["fullTitle"].str(max_len=4096) or "", "error" if hook else "failed",
++        items.append(ItemReport(_name(t["fullTitle"]) or "", "error" if hook else "failed",
+                                 "setup" if hook else "call", "" if hook else "AssertionError"))
+-    items += [ItemReport(t["fullTitle"].str(max_len=4096) or "", "skipped")
++    items += [ItemReport(_name(t["fullTitle"]) or "", "skipped")
+               for t in v["pending"]]
+     return _from_items("mocha", "json", items, exit_code=exit_code)
+ 
+@@ -1214,7 +1239,7 @@ def from_libtest_json(report: str | bytes | os.PathLike | None, *, exit_code: in
+         if typ == "suite" and ev in ("ok", "failed"):
+             ended = True
+         elif typ == "test" and ev in ("ok", "failed", "ignored"):
+-            name = v["name"].str(max_len=4096) or ""
++            name = _name(v["name"]) or ""
+             items.append(ItemReport(name, {"ok": "passed", "failed": "failed",
+                                            "ignored": "skipped"}[ev], "call",
+                                     "AssertionError" if ev == "failed" else ""))
+diff --git a/shisai_replay/witness.py b/shisai_replay/witness.py
+index 6743c1b..e4f9036 100644
+--- a/shisai_replay/witness.py
++++ b/shisai_replay/witness.py
+@@ -950,7 +950,8 @@ def graded_phases(path: "Path | bytes") -> tuple[dict[str, list[dict]], list[dic
+         if not isinstance(rec, dict):
+             continue
+         if rec.get("kind") == "phase" and isinstance(rec.get("node"), str):
+-            phases.setdefault(rec["node"], []).append(rec)
++            # keyed as the evidence holds the name (`E.held_name`)
++            phases.setdefault(E.held_name(rec["node"]), []).append(rec)
+         elif rec.get("kind") == "collect":
+             collect.append(rec)
+         elif rec.get("kind") == "session":

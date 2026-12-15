@@ -1,0 +1,40 @@
+diff --git a/src/_pytest/logging.py b/src/_pytest/logging.py
+index a4f4214..cceb237 100644
+--- a/src/_pytest/logging.py
++++ b/src/_pytest/logging.py
+@@ -342,9 +342,26 @@ class LogCaptureHandler(logging_StreamHandler):
+         super().emit(record)
+ 
+     def reset(self) -> None:
++        """Start a new capture: a fresh records list and a fresh stream.
++
++        Used at the start of each test phase. The previous list object is
++        left untouched, since it is what ``caplog.get_records()`` returns for
++        the phase that just ended.
++        """
+         self.records = []
+         self.stream = StringIO()
+ 
++    def clear_in_place(self) -> None:
++        """Drop what was captured so far in the current capture.
++
++        Unlike :meth:`reset`, the records list is emptied in place, so every
++        holder of a reference to it (notably the per-phase records behind
++        ``caplog.get_records()``) sees the change and keeps seeing the
++        records emitted afterwards.
++        """
++        self.records.clear()
++        self.stream = StringIO()
++
+     def handleError(self, record: logging.LogRecord) -> None:
+         if logging.raiseExceptions:
+             # Fail the test if the log message is bad (emit failed).
+@@ -440,7 +457,7 @@ class LogCaptureFixture:
+ 
+     def clear(self) -> None:
+         """Reset the list of log records and the captured log text."""
+-        self.handler.reset()
++        self.handler.clear_in_place()
+ 
+     def set_level(self, level: Union[int, str], logger: Optional[str] = None) -> None:
+         """Set the level of a logger for the duration of a test.

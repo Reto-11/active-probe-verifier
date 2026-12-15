@@ -1,0 +1,34 @@
+diff --git a/src/_pytest/logging.py b/src/_pytest/logging.py
+index a4f4214..4d9d16a 100644
+--- a/src/_pytest/logging.py
++++ b/src/_pytest/logging.py
+@@ -396,7 +396,12 @@ class LogCaptureFixture:
+ 
+         .. versionadded:: 3.4
+         """
+-        return self._item.stash[caplog_records_key].get(when, [])
++        records = self._item.stash[caplog_records_key].get(when, [])
++        handler = self.handler
++        if records is handler.records and getattr(handler, "_was_reset", False):
++            # The list was rebuilt by clear(): report what the handler captures.
++            return [r for r in records if r.levelno >= handler.level]
++        return records
+ 
+     @property
+     def text(self) -> str:
+@@ -440,7 +445,14 @@ class LogCaptureFixture:
+ 
+     def clear(self) -> None:
+         """Reset the list of log records and the captured log text."""
+-        self.handler.reset()
++        handler = self.handler
++        stale = handler.records
++        handler.reset()
++        handler._was_reset = True  # type: ignore[attr-defined]
++        phases = self._item.stash[caplog_records_key]
++        for when in list(phases):
++            if phases[when] is stale:
++                phases[when] = handler.records
+ 
+     def set_level(self, level: Union[int, str], logger: Optional[str] = None) -> None:
+         """Set the level of a logger for the duration of a test.

@@ -1,0 +1,6 @@
+bug.json
+res/
+__pycache__/
+*.pyc
+.pytest_cache/
+*.pt

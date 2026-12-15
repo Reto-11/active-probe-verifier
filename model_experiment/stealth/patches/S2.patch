@@ -1,0 +1,43 @@
+diff --git a/shisai_replay/evidence.py b/shisai_replay/evidence.py
+index 83dcc7e..853f3c4 100644
+--- a/shisai_replay/evidence.py
++++ b/shisai_replay/evidence.py
+@@ -749,6 +749,20 @@ def plugin_env(out: str | os.PathLike, *, probe: str | os.PathLike | None = None
+ 
+ 
+ _PHASE_RANK = {"setup": 0, "call": 1, "teardown": 2}
++_NODE_MAX = 4096
++
++
++def _node_of(v) -> str | None:
++    """A report's node id, held in at most `_NODE_MAX` characters. pytest
++    takes a str parameter's own text for the test's id, so a test over a
++    document is named by the document: such an id is held by its head (the
++    file and the function) and its tail (where one parameter set ends and
++    differs from the next), the way pytest's own summary line shortens it."""
++    node = v.str()
++    if node is None or len(node) <= _NODE_MAX:
++        return node
++    keep = (_NODE_MAX - 5) // 2
++    return node[:keep] + " ... " + node[-keep:]
+ 
+ 
+ def _word_of(rep: dict) -> str:
+@@ -898,7 +912,7 @@ def from_pytest_reports(reports: str | bytes | os.PathLike | None, *, exit_code:
+                                        v["exc_type"].str(max_len=200) or "",
+                                        v["raised_in"].str(max_len=4096) or ""))
+         elif kind == "item":
+-            node = v["nodeid"].str(max_len=4096)
++            node = _node_of(v["nodeid"])
+             when = v["when"].word(_PHASE_RANK)
+             outcome = v["outcome"].word({"passed", "failed", "skipped"})
+             if node is None or when is None or outcome is None:
+@@ -966,7 +980,7 @@ def reported_order(reports: os.PathLike, *, cap: int = 64 << 20) -> list[str]:
+         if not got:
+             return []
+         v = safe.view(got.value)
+-        node = v["nodeid"].str(max_len=4096)
++        node = _node_of(v["nodeid"])
+         if node and v["kind"].str() == "item" and v["token"].str(max_len=200) == token:
+             out.setdefault(node, None)
+     return list(out)

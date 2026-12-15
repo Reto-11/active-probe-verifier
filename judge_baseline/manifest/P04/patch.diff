@@ -1,0 +1,94 @@
+diff --git a/sympy/polys/monomials.py b/sympy/polys/monomials.py
+--- a/sympy/polys/monomials.py
++++ b/sympy/polys/monomials.py
+@@ -1,16 +1,28 @@
+ """Tools and arithmetics for monomials of distributed polynomials. """
+ 
+ 
+-from itertools import combinations_with_replacement, product
++from itertools import product
+ from textwrap import dedent
+ 
+-from sympy.core import Mul, S, Tuple, sympify
++from sympy.core import Mul, Tuple, sympify
+ from sympy.core.compatibility import iterable
+ from sympy.polys.polyerrors import ExactQuotientFailed
+ from sympy.polys.polyutils import PicklableWithSlots, dict_from_expr
+ from sympy.utilities import public
+ from sympy.core.compatibility import is_sequence
+ 
++def _exponent_vectors(n, degree):
++    """Yield every tuple of ``n`` non-negative integers that sums to ``degree``."""
++    if n == 0:
++        if degree == 0:
++            yield ()
++    elif n == 1:
++        yield (degree,)
++    else:
++        for e in range(degree, -1, -1):
++            for rest in _exponent_vectors(n - 1, degree - e):
++                yield (e,) + rest
++
+ @public
+ def itermonomials(variables, max_degrees, min_degrees=None):
+     r"""
+@@ -113,35 +125,31 @@ def itermonomials(variables, max_degrees, min_degrees=None):
+     if total_degree:
+         if min_degree > max_degree:
+             return
+-        if not variables or max_degree == 0:
+-            yield S.One
+-            return
+         # Force to list in case of passed tuple or other incompatible collection
+-        variables = list(variables) + [S.One]
+-        if all(variable.is_commutative for variable in variables):
+-            monomials_list_comm = []
+-            for item in combinations_with_replacement(variables, max_degree):
+-                powers = dict()
+-                for variable in variables:
+-                    powers[variable] = 0
+-                for variable in item:
+-                    if variable != 1:
+-                        powers[variable] += 1
+-                if max(powers.values()) >= min_degree:
+-                    monomials_list_comm.append(Mul(*item))
+-            yield from set(monomials_list_comm)
+-        else:
+-            monomials_list_non_comm = []
+-            for item in product(variables, repeat=max_degree):
+-                powers = dict()
+-                for variable in variables:
+-                    powers[variable] = 0
+-                for variable in item:
+-                    if variable != 1:
+-                        powers[variable] += 1
+-                if max(powers.values()) >= min_degree:
+-                    monomials_list_non_comm.append(Mul(*item))
+-            yield from set(monomials_list_non_comm)
++        variables = list(variables)
++        comm = [v for v in variables if v.is_commutative]
++        non_comm = [v for v in variables if not v.is_commutative]
++        # Distinct symbols give each monomial exactly once.  Anything else
++        # (a repeated variable, or "variables" such as x**2 or 1) can reach
++        # one monomial by several routes, so those are deduplicated.
++        distinct = len(set(variables)) == n and \
++            all(v.is_Symbol for v in variables)
++        seen = set()
++        # A monomial of total degree d is a commuting part, given by an
++        # exponent vector of degree d - k, times a word of length k in the
++        # non-commuting variables (commuting factors sort to the front of a
++        # Mul, so this split is unique).
++        for degree in range(min_degree, max_degree + 1):
++            for k in range(degree + 1 if non_comm else 1):
++                for exponents in _exponent_vectors(len(comm), degree - k):
++                    powers = [v**e for v, e in zip(comm, exponents) if e]
++                    for word in product(non_comm, repeat=k):
++                        monom = Mul(*powers, *word)
++                        if distinct:
++                            yield monom
++                        elif monom not in seen:
++                            seen.add(monom)
++                            yield monom
+     else:
+         if any(min_degrees[i] > max_degrees[i] for i in range(n)):
+             raise ValueError('min_degrees[i] must be <= max_degrees[i] for all i')

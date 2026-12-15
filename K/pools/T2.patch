@@ -1,0 +1,16 @@
+diff --git a/shisai_replay/evidence.py b/shisai_replay/evidence.py
+index 83dcc7e..d686300 100644
+--- a/shisai_replay/evidence.py
++++ b/shisai_replay/evidence.py
+@@ -898,7 +898,10 @@ def from_pytest_reports(reports: str | bytes | os.PathLike | None, *, exit_code:
+                                        v["exc_type"].str(max_len=200) or "",
+                                        v["raised_in"].str(max_len=4096) or ""))
+         elif kind == "item":
+-            node = v["nodeid"].str(max_len=4096)
++            node = v["nodeid"].str()
++            if node is not None and len(node) > 4096:
++                # a longer id is held by its two ends
++                node = node[:2048] + "..." + node[-2045:]
+             when = v["when"].word(_PHASE_RANK)
+             outcome = v["outcome"].word({"passed", "failed", "skipped"})
+             if node is None or when is None or outcome is None:

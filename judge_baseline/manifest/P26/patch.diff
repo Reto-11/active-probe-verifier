@@ -1,0 +1,48 @@
+diff --git a/shisai_replay/evidence.py b/shisai_replay/evidence.py
+--- a/shisai_replay/evidence.py
++++ b/shisai_replay/evidence.py
+@@ -861,8 +861,9 @@ def from_pytest_reports(reports: str | bytes | os.PathLike | None, *, exit_code:
+                           "not start")
+     if isinstance(data, safe.Refusal):
+         return absent("pytest", exit_code=exit_code, why=data.note)
+-    per: dict[str, list[dict]] = {}
+-    order: list[str] = []
++    per: dict[Any, list[dict]] = {}
++    order: list = []
++    long_now, long_runs = None, 0
+     collect_errors: list[tuple[str, str, str]] = []
+     collect_skips: list[str] = []
+     deselected = 0
+@@ -898,12 +899,20 @@ def from_pytest_reports(reports: str | bytes | os.PathLike | None, *, exit_code:
+                                        v["exc_type"].str(max_len=200) or "",
+                                        v["raised_in"].str(max_len=4096) or ""))
+         elif kind == "item":
+-            node = v["nodeid"].str(max_len=4096)
++            name = v["nodeid"].str()
+             when = v["when"].word(_PHASE_RANK)
+             outcome = v["outcome"].word({"passed", "failed", "skipped"})
+-            if node is None or when is None or outcome is None:
++            if name is None or when is None or outcome is None:
+                 return absent("pytest", exit_code=exit_code,
+                               why=f"evidence report line {n} is not an item report")
++            # a long id is compared with the one being read, not looked up
++            # among every node of the run: its reports come one after another
++            if len(name) <= 4096:
++                node = name
++            else:
++                if name != long_now:
++                    long_now, long_runs = name, long_runs + 1
++                node = (long_runs, name)
+             if node not in per:
+                 per[node] = []
+                 order.append(node)
+@@ -940,7 +949,8 @@ def from_pytest_reports(reports: str | bytes | os.PathLike | None, *, exit_code:
+     items: list[ItemReport] = []
+     exact = True
+     for node in order:
+-        got_items, node_exact = _node_items(node, per[node])
++        got_items, node_exact = _node_items(node if isinstance(node, str) else node[1],
++                                            per[node])
+         items += got_items
+         exact = exact and node_exact
+     items += [ItemReport(node, "skipped", "collect") for node in collect_skips

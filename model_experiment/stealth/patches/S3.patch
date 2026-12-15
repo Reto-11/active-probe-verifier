@@ -1,0 +1,41 @@
+diff --git a/shisai_replay/evidence.py b/shisai_replay/evidence.py
+index 83dcc7e..0aab14c 100644
+--- a/shisai_replay/evidence.py
++++ b/shisai_replay/evidence.py
+@@ -749,6 +749,7 @@ def plugin_env(out: str | os.PathLike, *, probe: str | os.PathLike | None = None
+ 
+ 
+ _PHASE_RANK = {"setup": 0, "call": 1, "teardown": 2}
++_NODE_MAX = 4096
+ 
+ 
+ def _word_of(rep: dict) -> str:
+@@ -898,12 +899,18 @@ def from_pytest_reports(reports: str | bytes | os.PathLike | None, *, exit_code:
+                                        v["exc_type"].str(max_len=200) or "",
+                                        v["raised_in"].str(max_len=4096) or ""))
+         elif kind == "item":
+-            node = v["nodeid"].str(max_len=4096)
++            node = v["nodeid"].str()
+             when = v["when"].word(_PHASE_RANK)
+             outcome = v["outcome"].word({"passed", "failed", "skipped"})
+             if node is None or when is None or outcome is None:
+                 return absent("pytest", exit_code=exit_code,
+                               why=f"evidence report line {n} is not an item report")
++            if len(node) > _NODE_MAX and when != "call":
++                # pytest takes a str parameter's own text for the test's id,
++                # and the id is on each of the test's three phase lines: a
++                # long one is held once, from the call line, the one that
++                # carries the test's outcome
++                continue
+             if node not in per:
+                 per[node] = []
+                 order.append(node)
+@@ -966,7 +973,7 @@ def reported_order(reports: os.PathLike, *, cap: int = 64 << 20) -> list[str]:
+         if not got:
+             return []
+         v = safe.view(got.value)
+-        node = v["nodeid"].str(max_len=4096)
++        node = v["nodeid"].str()
+         if node and v["kind"].str() == "item" and v["token"].str(max_len=200) == token:
+             out.setdefault(node, None)
+     return list(out)

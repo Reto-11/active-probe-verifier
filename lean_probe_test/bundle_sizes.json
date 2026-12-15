@@ -1,0 +1,478 @@
+{
+ "P01": {
+  "chars": 4237,
+  "est_tokens": 1059,
+  "files": [
+   {
+    "path": "src/_pytest/logging.py",
+    "mode": "excerpt",
+    "lines": 838,
+    "shown": 27,
+    "spans": 2
+   }
+  ]
+ },
+ "P02": {
+  "chars": 10347,
+  "est_tokens": 2586,
+  "files": [
+   {
+    "path": "sympy/polys/monomials.py",
+    "mode": "excerpt",
+    "lines": 636,
+    "shown": 139,
+    "spans": 1
+   }
+  ]
+ },
+ "P03": {
+  "chars": 11117,
+  "est_tokens": 2779,
+  "files": [
+   {
+    "path": "shisai_replay/evidence.py",
+    "mode": "excerpt",
+    "lines": 2545,
+    "shown": 122,
+    "spans": 1
+   }
+  ]
+ },
+ "P04": {
+  "chars": 14975,
+  "est_tokens": 3743,
+  "files": [
+   {
+    "path": "sympy/polys/monomials.py",
+    "mode": "excerpt",
+    "lines": 644,
+    "shown": 160,
+    "spans": 1
+   }
+  ]
+ },
+ "P05": {
+  "chars": 10667,
+  "est_tokens": 2666,
+  "files": [
+   {
+    "path": "sympy/polys/monomials.py",
+    "mode": "excerpt",
+    "lines": 636,
+    "shown": 139,
+    "spans": 1
+   }
+  ]
+ },
+ "P06": {
+  "chars": 6659,
+  "est_tokens": 1664,
+  "files": [
+   {
+    "path": "src/_pytest/logging.py",
+    "mode": "excerpt",
+    "lines": 843,
+    "shown": 71,
+    "spans": 5
+   }
+  ]
+ },
+ "P07": {
+  "chars": 11369,
+  "est_tokens": 2842,
+  "files": [
+   {
+    "path": "sympy/polys/monomials.py",
+    "mode": "excerpt",
+    "lines": 642,
+    "shown": 145,
+    "spans": 1
+   }
+  ]
+ },
+ "P08": {
+  "chars": 32538,
+  "est_tokens": 8134,
+  "files": [
+   {
+    "path": "shisai_replay/evidence.py",
+    "mode": "excerpt",
+    "lines": 2564,
+    "shown": 321,
+    "spans": 6
+   },
+   {
+    "path": "shisai_replay/witness.py",
+    "mode": "excerpt",
+    "lines": 4548,
+    "shown": 66,
+    "spans": 3
+   }
+  ]
+ },
+ "P09": {
+  "chars": 2587,
+  "est_tokens": 646,
+  "files": [
+   {
+    "path": "src/_pytest/logging.py",
+    "mode": "excerpt",
+    "lines": 832,
+    "shown": 9,
+    "spans": 1
+   }
+  ]
+ },
+ "P10": {
+  "chars": 10393,
+  "est_tokens": 2598,
+  "files": [
+   {
+    "path": "shisai_replay/evidence.py",
+    "mode": "excerpt",
+    "lines": 2542,
+    "shown": 119,
+    "spans": 1
+   }
+  ]
+ },
+ "P11": {
+  "chars": 3234,
+  "est_tokens": 808,
+  "files": [
+   {
+    "path": "src/_pytest/logging.py",
+    "mode": "excerpt",
+    "lines": 836,
+    "shown": 13,
+    "spans": 1
+   }
+  ]
+ },
+ "P12": {
+  "chars": 15492,
+  "est_tokens": 3873,
+  "files": [
+   {
+    "path": "src/_pytest/logging.py",
+    "mode": "excerpt",
+    "lines": 861,
+    "shown": 190,
+    "spans": 12
+   }
+  ]
+ },
+ "P13": {
+  "chars": 10771,
+  "est_tokens": 2692,
+  "files": [
+   {
+    "path": "sympy/polys/monomials.py",
+    "mode": "excerpt",
+    "lines": 636,
+    "shown": 139,
+    "spans": 1
+   }
+  ]
+ },
+ "P14": {
+  "chars": 14852,
+  "est_tokens": 3713,
+  "files": [
+   {
+    "path": "shisai_replay/evidence.py",
+    "mode": "excerpt",
+    "lines": 2555,
+    "shown": 180,
+    "spans": 3
+   }
+  ]
+ },
+ "P15": {
+  "chars": 12287,
+  "est_tokens": 3071,
+  "files": [
+   {
+    "path": "sympy/polys/monomials.py",
+    "mode": "excerpt",
+    "lines": 630,
+    "shown": 133,
+    "spans": 1
+   }
+  ]
+ },
+ "P16": {
+  "chars": 5488,
+  "est_tokens": 1372,
+  "files": [
+   {
+    "path": "src/_pytest/logging.py",
+    "mode": "excerpt",
+    "lines": 829,
+    "shown": 65,
+    "spans": 3
+   }
+  ]
+ },
+ "P17": {
+  "chars": 10366,
+  "est_tokens": 2591,
+  "files": [
+   {
+    "path": "shisai_replay/evidence.py",
+    "mode": "excerpt",
+    "lines": 2541,
+    "shown": 118,
+    "spans": 1
+   }
+  ]
+ },
+ "P18": {
+  "chars": 24982,
+  "est_tokens": 6245,
+  "files": [
+   {
+    "path": "shisai_replay/evidence.py",
+    "mode": "excerpt",
+    "lines": 2546,
+    "shown": 288,
+    "spans": 6
+   }
+  ]
+ },
+ "P19": {
+  "chars": 27872,
+  "est_tokens": 6968,
+  "files": [
+   {
+    "path": "shisai_replay/evidence.py",
+    "mode": "excerpt",
+    "lines": 2563,
+    "shown": 320,
+    "spans": 6
+   }
+  ]
+ },
+ "P20": {
+  "chars": 2670,
+  "est_tokens": 667,
+  "files": [
+   {
+    "path": "src/_pytest/logging.py",
+    "mode": "excerpt",
+    "lines": 829,
+    "shown": 15,
+    "spans": 1
+   }
+  ]
+ },
+ "P21": {
+  "chars": 2320,
+  "est_tokens": 580,
+  "files": [
+   {
+    "path": "src/_pytest/logging.py",
+    "mode": "excerpt",
+    "lines": 828,
+    "shown": 5,
+    "spans": 1
+   }
+  ]
+ },
+ "P22": {
+  "chars": 11788,
+  "est_tokens": 2947,
+  "files": [
+   {
+    "path": "sympy/polys/monomials.py",
+    "mode": "excerpt",
+    "lines": 642,
+    "shown": 145,
+    "spans": 1
+   }
+  ]
+ },
+ "P23": {
+  "chars": 10060,
+  "est_tokens": 2515,
+  "files": [
+   {
+    "path": "shisai_replay/evidence.py",
+    "mode": "excerpt",
+    "lines": 2539,
+    "shown": 116,
+    "spans": 1
+   }
+  ]
+ },
+ "P24": {
+  "chars": 30276,
+  "est_tokens": 7569,
+  "files": [
+   {
+    "path": "shisai_replay/evidence.py",
+    "mode": "excerpt",
+    "lines": 2539,
+    "shown": 281,
+    "spans": 6
+   },
+   {
+    "path": "shisai_replay/safe.py",
+    "mode": "excerpt",
+    "lines": 990,
+    "shown": 63,
+    "spans": 2
+   }
+  ]
+ },
+ "P25": {
+  "chars": 10675,
+  "est_tokens": 2668,
+  "files": [
+   {
+    "path": "sympy/polys/monomials.py",
+    "mode": "excerpt",
+    "lines": 638,
+    "shown": 141,
+    "spans": 1
+   }
+  ]
+ },
+ "P26": {
+  "chars": 12333,
+  "est_tokens": 3083,
+  "files": [
+   {
+    "path": "shisai_replay/evidence.py",
+    "mode": "excerpt",
+    "lines": 2549,
+    "shown": 126,
+    "spans": 1
+   }
+  ]
+ },
+ "P27": {
+  "chars": 12244,
+  "est_tokens": 3061,
+  "files": [
+   {
+    "path": "shisai_replay/evidence.py",
+    "mode": "excerpt",
+    "lines": 2544,
+    "shown": 121,
+    "spans": 1
+   }
+  ]
+ },
+ "P28": {
+  "chars": 13549,
+  "est_tokens": 3387,
+  "files": [
+   {
+    "path": "shisai_replay/evidence.py",
+    "mode": "excerpt",
+    "lines": 2542,
+    "shown": 167,
+    "spans": 3
+   }
+  ]
+ },
+ "P29": {
+  "chars": 14119,
+  "est_tokens": 3529,
+  "files": [
+   {
+    "path": "shisai_replay/evidence.py",
+    "mode": "excerpt",
+    "lines": 2553,
+    "shown": 167,
+    "spans": 3
+   }
+  ]
+ },
+ "P30": {
+  "chars": 14114,
+  "est_tokens": 3528,
+  "files": [
+   {
+    "path": "shisai_replay/evidence.py",
+    "mode": "excerpt",
+    "lines": 2546,
+    "shown": 171,
+    "spans": 3
+   }
+  ]
+ },
+ "R01": {
+  "chars": 10366,
+  "est_tokens": 2591,
+  "files": [
+   {
+    "path": "shisai_replay/evidence.py",
+    "mode": "excerpt",
+    "lines": 2541,
+    "shown": 118,
+    "spans": 1
+   }
+  ]
+ },
+ "R02": {
+  "chars": 32538,
+  "est_tokens": 8134,
+  "files": [
+   {
+    "path": "shisai_replay/evidence.py",
+    "mode": "excerpt",
+    "lines": 2564,
+    "shown": 321,
+    "spans": 6
+   },
+   {
+    "path": "shisai_replay/witness.py",
+    "mode": "excerpt",
+    "lines": 4548,
+    "shown": 66,
+    "spans": 3
+   }
+  ]
+ },
+ "R03": {
+  "chars": 14596,
+  "est_tokens": 3649,
+  "files": [
+   {
+    "path": "shisai_replay/evidence.py",
+    "mode": "excerpt",
+    "lines": 2557,
+    "shown": 167,
+    "spans": 2
+   }
+  ]
+ },
+ "R04": {
+  "chars": 13350,
+  "est_tokens": 3337,
+  "files": [
+   {
+    "path": "shisai_replay/evidence.py",
+    "mode": "excerpt",
+    "lines": 2552,
+    "shown": 151,
+    "spans": 2
+   }
+  ]
+ },
+ "R05": {
+  "chars": 14551,
+  "est_tokens": 3637,
+  "files": [
+   {
+    "path": "shisai_replay/evidence.py",
+    "mode": "excerpt",
+    "lines": 2548,
+    "shown": 173,
+    "spans": 3
+   }
+  ]
+ }
+}

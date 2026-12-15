@@ -1,0 +1,1 @@
+{"n": 1, "rc": 1, "seconds": 0.32, "cmd": "$PY -B -m pytest -q -p no:cacheprovider ../test_edge.py"}

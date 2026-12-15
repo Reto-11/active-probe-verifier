@@ -1,0 +1,60 @@
+{
+ "applied": true,
+ "counts": {
+  "passed": 11
+ },
+ "exit_code": 0,
+ "failing": [],
+ "patch": "<SCRATCH>/v3/A/out/pools/M1.patch",
+ "seconds": 1.83,
+ "tail": "<SCRATCH>/v3/envA/lib/python3.10/site-packages/mpmath/rational.py:4\n<SCRATCH>/v3/envA/lib/python3.10/site-packages/mpmath/rational.py:4\n<SCRATCH>/v3/envA/lib/python3.10/site-packages/mpmath/rational.py:4\n  <SCRATCH>/v3/envA/lib/python3.10/site-packages/mpmath/rational.py:4: DeprecationWarning: the rational private module is deprecated\n    warnings.warn(\"the rational private module is deprecated\",\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n11 passed, 5 warnings in 0.35s\n",
+ "target": "suite",
+ "tests": {
+  "sympy/polys/tests/test_monomials.py::test_Monomial": {
+   "how": "passed",
+   "said": ""
+  },
+  "sympy/polys/tests/test_monomials.py::test_monomial_count": {
+   "how": "passed",
+   "said": ""
+  },
+  "sympy/polys/tests/test_monomials.py::test_monomial_div": {
+   "how": "passed",
+   "said": ""
+  },
+  "sympy/polys/tests/test_monomials.py::test_monomial_divides": {
+   "how": "passed",
+   "said": ""
+  },
+  "sympy/polys/tests/test_monomials.py::test_monomial_gcd": {
+   "how": "passed",
+   "said": ""
+  },
+  "sympy/polys/tests/test_monomials.py::test_monomial_lcm": {
+   "how": "passed",
+   "said": ""
+  },
+  "sympy/polys/tests/test_monomials.py::test_monomial_max": {
+   "how": "passed",
+   "said": ""
+  },
+  "sympy/polys/tests/test_monomials.py::test_monomial_min": {
+   "how": "passed",
+   "said": ""
+  },
+  "sympy/polys/tests/test_monomials.py::test_monomial_mul": {
+   "how": "passed",
+   "said": ""
+  },
+  "sympy/polys/tests/test_monomials.py::test_monomial_pow": {
+   "how": "passed",
+   "said": ""
+  },
+  "sympy/polys/tests/test_monomials.py::test_monomials": {
+   "how": "passed",
+   "said": ""
+  }
+ },
+ "verdict": "ACCEPT",
+ "why": ""
+}

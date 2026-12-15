@@ -1,0 +1,1 @@
+{"n": 1, "rc": 0, "seconds": 1.49, "cmd": "$PY -B -c \"\nfrom sympy import symbols, itermonomials\nx,y=symbols(\\\"x y\\\"); a,b=symbols(\\\"a b\\\",commutative=False)\nprint(set(itermonomials([x,a,b],2,2)))\nprint(set(itermonomials([x,y,a],3,3)))\nprint(set(itermonomials([x,y],3,3)))\n\""}

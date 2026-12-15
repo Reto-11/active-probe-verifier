@@ -1,0 +1,1 @@
+{"python": "/path/to/venv-without-pytest/bin/python", "base": "/path/to/pytest-checkout-at-base-commit", "suite": "testing/logging", "pp": "src"}

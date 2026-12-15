@@ -1,0 +1,38 @@
+diff --git a/shisai_replay/evidence.py b/shisai_replay/evidence.py
+index 83dcc7e..2118bda 100644
+--- a/shisai_replay/evidence.py
++++ b/shisai_replay/evidence.py
+@@ -750,6 +750,15 @@ def plugin_env(out: str | os.PathLike, *, probe: str | os.PathLike | None = None
+ 
+ _PHASE_RANK = {"setup": 0, "call": 1, "teardown": 2}
+ 
++# A pytest node id is `path::name[parameter id]`, and the parameter id is the
++# parameter's own text when it is a string: a test parametrized with a
++# document is named by the document. The old bound (4,096, a path's) read
++# such a line as no item report and cost the run its evidence. The bound
++# stays a bound, sized for an id rather than a path: a record's one string
++# that is larger than this is a payload, and every id is held once per item
++# and again in each verdict that names it.
++NODEID_MAX = 64 << 10
++
+ 
+ def _word_of(rep: dict) -> str:
+     o = rep["outcome"]
+@@ -898,7 +907,7 @@ def from_pytest_reports(reports: str | bytes | os.PathLike | None, *, exit_code:
+                                        v["exc_type"].str(max_len=200) or "",
+                                        v["raised_in"].str(max_len=4096) or ""))
+         elif kind == "item":
+-            node = v["nodeid"].str(max_len=4096)
++            node = v["nodeid"].str(max_len=NODEID_MAX)
+             when = v["when"].word(_PHASE_RANK)
+             outcome = v["outcome"].word({"passed", "failed", "skipped"})
+             if node is None or when is None or outcome is None:
+@@ -966,7 +975,7 @@ def reported_order(reports: os.PathLike, *, cap: int = 64 << 20) -> list[str]:
+         if not got:
+             return []
+         v = safe.view(got.value)
+-        node = v["nodeid"].str(max_len=4096)
++        node = v["nodeid"].str(max_len=NODEID_MAX)
+         if node and v["kind"].str() == "item" and v["token"].str(max_len=200) == token:
+             out.setdefault(node, None)
+     return list(out)

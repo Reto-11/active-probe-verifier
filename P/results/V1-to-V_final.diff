@@ -1,0 +1,218 @@
+587a588,804
+> 
+> 
+> # ------------------------------------------------------------------ round 2
+> # Invariant family: what get_records() reports is the set of records that
+> # were captured.  It must not depend on capture settings (handler / logger
+> # levels, at_level blocks, disabled loggers) in force when it is *read*.
+> # No capture model is needed: get_records("call") must equal caplog.records,
+> # and a level change by itself must never add or remove captured records.
+> 
+> 
+> def _same(caplog):
+>     call = list(caplog.get_records("call"))
+>     recs = list(caplog.records)
+>     assert call == recs
+>     assert _msgs(call) == caplog.messages
+>     assert [(r.name, r.levelno, r.getMessage()) for r in call] == caplog.record_tuples
+>     return call
+> 
+> 
+> LEVEL_PATHS = {
+>     "up": [logging.DEBUG, logging.ERROR],
+>     "up_max": [logging.DEBUG, logging.CRITICAL],
+>     "up_above_all": [logging.DEBUG, logging.CRITICAL + 10],
+>     "up_down": [logging.DEBUG, logging.ERROR, logging.DEBUG],
+>     "down_up": [logging.WARNING, logging.DEBUG, logging.CRITICAL],
+>     "stairs": [logging.DEBUG, logging.INFO, logging.WARNING, logging.ERROR, logging.CRITICAL],
+>     "zigzag": [logging.INFO, logging.CRITICAL, logging.DEBUG, logging.ERROR, logging.INFO],
+>     "names": ["DEBUG", "ERROR", "INFO", "CRITICAL"],
+> }
+> 
+> 
+> @pytest.mark.parametrize("clears", [0, 1, 2], ids=["c0", "c1", "c2"])
+> @pytest.mark.parametrize("path", sorted(LEVEL_PATHS))
+> def test_level_change_keeps_captured(caplog, path, clears):
+>     """Changing the level after capture never alters what was captured."""
+>     lg = logging.getLogger(BASE + ".alpha")
+>     levels = LEVEL_PATHS[path]
+>     caplog.set_level(levels[0], logger=BASE)
+>     for i in range(clears):
+>         lg.critical("<pre%d>", i)
+>         caplog.clear()
+>         assert _same(caplog) == []
+>     for step, level in enumerate(levels):
+>         before = _same(caplog)
+>         caplog.set_level(level, logger=BASE)
+>         assert _same(caplog) == before
+>         for lv in LEVELS:
+>             lg.log(lv, "<s%d_%d>", step, lv)
+>         after = _same(caplog)
+>         assert after[: len(before)] == before
+>         # CRITICAL is at or above every level used except the last "up_above_all" step.
+>         if not (isinstance(level, int) and level > logging.CRITICAL):
+>             assert "<s%d_%d>" % (step, logging.CRITICAL) in _msgs(after)
+>     final = _same(caplog)
+>     assert "<s0_%d>" % logging.CRITICAL in _msgs(final)
+>     for i in range(clears):
+>         assert "<pre%d>" % i not in _msgs(final)
+> 
+> 
+> @pytest.mark.parametrize("target", ["root", "same", "other"])
+> def test_set_level_other_logger_after_clear(caplog, target):
+>     """Raising the level through any logger does not hide captured records."""
+>     lg = logging.getLogger(BASE + ".beta")
+>     caplog.set_level(logging.DEBUG, logger=BASE + ".beta")
+>     lg.info("<gone>")
+>     caplog.clear()
+>     lg.debug("<k1>")
+>     lg.info("<k2>")
+>     lg.warning("<k3>")
+>     before = _same(caplog)
+>     assert _msgs(before) == ["<k1>", "<k2>", "<k3>"]
+>     name = {"root": None, "same": BASE + ".beta", "other": BASE + ".unrelated"}[target]
+>     caplog.set_level(logging.CRITICAL, logger=name)
+>     assert _same(caplog) == before
+>     assert _msgs(caplog.get_records("call")) == ["<k1>", "<k2>", "<k3>"]
+>     lg.critical("<k4>")
+>     assert _msgs(_same(caplog)) == ["<k1>", "<k2>", "<k3>", "<k4>"]
+> 
+> 
+> @pytest.mark.parametrize("inner", ["INFO", "ERROR", "CRITICAL"])
+> def test_read_inside_higher_at_level_after_clear(caplog, inner):
+>     lg = logging.getLogger(BASE)
+>     caplog.set_level(logging.DEBUG, logger=BASE)
+>     lg.error("<gone>")
+>     caplog.clear()
+>     lg.debug("<d1>")
+>     lg.info("<d2>")
+>     before = _same(caplog)
+>     assert _msgs(before) == ["<d1>", "<d2>"]
+>     with caplog.at_level(inner, logger=BASE):
+>         assert _same(caplog) == before
+>         assert _msgs(caplog.get_records("call")) == ["<d1>", "<d2>"]
+>         lg.critical("<d3>")
+>         assert _msgs(_same(caplog)) == ["<d1>", "<d2>", "<d3>"]
+>         caplog.clear()
+>         assert _same(caplog) == []
+>         lg.critical("<d4>")
+>         assert _msgs(_same(caplog)) == ["<d4>"]
+>     assert _msgs(_same(caplog)) == ["<d4>"]
+>     lg.debug("<d5>")
+>     assert _msgs(_same(caplog)) == ["<d4>", "<d5>"]
+>     with caplog.at_level(inner, logger=BASE):
+>         assert _msgs(_same(caplog)) == ["<d4>", "<d5>"]
+> 
+> 
+> def test_logger_state_change_after_clear(caplog):
+>     """Disabling a logger or raising its own level later hides nothing."""
+>     lg = logging.getLogger(BASE + ".alpha.deep")
+>     caplog.set_level(logging.DEBUG, logger=BASE)
+>     lg.info("<gone>")
+>     caplog.clear()
+>     lg.debug("<e1>")
+>     lg.info("<e2>")
+>     before = _same(caplog)
+>     old_level, old_disabled = lg.level, lg.disabled
+>     try:
+>         lg.setLevel(logging.CRITICAL)
+>         assert _same(caplog) == before
+>         lg.disabled = True
+>         assert _same(caplog) == before
+>     finally:
+>         lg.setLevel(old_level)
+>         lg.disabled = old_disabled
+>     assert _msgs(_same(caplog)) == ["<e1>", "<e2>"]
+> 
+> 
+> def test_repeated_reads_are_stable(caplog):
+>     lg = logging.getLogger(BASE)
+>     caplog.set_level(logging.DEBUG, logger=BASE)
+>     lg.info("<gone>")
+>     caplog.clear()
+>     lg.debug("<f1>")
+>     first = _same(caplog)
+>     caplog.set_level(logging.ERROR, logger=BASE)
+>     for _ in range(3):
+>         assert _same(caplog) == first
+>     assert len(caplog.get_records("call")) == len(caplog.records) == 1
+>     assert caplog.get_records("call")[0] is caplog.records[0]
+> 
+> 
+> @pytest.mark.parametrize("seed", [11, 12, 13, 14, 15, 16])
+> def test_seeded_levels_and_clears(caplog, seed):
+>     """Random mix of log / clear / set_level / at_level; model-free check."""
+>     rng = random.Random(987700 + seed)
+>     caplog.set_level(logging.DEBUG, logger=BASE)
+>     for i in range(60):
+>         before = _same(caplog)
+>         x = rng.random()
+>         if x < 0.15:
+>             caplog.clear()
+>             assert _same(caplog) == []
+>         elif x < 0.40:
+>             caplog.set_level(rng.choice(LEVELS), logger=rng.choice([BASE, None, BASE + ".beta"]))
+>             assert _same(caplog) == before
+>         elif x < 0.55:
+>             with caplog.at_level(rng.choice(LEVELS), logger=BASE):
+>                 assert _same(caplog) == before
+>                 logging.getLogger(rng.choice(LOGGERS)).critical("<a%d_%d>", seed, i)
+>                 inside = _same(caplog)
+>                 assert inside[: len(before)] == before
+>             assert _same(caplog) == inside
+>         else:
+>             logging.getLogger(rng.choice(LOGGERS)).log(rng.choice(LEVELS), "<q%d_%d>", seed, i)
+>             after = _same(caplog)
+>             assert after[: len(before)] == before
+>             assert len(after) - len(before) in (0, 1)
+> 
+> 
+> def test_inner_level_changes_across_phases(pytester):
+>     _inner(
+>         pytester,
+>         """
+> @pytest.fixture
+> def fx(caplog):
+>     lg.debug("s0")
+>     caplog.clear()
+>     lg.debug("s1")
+>     lg.info("s2")
+>     caplog.set_level(logging.ERROR, logger="bvinner")
+>     assert M(caplog.get_records("setup")) == ["s1", "s2"]
+>     assert caplog.get_records("setup") == caplog.records
+>     caplog.set_level(logging.DEBUG, logger="bvinner")
+>     yield
+>     caplog.set_level(logging.DEBUG, logger="bvinner")
+>     lg.debug("t0")
+>     caplog.clear()
+>     lg.debug("t1")
+>     with caplog.at_level(logging.CRITICAL, logger="bvinner"):
+>         assert M(caplog.get_records("teardown")) == ["t1"]
+>         assert caplog.get_records("teardown") == caplog.records
+>     caplog.set_level(logging.CRITICAL, logger="bvinner")
+>     assert M(caplog.get_records("teardown")) == ["t1"]
+>     assert M(caplog.get_records("call")) == ["c1", "c2", "c3"]
+>     assert M(caplog.get_records("setup")) == ["s1", "s2"]
+> 
+> def test_it(caplog, fx):
+>     lg.debug("c0")
+>     caplog.clear()
+>     lg.debug("c1")
+>     lg.info("c2")
+>     caplog.set_level(logging.ERROR, logger="bvinner")
+>     assert M(caplog.get_records("call")) == ["c1", "c2"]
+>     assert caplog.get_records("call") == caplog.records
+>     lg.info("dropped")
+>     lg.error("c3")
+>     assert M(caplog.get_records("call")) == ["c1", "c2", "c3"]
+>     assert caplog.get_records("call") == caplog.records
+>     assert M(caplog.get_records("setup")) == ["s1", "s2"]
+> 
+> def test_next(caplog):
+>     assert lg.level == logging.DEBUG
+>     lg.debug("n1")
+>     assert M(caplog.get_records("call")) == ["n1"]
+>     assert caplog.get_records("call") == caplog.records
+> """,
+>         passed=2,
+>     )

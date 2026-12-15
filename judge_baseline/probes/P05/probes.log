@@ -1,0 +1,1 @@
+{"n": 1, "rc": 0, "seconds": 1.63, "cmd": "$PY -B -c \"\nfrom sympy import symbols, itermonomials\nx1,x2,x3=symbols(\\\"x1 x2 x3\\\")\nr=set(itermonomials([x1,x2,x3],3,min_degrees=3)); print(len(r), x1*x2*x3 in r, r)\nr=set(itermonomials([x1,x2,x3],4,min_degrees=3)); print(len(r), x1*x2*x3 in r)\n\""}

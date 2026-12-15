@@ -1,0 +1,2 @@
+{"n": 1, "rc": 0, "seconds": 0.12, "cmd": "$PY -B ../probe1.py"}
+{"n": 2, "rc": 0, "seconds": 0.12, "cmd": "$PY -B ../probe2.py"}

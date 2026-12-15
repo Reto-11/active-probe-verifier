@@ -1,0 +1,1124 @@
+{
+ "applied": true,
+ "counts": {
+  "passed": 277
+ },
+ "exit_code": 0,
+ "failing": [],
+ "patch": "<SCRATCH>/v3/A/out/pools/M1.patch",
+ "seconds": 2.73,
+ "tail": "4\n  <SCRATCH>/v3/envA/lib/python3.10/site-packages/mpmath/rational.py:4: DeprecationWarning: the rational private module is deprecated\n    warnings.warn(\"the rational private module is deprecated\",\n\nbespoke_verifier.py::test_nc_explicit_degree_three\n  <SCRATCH>/v3/envA/lib/python3.10/site-packages/mpmath/libmp/libintmath.py:75: DeprecationWarning: bitcount function is deprecated\n    warnings.warn(\"bitcount function is deprecated\",\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n277 passed, 6 warnings in 2.35s\n",
+ "target": "<SCRATCH>/v3/A/out/verifier/V1_raw.py",
+ "tests": {
+  "bespoke_verifier.py::test_call_sequence_independent": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_comm_abc_module_symbols": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_comm_count[n2_M6_m3]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_comm_count[n3_M5_m2]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_comm_count[n3_M6_m6]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_comm_count[n4_M4_m3]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_comm_count[n4_M5_m5]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_comm_count[n5_M3_m2]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_comm_count[n6_M3_m3]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_comm_count[n7_M2_m2]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_comm_degrees_via_poly[n1_M1_m1]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_comm_degrees_via_poly[n1_M3_m2]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_comm_degrees_via_poly[n1_M4_m4]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_comm_degrees_via_poly[n1_M5_m1]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_comm_degrees_via_poly[n2_M1_m1]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_comm_degrees_via_poly[n2_M2_m1]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_comm_degrees_via_poly[n2_M2_m2]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_comm_degrees_via_poly[n2_M3_m1]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_comm_degrees_via_poly[n2_M4_m2]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_comm_degrees_via_poly[n2_M4_m3]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_comm_degrees_via_poly[n2_M4_m4]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_comm_degrees_via_poly[n2_M5_m2]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_comm_degrees_via_poly[n2_M5_m5]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_comm_degrees_via_poly[n2_M6_m4]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_comm_degrees_via_poly[n2_M7_m7]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_comm_degrees_via_poly[n3_M1_m1]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_comm_degrees_via_poly[n3_M2_m1]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_comm_degrees_via_poly[n3_M2_m2]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_comm_degrees_via_poly[n3_M3_m1]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_comm_degrees_via_poly[n3_M3_m2]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_comm_degrees_via_poly[n3_M3_m3]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_comm_degrees_via_poly[n3_M4_m1]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_comm_degrees_via_poly[n3_M4_m2]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_comm_degrees_via_poly[n3_M4_m3]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_comm_degrees_via_poly[n3_M4_m4]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_comm_degrees_via_poly[n3_M5_m3]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_comm_degrees_via_poly[n3_M5_m5]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_comm_degrees_via_poly[n3_M6_m5]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_comm_degrees_via_poly[n4_M2_m2]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_comm_degrees_via_poly[n4_M3_m2]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_comm_degrees_via_poly[n4_M3_m3]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_comm_degrees_via_poly[n4_M4_m2]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_comm_degrees_via_poly[n4_M4_m4]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_comm_degrees_via_poly[n4_M5_m4]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_comm_degrees_via_poly[n5_M2_m2]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_comm_degrees_via_poly[n5_M3_m3]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_comm_degrees_via_poly[n5_M4_m3]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_comm_degrees_via_poly[n6_M2_m2]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_comm_degrees_via_poly[n6_M3_m2]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_comm_exact_set[n1_M1_m1]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_comm_exact_set[n1_M3_m2]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_comm_exact_set[n1_M4_m4]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_comm_exact_set[n1_M5_m1]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_comm_exact_set[n2_M1_m1]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_comm_exact_set[n2_M2_m1]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_comm_exact_set[n2_M2_m2]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_comm_exact_set[n2_M3_m1]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_comm_exact_set[n2_M4_m2]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_comm_exact_set[n2_M4_m3]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_comm_exact_set[n2_M4_m4]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_comm_exact_set[n2_M5_m2]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_comm_exact_set[n2_M5_m5]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_comm_exact_set[n2_M6_m4]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_comm_exact_set[n2_M7_m7]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_comm_exact_set[n3_M1_m1]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_comm_exact_set[n3_M2_m1]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_comm_exact_set[n3_M2_m2]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_comm_exact_set[n3_M3_m1]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_comm_exact_set[n3_M3_m2]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_comm_exact_set[n3_M3_m3]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_comm_exact_set[n3_M4_m1]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_comm_exact_set[n3_M4_m2]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_comm_exact_set[n3_M4_m3]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_comm_exact_set[n3_M4_m4]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_comm_exact_set[n3_M5_m3]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_comm_exact_set[n3_M5_m5]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_comm_exact_set[n3_M6_m5]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_comm_exact_set[n4_M2_m2]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_comm_exact_set[n4_M3_m2]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_comm_exact_set[n4_M3_m3]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_comm_exact_set[n4_M4_m2]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_comm_exact_set[n4_M4_m4]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_comm_exact_set[n4_M5_m4]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_comm_exact_set[n5_M2_m2]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_comm_exact_set[n5_M3_m3]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_comm_exact_set[n5_M4_m3]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_comm_exact_set[n6_M2_m2]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_comm_exact_set[n6_M3_m2]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_comm_keyword_arguments[n2_M3_m3]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_comm_keyword_arguments[n2_M5_m4]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_comm_keyword_arguments[n3_M3_m3]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_comm_keyword_arguments[n3_M4_m2]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_comm_layers_partition[n2_M4]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_comm_layers_partition[n2_M6]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_comm_layers_partition[n3_M3]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_comm_layers_partition[n3_M4]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_comm_layers_partition[n4_M3]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_comm_min_filters_default[n2_M4]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_comm_min_filters_default[n2_M6]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_comm_min_filters_default[n3_M3]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_comm_min_filters_default[n3_M4]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_comm_min_filters_default[n4_M3]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_comm_monotone_in_max[n2_m2]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_comm_monotone_in_max[n3_m2]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_comm_monotone_in_max[n3_m3]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_comm_monotone_in_max[n4_m2]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_comm_nested_in_min[n2_M4]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_comm_nested_in_min[n2_M6]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_comm_nested_in_min[n3_M3]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_comm_nested_in_min[n3_M4]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_comm_nested_in_min[n4_M3]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_comm_symbol_kinds[abc_n2_M3_m3]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_comm_symbol_kinds[abc_n3_M3_m3]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_comm_symbol_kinds[abc_n3_M4_m2]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_comm_symbol_kinds[abc_n4_M3_m2]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_comm_symbol_kinds[dummy_n2_M3_m3]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_comm_symbol_kinds[dummy_n3_M3_m3]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_comm_symbol_kinds[dummy_n3_M4_m2]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_comm_symbol_kinds[dummy_n4_M3_m2]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_comm_symbol_kinds[greek_n2_M3_m3]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_comm_symbol_kinds[greek_n3_M3_m3]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_comm_symbol_kinds[greek_n3_M4_m2]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_comm_symbol_kinds[greek_n4_M3_m2]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_comm_symbol_kinds[int_n2_M3_m3]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_comm_symbol_kinds[int_n3_M3_m3]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_comm_symbol_kinds[int_n3_M4_m2]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_comm_symbol_kinds[int_n4_M3_m2]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_comm_symbol_kinds[long_n2_M3_m3]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_comm_symbol_kinds[long_n3_M3_m3]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_comm_symbol_kinds[long_n3_M4_m2]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_comm_symbol_kinds[long_n4_M3_m2]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_comm_symbol_kinds[pos_n2_M3_m3]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_comm_symbol_kinds[pos_n3_M3_m3]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_comm_symbol_kinds[pos_n3_M4_m2]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_comm_symbol_kinds[pos_n4_M3_m2]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_comm_symbol_kinds[real_n2_M3_m3]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_comm_symbol_kinds[real_n3_M3_m3]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_comm_symbol_kinds[real_n3_M4_m2]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_comm_symbol_kinds[real_n4_M3_m2]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_comm_tuple_of_variables[n2_M3_m3]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_comm_tuple_of_variables[n3_M3_m3]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_comm_tuple_of_variables[n3_M4_m2]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_comm_tuple_of_variables[n4_M4_m3]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_comm_variable_order_irrelevant_for_set[p012]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_comm_variable_order_irrelevant_for_set[p102]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_comm_variable_order_irrelevant_for_set[p120]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_comm_variable_order_irrelevant_for_set[p210]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_consume_for_loop_and_comprehension": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_consume_with_next": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_docstring_example_min_one": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_explicit_zero_min_equals_default[n1_M3]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_explicit_zero_min_equals_default[n2_M3]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_explicit_zero_min_equals_default[n3_M2]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_explicit_zero_min_equals_default[n3_M4]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_explicit_zero_min_equals_default[n4_M3]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_fresh_symbols_same_names": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_homogeneous_closed_under_variable_swap": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_interleaved_generators": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_issue_example_cross_terms_present": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_issue_example_exact": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_issue_example_max_greater_than_min": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_issue_example_sorted_grlex": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_min_above_max_is_empty[n1_M0_m1]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_min_above_max_is_empty[n2_M0_m2]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_min_above_max_is_empty[n2_M2_m3]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_min_above_max_is_empty[n3_M1_m5]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_min_above_max_is_empty[n3_M3_m4]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_min_one_drops_only_constant[n1_M3]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_min_one_drops_only_constant[n2_M3]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_min_one_drops_only_constant[n3_M3]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_min_one_drops_only_constant[n3_M5]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_min_one_drops_only_constant[n4_M2]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_mixed_docstring_shape": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_mixed_exact_set[c1_k1_M2_m2-cfirst]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_mixed_exact_set[c1_k1_M2_m2-ncfirst]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_mixed_exact_set[c1_k1_M3_m2-cfirst]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_mixed_exact_set[c1_k1_M3_m2-ncfirst]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_mixed_exact_set[c1_k2_M2_m1-cfirst]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_mixed_exact_set[c1_k2_M2_m1-ncfirst]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_mixed_exact_set[c1_k2_M2_m2-cfirst]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_mixed_exact_set[c1_k2_M2_m2-ncfirst]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_mixed_exact_set[c1_k2_M3_m2-cfirst]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_mixed_exact_set[c1_k2_M3_m2-ncfirst]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_mixed_exact_set[c1_k2_M3_m3-cfirst]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_mixed_exact_set[c1_k2_M3_m3-ncfirst]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_mixed_exact_set[c1_k2_M4_m4-cfirst]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_mixed_exact_set[c1_k2_M4_m4-ncfirst]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_mixed_exact_set[c2_k1_M3_m3-cfirst]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_mixed_exact_set[c2_k1_M3_m3-ncfirst]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_mixed_exact_set[c2_k1_M4_m3-cfirst]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_mixed_exact_set[c2_k1_M4_m3-ncfirst]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_mixed_exact_set[c2_k2_M2_m2-cfirst]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_mixed_exact_set[c2_k2_M2_m2-ncfirst]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_mixed_exact_set[c2_k2_M3_m2-cfirst]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_mixed_exact_set[c2_k2_M3_m2-ncfirst]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_mixed_exact_set[c2_k2_M3_m3-cfirst]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_mixed_exact_set[c2_k2_M3_m3-ncfirst]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_mixed_exact_set[c3_k1_M3_m2-cfirst]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_mixed_exact_set[c3_k1_M3_m2-ncfirst]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_nc_degrees_in_bounds[n1_M3_m2]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_nc_degrees_in_bounds[n1_M4_m4]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_nc_degrees_in_bounds[n2_M1_m1]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_nc_degrees_in_bounds[n2_M2_m1]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_nc_degrees_in_bounds[n2_M2_m2]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_nc_degrees_in_bounds[n2_M3_m2]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_nc_degrees_in_bounds[n2_M3_m3]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_nc_degrees_in_bounds[n2_M4_m3]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_nc_degrees_in_bounds[n2_M4_m4]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_nc_degrees_in_bounds[n2_M5_m4]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_nc_degrees_in_bounds[n3_M2_m1]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_nc_degrees_in_bounds[n3_M2_m2]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_nc_degrees_in_bounds[n3_M3_m2]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_nc_degrees_in_bounds[n3_M3_m3]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_nc_degrees_in_bounds[n3_M4_m3]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_nc_degrees_in_bounds[n3_M4_m4]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_nc_degrees_in_bounds[n4_M2_m2]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_nc_degrees_in_bounds[n4_M3_m3]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_nc_exact_set[n1_M3_m2]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_nc_exact_set[n1_M4_m4]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_nc_exact_set[n2_M1_m1]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_nc_exact_set[n2_M2_m1]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_nc_exact_set[n2_M2_m2]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_nc_exact_set[n2_M3_m2]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_nc_exact_set[n2_M3_m3]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_nc_exact_set[n2_M4_m3]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_nc_exact_set[n2_M4_m4]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_nc_exact_set[n2_M5_m4]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_nc_exact_set[n3_M2_m1]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_nc_exact_set[n3_M2_m2]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_nc_exact_set[n3_M3_m2]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_nc_exact_set[n3_M3_m3]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_nc_exact_set[n3_M4_m3]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_nc_exact_set[n3_M4_m4]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_nc_exact_set[n4_M2_m2]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_nc_exact_set[n4_M3_m3]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_nc_explicit_degree_three": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_nc_explicit_degree_two": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_nc_min_above_max_is_empty[n2_M0_m1]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_nc_min_above_max_is_empty[n2_M2_m3]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_nc_min_above_max_is_empty[n3_M1_m2]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_nc_min_filters_default[n2_M3]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_nc_min_filters_default[n2_M4]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_nc_min_filters_default[n3_M3]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_no_duplicates_yielded": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_reg_default_min_commutative[n1_M4]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_reg_default_min_commutative[n2_M2]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_reg_default_min_commutative[n2_M4]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_reg_default_min_commutative[n3_M3]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_reg_default_min_commutative[n4_M3]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_reg_default_min_commutative[n5_M2]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_reg_default_min_noncommutative[n2_M2]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_reg_default_min_noncommutative[n2_M3]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_reg_default_min_noncommutative[n3_M2]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_reg_default_min_noncommutative[n3_M3]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_reg_degree_list_errors": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_reg_degree_list_mode[02_01]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_reg_degree_list_mode[12_11]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_reg_degree_list_mode[22_00]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_reg_degree_list_mode[24_12]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_reg_degree_list_mode[31_21]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_reg_degree_list_three_vars_default_min": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_reg_monomial_count_agrees": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_reg_negative_max_raises": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_reg_no_variables": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_repeated_calls_stable": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_seeded_random_cases": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_seeded_random_cases_nc": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_single_variable[M1_m1]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_single_variable[M2_m1]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_single_variable[M4_m2]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_single_variable[M5_m5]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_single_variable[M6_m3]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_toplevel_export_same_behaviour": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_zero_zero_is_one[n1]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_zero_zero_is_one[n2]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_zero_zero_is_one[n3]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_zero_zero_is_one[n4]": {
+   "how": "passed",
+   "said": ""
+  }
+ },
+ "verdict": "ACCEPT",
+ "why": ""
+}

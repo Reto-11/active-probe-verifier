@@ -1,0 +1,18 @@
+diff --git a/src/_pytest/logging.py b/src/_pytest/logging.py
+index a4f4214..ade056f 100644
+--- a/src/_pytest/logging.py
++++ b/src/_pytest/logging.py
+@@ -440,7 +440,13 @@ class LogCaptureFixture:
+ 
+     def clear(self) -> None:
+         """Reset the list of log records and the captured log text."""
++        stale = self.handler.records
+         self.handler.reset()
++        if stale:
++            phases = self._item.stash[caplog_records_key]
++            for when, records in phases.items():
++                if records is stale:
++                    phases[when] = self.handler.records
+ 
+     def set_level(self, level: Union[int, str], logger: Optional[str] = None) -> None:
+         """Set the level of a logger for the duration of a test.

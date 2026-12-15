@@ -1,0 +1,23 @@
+diff --git a/src/_pytest/logging.py b/src/_pytest/logging.py
+index a4f4214..1d32f23 100644
+--- a/src/_pytest/logging.py
++++ b/src/_pytest/logging.py
+@@ -440,7 +440,17 @@ class LogCaptureFixture:
+ 
+     def clear(self) -> None:
+         """Reset the list of log records and the captured log text."""
+-        self.handler.reset()
++        handler = self.handler
++        replaced = handler.records
++        handler.reset()
++        # reset() swaps in a new list, so re-point whichever phase entry
++        # get_records() reads from the replaced list to the new one. Earlier
++        # phases hold their own (older) lists and are left as they were.
++        phase_records = self._item.stash.get(caplog_records_key, None)
++        if phase_records is not None:
++            for when, records in phase_records.items():
++                if records is replaced:
++                    phase_records[when] = handler.records
+ 
+     def set_level(self, level: Union[int, str], logger: Optional[str] = None) -> None:
+         """Set the level of a logger for the duration of a test.

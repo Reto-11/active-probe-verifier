@@ -1,0 +1,5 @@
+$ python -m pytest tests/test_long_id_task.py tests/test_evidence_grounding.py -q
+.......                                                                  [100%]
+7 passed in 1.33s
+
+exit status: 0

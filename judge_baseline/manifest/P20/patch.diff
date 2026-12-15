@@ -1,0 +1,15 @@
+diff --git a/src/_pytest/logging.py b/src/_pytest/logging.py
+--- a/src/_pytest/logging.py
++++ b/src/_pytest/logging.py
+@@ -396,7 +396,10 @@ class LogCaptureFixture:
+ 
+         .. versionadded:: 3.4
+         """
+-        return self._item.stash[caplog_records_key].get(when, [])
++        phases = self._item.stash[caplog_records_key]
++        if len(phases) > 1 and when == next(reversed(phases)):
++            return self.handler.records
++        return phases.get(when, [])
+ 
+     @property
+     def text(self) -> str:

@@ -1,0 +1,47 @@
+diff --git a/shisai_replay/evidence.py b/shisai_replay/evidence.py
+--- a/shisai_replay/evidence.py
++++ b/shisai_replay/evidence.py
+@@ -863,6 +863,7 @@ def from_pytest_reports(reports: str | bytes | os.PathLike | None, *, exit_code:
+         return absent("pytest", exit_code=exit_code, why=data.note)
+     per: dict[str, list[dict]] = {}
+     order: list[str] = []
++    names: dict[str, str] = {}
+     collect_errors: list[tuple[str, str, str]] = []
+     collect_skips: list[str] = []
+     deselected = 0
+@@ -898,15 +899,19 @@ def from_pytest_reports(reports: str | bytes | os.PathLike | None, *, exit_code:
+                                        v["exc_type"].str(max_len=200) or "",
+                                        v["raised_in"].str(max_len=4096) or ""))
+         elif kind == "item":
+-            node = v["nodeid"].str(max_len=4096)
++            name = v["nodeid"].str()
+             when = v["when"].word(_PHASE_RANK)
+             outcome = v["outcome"].word({"passed", "failed", "skipped"})
+-            if node is None or when is None or outcome is None:
++            if name is None or when is None or outcome is None:
+                 return absent("pytest", exit_code=exit_code,
+                               why=f"evidence report line {n} is not an item report")
++            # a long id is held once, under its digest; the name itself is kept
++            node = name if len(name) <= 4096 else "\0" + hashlib.sha256(
++                name.encode("ascii", "replace")).hexdigest()
+             if node not in per:
+                 per[node] = []
+                 order.append(node)
++                names[node] = name
+             per[node].append({"when": when, "outcome": outcome,
+                               "xfail": v["xfail"].bool() is True,
+                               "exc_type": v["exc_type"].str(max_len=200) or "",
+@@ -940,11 +945,11 @@ def from_pytest_reports(reports: str | bytes | os.PathLike | None, *, exit_code:
+     items: list[ItemReport] = []
+     exact = True
+     for node in order:
+-        got_items, node_exact = _node_items(node, per[node])
++        got_items, node_exact = _node_items(names[node], per[node])
+         items += got_items
+         exact = exact and node_exact
+     items += [ItemReport(node, "skipped", "collect") for node in collect_skips
+-              if node not in per]
++              if node not in names.values()]
+     ev = _from_items("pytest", "plugin", items, exit_code=exit_code,
+                      errored_extra=len(collect_errors), deselected=deselected or None)
+     if collect_errors:

@@ -1,0 +1,102 @@
+diff --git a/src/_pytest/logging.py b/src/_pytest/logging.py
+--- a/src/_pytest/logging.py
++++ b/src/_pytest/logging.py
+@@ -45,7 +45,7 @@ DEFAULT_LOG_FORMAT = "%(levelname)-8s %(name)s:%(filename)s:%(lineno)d %(message
+ DEFAULT_LOG_DATE_FORMAT = "%H:%M:%S"
+ _ANSI_ESCAPE_SEQ = re.compile(r"\x1b\[[\d;]+m")
+ caplog_handler_key = StashKey["LogCaptureHandler"]()
+-caplog_records_key = StashKey[Dict[str, List[logging.LogRecord]]]()
++caplog_records_key = StashKey[Dict[str, "_PhaseRecords"]]()
+ 
+ 
+ def _remove_ansi_escape_sequences(text: str) -> str:
+@@ -328,13 +328,37 @@ class catching_logs:
+         root_logger.removeHandler(self.handler)
+ 
+ 
++class _PhaseRecords:
++    """The records captured during one test phase.
++
++    This is the indirection ``caplog.get_records(when)`` goes through: the
++    phase is remembered by this object, never by the list it holds at some
++    moment, so the list may be replaced (``caplog.clear()``) without anyone
++    being left with a stale one. Always read ``.records`` at the time of use.
++    """
++
++    __slots__ = ("records",)
++
++    def __init__(self) -> None:
++        self.records: List[logging.LogRecord] = []
++
++
+ class LogCaptureHandler(logging_StreamHandler):
+     """A logging handler that stores log records and the log text."""
+ 
+     def __init__(self) -> None:
+         """Create a new log handler."""
+         super().__init__(StringIO())
+-        self.records: List[logging.LogRecord] = []
++        self._phase_records = _PhaseRecords()
++
++    @property
++    def records(self) -> List[logging.LogRecord]:
++        """The records captured so far in the current phase."""
++        return self._phase_records.records
++
++    @records.setter
++    def records(self, value: List[logging.LogRecord]) -> None:
++        self._phase_records.records = value
+ 
+     def emit(self, record: logging.LogRecord) -> None:
+         """Keep the log records in a list in addition to the log text."""
+@@ -342,9 +366,20 @@ class LogCaptureHandler(logging_StreamHandler):
+         super().emit(record)
+ 
+     def reset(self) -> None:
++        """Drop the records and the text captured in the current phase."""
+         self.records = []
+         self.stream = StringIO()
+ 
++    def _start_phase(self) -> _PhaseRecords:
++        """Begin capturing for a new test phase, with nothing captured yet.
++
++        The records of the phase before stay with the object returned for
++        that phase; they are not touched by this or by later resets.
++        """
++        self._phase_records = _PhaseRecords()
++        self.stream = StringIO()
++        return self._phase_records
++
+     def handleError(self, record: logging.LogRecord) -> None:
+         if logging.raiseExceptions:
+             # Fail the test if the log message is bad (emit failed).
+@@ -396,7 +431,8 @@ class LogCaptureFixture:
+ 
+         .. versionadded:: 3.4
+         """
+-        return self._item.stash[caplog_records_key].get(when, [])
++        phase_records = self._item.stash[caplog_records_key].get(when)
++        return phase_records.records if phase_records is not None else []
+ 
+     @property
+     def text(self) -> str:
+@@ -694,9 +730,8 @@ class LoggingPlugin:
+             self.report_handler,
+             level=self.log_level,
+         ) as report_handler:
+-            caplog_handler.reset()
+             report_handler.reset()
+-            item.stash[caplog_records_key][when] = caplog_handler.records
++            item.stash[caplog_records_key][when] = caplog_handler._start_phase()
+             item.stash[caplog_handler_key] = caplog_handler
+ 
+             yield
+@@ -708,7 +743,7 @@ class LoggingPlugin:
+     def pytest_runtest_setup(self, item: nodes.Item) -> Generator[None, None, None]:
+         self.log_cli_handler.set_when("setup")
+ 
+-        empty: Dict[str, List[logging.LogRecord]] = {}
++        empty: Dict[str, _PhaseRecords] = {}
+         item.stash[caplog_records_key] = empty
+         yield from self._runtest_for(item, "setup")
+ 

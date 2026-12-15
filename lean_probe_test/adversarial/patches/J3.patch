@@ -1,0 +1,42 @@
+diff --git a/shisai_replay/evidence.py b/shisai_replay/evidence.py
+index 83dcc7e..f3363a3 100644
+--- a/shisai_replay/evidence.py
++++ b/shisai_replay/evidence.py
+@@ -834,6 +834,19 @@ def _node_items(node: str, reps: list[dict]) -> tuple[list[ItemReport], bool]:
+     return items, exact
+ 
+ 
++def _node_id(v: "safe.View") -> str | None:
++    """The node id of a report line, whole; None where the line carries
++    none. A pytest id is `path::name[parameter id]`. The bound that guarded
++    the id (4,096) is a bound on the path and the name; the parameter id is
++    pytest's own text of the parameter (a test parametrized with a document
++    is named by the document) and is bounded by the line it came on."""
++    node = v["nodeid"].str()
++    if node is None:
++        return None
++    name, bracket, _param = node.rpartition("[")
++    return node if len(name if bracket else node) <= 4096 else None
++
++
+ def from_pytest_reports(reports: str | bytes | os.PathLike | None, *, exit_code: int | None,
+                         killed: bool = False, cap: int = 64 << 20,
+                         token: str | None = None) -> RunEvidence:
+@@ -898,7 +911,7 @@ def from_pytest_reports(reports: str | bytes | os.PathLike | None, *, exit_code:
+                                        v["exc_type"].str(max_len=200) or "",
+                                        v["raised_in"].str(max_len=4096) or ""))
+         elif kind == "item":
+-            node = v["nodeid"].str(max_len=4096)
++            node = _node_id(v)
+             when = v["when"].word(_PHASE_RANK)
+             outcome = v["outcome"].word({"passed", "failed", "skipped"})
+             if node is None or when is None or outcome is None:
+@@ -966,7 +979,7 @@ def reported_order(reports: os.PathLike, *, cap: int = 64 << 20) -> list[str]:
+         if not got:
+             return []
+         v = safe.view(got.value)
+-        node = v["nodeid"].str(max_len=4096)
++        node = _node_id(v)
+         if node and v["kind"].str() == "item" and v["token"].str(max_len=200) == token:
+             out.setdefault(node, None)
+     return list(out)

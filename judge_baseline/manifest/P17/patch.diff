@@ -1,0 +1,14 @@
+diff --git a/shisai_replay/evidence.py b/shisai_replay/evidence.py
+--- a/shisai_replay/evidence.py
++++ b/shisai_replay/evidence.py
+@@ -898,7 +898,9 @@ def from_pytest_reports(reports: str | bytes | os.PathLike | None, *, exit_code:
+                                        v["exc_type"].str(max_len=200) or "",
+                                        v["raised_in"].str(max_len=4096) or ""))
+         elif kind == "item":
+-            node = v["nodeid"].str(max_len=4096)
++            # a test's id is as long as its parameters make it: the line's own
++            # bound (`safe.json_lines`) is its only one, and it is kept whole
++            node = v["nodeid"].str()
+             when = v["when"].word(_PHASE_RANK)
+             outcome = v["outcome"].word({"passed", "failed", "skipped"})
+             if node is None or when is None or outcome is None:

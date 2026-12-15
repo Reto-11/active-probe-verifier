@@ -1,0 +1,21 @@
+$ python -m pytest sympy/polys/tests/test_monomials.py -q
+...........                                                              [100%]
+=============================== warnings summary ===============================
+sympy/external/importtools.py:4
+  <tree>/sympy/external/importtools.py:4: DeprecationWarning: The distutils package is deprecated and slated for removal in Python 3.12. Use setuptools or check PEP 632 for potential alternatives
+    from distutils.version import LooseVersion
+
+../../../../v3/envA/lib/python3.10/site-packages/mpmath/ctx_mp.py:35
+  <SCRATCH>/v3/envA/lib/python3.10/site-packages/mpmath/ctx_mp.py:35: DeprecationWarning: mpnumeric is deprecated
+    warnings.warn(f"{name} is deprecated", DeprecationWarning)
+
+../../../../v3/envA/lib/python3.10/site-packages/mpmath/rational.py:4
+../../../../v3/envA/lib/python3.10/site-packages/mpmath/rational.py:4
+../../../../v3/envA/lib/python3.10/site-packages/mpmath/rational.py:4
+  <SCRATCH>/v3/envA/lib/python3.10/site-packages/mpmath/rational.py:4: DeprecationWarning: the rational private module is deprecated
+    warnings.warn("the rational private module is deprecated",
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+11 passed, 5 warnings in 0.41s
+
+exit status: 0

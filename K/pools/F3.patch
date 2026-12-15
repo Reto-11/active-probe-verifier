@@ -1,0 +1,116 @@
+diff --git a/shisai_replay/evidence.py b/shisai_replay/evidence.py
+index 83dcc7e..11af4d9 100644
+--- a/shisai_replay/evidence.py
++++ b/shisai_replay/evidence.py
+@@ -885,7 +885,7 @@ def from_pytest_reports(reports: str | bytes | os.PathLike | None, *, exit_code:
+             # skip (pytest's own count), at phase `collect`; any other
+             # collect line is an error, as before
+             if v["outcome"].str(max_len=16) == "skipped":
+-                node = v["nodeid"].str(max_len=4096)
++                node = v["nodeid"].ident()
+                 if node is None:
+                     return absent("pytest", exit_code=exit_code,
+                                   why=f"evidence report line {n} is not a collect report")
+@@ -894,11 +894,11 @@ def from_pytest_reports(reports: str | bytes | os.PathLike | None, *, exit_code:
+             else:
+                 # SUITE-TRUTH-1: which collector failed, and how where the
+                 # plugin could tell (a file to hold to the code before)
+-                collect_errors.append((v["nodeid"].str(max_len=4096) or "",
++                collect_errors.append((v["nodeid"].ident() or "",
+                                        v["exc_type"].str(max_len=200) or "",
+                                        v["raised_in"].str(max_len=4096) or ""))
+         elif kind == "item":
+-            node = v["nodeid"].str(max_len=4096)
++            node = v["nodeid"].ident()
+             when = v["when"].word(_PHASE_RANK)
+             outcome = v["outcome"].word({"passed", "failed", "skipped"})
+             if node is None or when is None or outcome is None:
+@@ -966,7 +966,7 @@ def reported_order(reports: os.PathLike, *, cap: int = 64 << 20) -> list[str]:
+         if not got:
+             return []
+         v = safe.view(got.value)
+-        node = v["nodeid"].str(max_len=4096)
++        node = v["nodeid"].ident()
+         if node and v["kind"].str() == "item" and v["token"].str(max_len=200) == token:
+             out.setdefault(node, None)
+     return list(out)
+@@ -1092,8 +1092,8 @@ def from_go_json(report: str | bytes | os.PathLike | None, *, exit_code: int | N
+             continue                          # go interleaves non-JSON build output
+         v = safe.view(got.value)
+         action = v["Action"].str(max_len=16)
+-        pkg = v["Package"].str(max_len=4096) or ""
+-        test = v["Test"].str(max_len=4096)
++        pkg = v["Package"].ident() or ""
++        test = v["Test"].ident()
+         if action is None:
+             continue
+         if test is None:
+@@ -1153,7 +1153,7 @@ def from_jest_json(report: str | bytes | os.PathLike | None, *, exit_code: int |
+             continue
+         for r in suite["assertionResults"]:
+             st = r["status"].str()
+-            node = r["fullName"].str(max_len=4096) or r["title"].str(max_len=4096) or ""
++            node = r["fullName"].ident() or r["title"].ident() or ""
+             if st == "passed":
+                 items.append(ItemReport(node, "passed"))
+             elif st == "failed":
+@@ -1181,13 +1181,13 @@ def from_mocha_json(report: str | bytes | os.PathLike | None, *, exit_code: int
+     v = safe.view(got.value)
+     if v["passes"].list() is None or v["failures"].list() is None:
+         return absent("mocha", exit_code=exit_code, why="the mocha JSON report has no passes/failures")
+-    items = [ItemReport(t["fullTitle"].str(max_len=4096) or "", "passed") for t in v["passes"]]
++    items = [ItemReport(t["fullTitle"].ident() or "", "passed") for t in v["passes"]]
+     for t in v["failures"]:
+         hook = (t["fullTitle"].str() or "").startswith('"before') or \
+                (t["fullTitle"].str() or "").startswith('"after')
+-        items.append(ItemReport(t["fullTitle"].str(max_len=4096) or "", "error" if hook else "failed",
++        items.append(ItemReport(t["fullTitle"].ident() or "", "error" if hook else "failed",
+                                 "setup" if hook else "call", "" if hook else "AssertionError"))
+-    items += [ItemReport(t["fullTitle"].str(max_len=4096) or "", "skipped")
++    items += [ItemReport(t["fullTitle"].ident() or "", "skipped")
+               for t in v["pending"]]
+     return _from_items("mocha", "json", items, exit_code=exit_code)
+ 
+@@ -1214,7 +1214,7 @@ def from_libtest_json(report: str | bytes | os.PathLike | None, *, exit_code: in
+         if typ == "suite" and ev in ("ok", "failed"):
+             ended = True
+         elif typ == "test" and ev in ("ok", "failed", "ignored"):
+-            name = v["name"].str(max_len=4096) or ""
++            name = v["name"].ident() or ""
+             items.append(ItemReport(name, {"ok": "passed", "failed": "failed",
+                                            "ignored": "skipped"}[ev], "call",
+                                     "AssertionError" if ev == "failed" else ""))
+diff --git a/shisai_replay/safe.py b/shisai_replay/safe.py
+index b162713..7dea69c 100644
+--- a/shisai_replay/safe.py
++++ b/shisai_replay/safe.py
+@@ -21,7 +21,8 @@ into a typed `Refusal`, never a traceback and never an empty value:
+                          every recursive call is caught besides
+   view                   typed access to parsed data (`.int(lo, hi)`,
+                          `.finite(lo, hi)`, `.ts()` aware only, `.word(vocab)`
+-                         hashable first) — a wrong type reads as absent
++                         hashable first, `.ident()` a name whole at any
++                         length) — a wrong type reads as absent
+   contain / entry_point  per-item isolation, and the process backstop
+ 
+ "Could not check" is its own outcome (`EXIT_COULD_NOT_CHECK`, `Refusal`),
+@@ -625,6 +626,19 @@ class View:
+             return None
+         return v if max_len is None or len(v) <= max_len else None
+ 
++    def ident(self) -> "str | None":
++        """An IDENTIFIER — the name by which a thing is told from every
++        other of its kind (a test's id, a package's name) — whole, at any
++        length. `str(max_len=...)` is for free text, where a value too long
++        may read as absent; for an identifier neither answer `max_len` has
++        is valid: read as absent, one long name costs the whole input (or
++        merges every long name into ""), and cut, two names that differ
++        past the cut become one. So an identifier has no length of its own
++        to refuse: its bound is the door's (`json_lines`' line cap,
++        `json_loads`' byte cap), which refuses the input, said. A wrong
++        type still reads as absent."""
++        return self.value if isinstance(self.value, str) else None
++
+     def bool(self) -> "bool | None":
+         return self.value if type(self.value) is bool else None
+ 

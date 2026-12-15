@@ -1,0 +1,23 @@
+diff --git a/shisai_replay/evidence.py b/shisai_replay/evidence.py
+--- a/shisai_replay/evidence.py
++++ b/shisai_replay/evidence.py
+@@ -898,12 +898,18 @@ def from_pytest_reports(reports: str | bytes | os.PathLike | None, *, exit_code:
+                                        v["exc_type"].str(max_len=200) or "",
+                                        v["raised_in"].str(max_len=4096) or ""))
+         elif kind == "item":
+-            node = v["nodeid"].str(max_len=4096)
++            node = v["nodeid"].str()
+             when = v["when"].word(_PHASE_RANK)
+             outcome = v["outcome"].word({"passed", "failed", "skipped"})
+             if node is None or when is None or outcome is None:
+                 return absent("pytest", exit_code=exit_code,
+                               why=f"evidence report line {n} is not an item report")
++            if len(node) > 4096:
++                # a line this long is read for what it must say (which test,
++                # which phase, how it ended, what was raised and where)
++                v = safe.view({"exc_type": v["exc_type"].str(max_len=200),
++                               "raised_in": v["raised_in"].str(max_len=4096),
++                               "env": v["env"].bool()})
+             if node not in per:
+                 per[node] = []
+                 order.append(node)

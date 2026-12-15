@@ -1,0 +1,1 @@
+{"python": "/path/to/venv-without-sympy/bin/python", "base": "/path/to/sympy-checkout-at-base-commit", "suite": "sympy/polys/tests/test_monomials.py"}

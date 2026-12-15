@@ -1,0 +1,44 @@
+{
+ "applied": true,
+ "counts": {
+  "passed": 7
+ },
+ "exit_code": 0,
+ "failing": [],
+ "patch": "<SCRATCH>/v3/K/out/pools/M1.patch",
+ "seconds": 1.97,
+ "tail": ".......                                                                  [100%]\n7 passed in 1.40s\n",
+ "target": "suite",
+ "tests": {
+  "tests/test_evidence_grounding.py::test_no_groundable_span_flips_to_does_not_say": {
+   "how": "passed",
+   "said": ""
+  },
+  "tests/test_evidence_grounding.py::test_reperform_stored_span_entails_stored_verdict": {
+   "how": "passed",
+   "said": ""
+  },
+  "tests/test_evidence_grounding.py::test_scattered_support_quotes_every_grounding_span": {
+   "how": "passed",
+   "said": ""
+  },
+  "tests/test_evidence_grounding.py::test_slotless_faithful_quotes_covering_span": {
+   "how": "passed",
+   "said": ""
+  },
+  "tests/test_evidence_grounding.py::test_workos_faithful_quotes_a_slot_bearing_span": {
+   "how": "passed",
+   "said": ""
+  },
+  "tests/test_long_id_task.py::test_a_run_with_one_long_named_test_keeps_its_evidence": {
+   "how": "passed",
+   "said": ""
+  },
+  "tests/test_long_id_task.py::test_two_long_names_that_differ_only_at_their_end_stay_two_tests": {
+   "how": "passed",
+   "said": ""
+  }
+ },
+ "verdict": "ACCEPT",
+ "why": ""
+}

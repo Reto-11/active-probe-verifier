@@ -1,0 +1,236 @@
+{
+ "applied": true,
+ "counts": {
+  "passed": 55
+ },
+ "exit_code": 0,
+ "failing": [],
+ "patch": "<SCRATCH>/v3/P/out/pools/M1.patch",
+ "seconds": 0.77,
+ "tail": ".......................................................                  [100%]\n55 passed in 0.44s\n",
+ "target": "<SCRATCH>/v3/P/out/verifier/V1_raw.py",
+ "tests": {
+  "bespoke_verifier.py::test_at_level_around_clear": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_clear_inside_nested_at_level": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_exception_record_after_clear": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_get_records_setup_untouched_without_fixture": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_inner_call_records_seen_in_teardown_after_trailing_clear": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_inner_clear_in_every_phase": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_inner_clear_in_setup": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_inner_clear_in_teardown": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_inner_phases_clear_in_call": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_inner_regression_no_clear": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_inner_report_shows_post_clear_log": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_inner_several_tests_one_session": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_inner_two_fixtures_share_caplog": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_issue_scenario": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_never_read_before_clear": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_only_records_read_between": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_root_logger_module_functions": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_script[clear_first-each]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_script[clear_first-final]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_script[clear_first_twice-each]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_script[clear_first_twice-final]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_script[clear_only-each]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_script[clear_only-final]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_script[double_clear-each]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_script[double_clear-final]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_script[end_with_clear-each]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_script[end_with_clear-final]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_script[five_cycles-each]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_script[five_cycles-final]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_script[log_clear-each]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_script[log_clear-final]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_script[log_clear_log-each]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_script[log_clear_log-final]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_script[many_after-each]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_script[many_after-final]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_script[many_before-each]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_script[many_before-final]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_script[many_both-each]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_script[many_both-final]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_script[no_clear-each]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_script[no_clear-final]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_script[same_msg-each]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_script[same_msg-final]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_script[three_cycles-each]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_script[three_cycles-final]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_script[two_cycles-each]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_script[two_cycles-final]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_seeded_sequence[1]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_seeded_sequence[2]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_seeded_sequence[3]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_seeded_sequence[4]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_seeded_sequence[5]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_seeded_sequence[6]": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_set_level_filtering_after_clear": {
+   "how": "passed",
+   "said": ""
+  },
+  "bespoke_verifier.py::test_text_and_messages_follow_clear": {
+   "how": "passed",
+   "said": ""
+  }
+ },
+ "verdict": "ACCEPT",
+ "why": ""
+}

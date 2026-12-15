@@ -1,0 +1,254 @@
+--- V1_raw.py	2026-12-12 20:27:00.000000000 +0000
++++ V_final_raw.py	2026-12-12 20:35:55.194441508 +0000
+@@ -6,6 +6,9 @@
+ they return. Nothing asserts the form a long name is stored in: the main
+ oracle is differential, the same run told once with long names and once with
+ short ones must give the same evidence up to a renaming of the tests.
++
++PYTEST_DONT_REWRITE: a failed comparison of names thousands of characters long
++is not to be diffed character by character (a failing run stays quick).
+ """
+ import json
+ import os
+@@ -17,7 +20,9 @@
+ from types import SimpleNamespace
+ 
+ import pytest
+-from hypothesis import given, settings, strategies as st
++from hypothesis import Phase, given, settings, strategies as st
++
++NO_SHRINK = (Phase.explicit, Phase.generate)      # a failing run stays quick
+ 
+ from shisai_replay import evidence as E
+ 
+@@ -182,6 +187,74 @@
+             "prefix": _fam_prefix, "nobracket": _fam_nobracket, "files": _fam_files}
+ 
+ 
++# --- names with structure of their own. A test's name is the whole of it: what
++# tells two tests apart may sit anywhere, before or after any mark that looks
++# like a boundary (a bracket, "::", a slash, a dash, a quote, "...", a digest)
++
++MARKS = ["[", "]", "::", "/", "-", ".", ",", " ", "(", ")", "{", "}", "\\", "'", '"', "#",
++         "...", "_", ":", "=", "|", "@", "[]", "][", "]-[", "\\n", "\t", "%", "~", "+"]
++STRUCT = "".join(f"{m}seg{k}" for k, m in enumerate(MARKS))      # every mark, once each
++
++
++def _fam_struct_after(n):               # the difference, then every mark, then a long shared end
++    return _wrap(BASE[:2500] + f"<{i:02d}>" + STRUCT + BASE[2500:] + STRUCT for i in range(n))
++
++
++def _fam_struct_before(n):              # every mark, then the difference at the very end
++    return _wrap(STRUCT + BASE[:5000] + STRUCT + f"<{i:02d}>" for i in range(n))
++
++
++def _fam_struct_between(n):             # the difference between two runs of marks
++    return _wrap(BASE[:1500] + STRUCT + BASE[:1500] + f"<{i:02d}>" + BASE[:1500] + STRUCT
++                 + BASE[:300] for i in range(n))
++
++
++def _fam_nested(n):                     # ids that hold brackets of their own
++    return _wrap(f"[{i}, " + BASE[:2600] + "]-[" + BASE[:2600] + ", 0]" for i in range(n))
++
++
++def _fam_stacked(n):                    # stacked parameters: the first differs, a long last one
++    return _wrap(BASE[:2200] + f"<{i:02d}>-" + BASE[:2200] + "-[tail]-x" for i in range(n))
++
++
++def _fam_mark_kind(n):                  # the only difference is WHICH mark stands at one place
++    return _wrap(BASE[:3000] + MARKS[i] + BASE[3000:] for i in range(n))
++
++
++def _fam_mark_place(n):                 # the only difference is WHERE one bracket stands
++    return _wrap("a" * (300 + 430 * i) + "[" + "a" * (5700 - 430 * i) for i in range(n))
++
++
++def _fam_segments(n):                   # the same long segments in another order
++    import itertools
++    segs = [c * 1300 for c in "abcd"]
++    perms = list(itertools.permutations(range(4)))
++    seps = ["-", "[", "]-[", "::"]
++    return _wrap(seps[k % 4].join(segs[j] for j in perms[k]) for k in range(n))
++
++
++def _fam_long_path(n):                  # the long part is no parameter: class and function names
++    return [f"{FILE}::Test" + "C" * 2500 + f"{i:02d}" + "D" * 2500 + "::test_m[p0-x]"
++            for i in range(n)]
++
++
++def _fam_long_file(n):                  # the file's own path differs far in; one shared long id
++    return ["tests/" + "d/" * 400 + f"m{i:02d}/" + "e/" * 300 + f"test_t.py::test_kept[{BASE[:3500]}]"
++            for i in range(n)]
++
++
++def _fam_func_far(n):                   # the function differs after a long class name; long shared id
++    return [f"{FILE}::Test" + "K" * 900 + f"::test_f{i:02d}[{BASE[:3600]}]" for i in range(n)]
++
++
++FAMILIES.update({"s_after": _fam_struct_after, "s_before": _fam_struct_before,
++                 "s_between": _fam_struct_between, "nested": _fam_nested,
++                 "stacked": _fam_stacked, "markkind": _fam_mark_kind,
++                 "markplace": _fam_mark_place, "segments": _fam_segments,
++                 "longpath": _fam_long_path, "longfile": _fam_long_file,
++                 "funcfar": _fam_func_far})
++
++
+ def _short(n):
+     return [f"{FUNC}[s{i:02d}]" for i in range(n)]
+ 
+@@ -356,7 +429,8 @@
+     assert _ids(only_a) != _ids(only_b)
+ 
+ 
+-@pytest.mark.parametrize("family", ["mid", "issue", "swap", "length"])
++@pytest.mark.parametrize("family", ["mid", "issue", "swap", "length", "s_after", "s_between",
++                                    "nested", "markkind", "segments", "longfile"])
+ def test_names_do_not_depend_on_the_other_tests_of_the_run(family):
+     names = FAMILIES[family](5)
+     alone = [next(iter(_ids(_read(_three(n))))) for n in names]
+@@ -430,7 +504,7 @@
+     assert sorted(map(tuple, outs[0][3])) == sorted((i.nodeid, i.outcome) for i in here.items)
+ 
+ 
+-@settings(derandomize=True, database=None, deadline=None, max_examples=40)
++@settings(derandomize=True, database=None, deadline=None, phases=NO_SHRINK, max_examples=40)
+ @given(length=st.integers(4097, 13000), pos=st.integers(0, 12999),
+        ch=st.sampled_from("!Z9 é\\"), fail_first=st.booleans(),
+        alphabet=st.sampled_from(["a", "ab", "report with notes. "]))
+@@ -448,7 +522,7 @@
+     assert red == _ids(_read(_three(a if fail_first else b)))
+ 
+ 
+-@settings(derandomize=True, database=None, deadline=None, max_examples=25)
++@settings(derandomize=True, database=None, deadline=None, phases=NO_SHRINK, max_examples=25)
+ @given(data=st.data())
+ def test_any_set_of_long_names_is_counted_one_by_one(data):
+     n = data.draw(st.integers(2, 8))
+@@ -466,9 +540,106 @@
+     assert len(_ids(ev)) == n == len(ev.items)
+ 
+ 
++# ----------------------------------------------------------------- structure in the name
++
++def _pair_is_two_tests(a, b):
++    assert a != b
++    ev = _read(_three(a, "failed", **RED) + _three(b), exit_code=1)
++    assert ev.structured, ev.why
++    assert (ev.passed, ev.failed, len(ev.items), len(_ids(ev))) == (1, 1, 2, 2)
++    back = _read(_three(b, "failed", **RED) + _three(a), exit_code=1)
++    assert _by_outcome(ev)["failed"] == _by_outcome(back)["passed"] == _ids(_read(_three(a)))
++    assert _by_outcome(ev)["passed"] == _by_outcome(back)["failed"] == _ids(_read(_three(b)))
++
++
++@pytest.mark.parametrize("k", range(len(MARKS)), ids=[f"m{k}" for k in range(len(MARKS))])
++@pytest.mark.parametrize("side", ["after", "before", "both"])
++def test_a_difference_beside_any_mark_is_two_tests(side, k):
++    """Two long names that differ at one place, with one kind of mark standing
++    (many times) after it, before it, or on both sides."""
++    m = MARKS[k]
++    run = (m + "w" * 60) * 12
++    left = BASE[:2400] + (run if side in ("before", "both") else "")
++    right = (run if side in ("after", "both") else "") + BASE[:2400]
++    _pair_is_two_tests(f"{FUNC}[{left}ONE{right}]", f"{FUNC}[{left}TWO{right}]")
++
++
++@pytest.mark.parametrize("where", ["file", "dir", "class", "func", "first", "mid", "last",
++                                   "close"])
++def test_a_difference_in_any_part_of_a_long_name_is_two_tests(where):
++    """file / class / function [ first - mid - last ]: every part long, one differs."""
++    def name(x):
++        part = {w: "" for w in ("file", "dir", "class", "func", "first", "mid", "last", "close")}
++        part[where] = x
++        return ("tests/" + "pkg/" * 150 + part["dir"] + "sub/" * 150
++                + "test_" + "f" * 300 + part["file"] + "f" * 300 + ".py"
++                + "::Test" + "C" * 300 + part["class"] + "C" * 300
++                + "::test_" + "u" * 300 + part["func"] + "u" * 300
++                + "[" + "p" * 500 + part["first"] + "p" * 500
++                + "-" + "q" * 500 + part["mid"] + "q" * 500
++                + "-" + "r" * 500 + part["last"] + "r" * 500 + part["close"] + "]")
++    _pair_is_two_tests(name("1"), name("2"))
++
++
++_TOKENS = ["report ", "notes", "caf\\xe9", "[", "]", "::", "/", "-", ".", "...", "(", ")", "#",
++           "0", "1", "a", "A", " ", "é", "\\", '"', "_", "test_", ".py", "[x-y]", ","]
++
++
++@settings(derandomize=True, database=None, deadline=None, phases=NO_SHRINK, max_examples=60)
++@given(data=st.data())
++def test_any_edit_anywhere_in_a_structured_long_name_is_another_test(data):
++    """A long name built of words and marks; one edit (a character changed, put
++    in, taken out, or two unlike neighbours swapped) at any place in the WHOLE
++    node id makes another test."""
++    toks = data.draw(st.lists(st.sampled_from(_TOKENS), min_size=4, max_size=40))
++    unit = "".join(toks)
++    size = data.draw(st.integers(4200, 9000))
++    body = (unit * (size // len(unit) + 1))[:size]
++    shape = data.draw(st.sampled_from(["param", "bare", "nested", "path"]))
++    a = {"param": f"{FUNC}[{body}]", "bare": f"{FILE}::test_{body}",
++         "nested": f"{FUNC}[{body[:size // 2]}]-[{body[size // 2:]}]",
++         "path": f"tests/{body[:size // 2]}.py::test_kept[{body[size // 2:]}]"}[shape]
++    pos = data.draw(st.integers(0, len(a) - 2))
++    kind = data.draw(st.sampled_from(["change", "insert", "delete", "swap"]))
++    ch = data.draw(st.sampled_from(["[", "]", ":", "-", "/", ".", "x", "0", " ", "é"]))
++    if kind == "change":
++        b = a[:pos] + (ch if a[pos] != ch else "~") + a[pos + 1:]
++    elif kind == "insert":
++        b = a[:pos] + ch + a[pos:]
++    elif kind == "delete":
++        b = a[:pos] + a[pos + 1:]
++    else:
++        b = a[:pos] + a[pos + 1] + a[pos] + a[pos + 2:]
++    if b == a:                                   # a swap or delete among equal neighbours
++        b = a[:pos] + "~" + a[pos + 1:]
++    if len(b) <= 4096:
++        b = b + "!" * (4097 - len(b))
++    _pair_is_two_tests(a, b)
++
++
++@settings(derandomize=True, database=None, deadline=None, phases=NO_SHRINK, max_examples=30)
++@given(data=st.data())
++def test_structured_long_names_read_as_short_ones_do(data):
++    """Several long structured names that share most of their text, with every
++    kind of outcome: the same evidence as the same run with short names."""
++    n = 12
++    unit = "".join(data.draw(st.lists(st.sampled_from(_TOKENS), min_size=4, max_size=30)))
++    size = data.draw(st.integers(4200, 7000))
++    body = (unit * (size // len(unit) + 1))[:size]
++    places = data.draw(st.lists(st.integers(0, size - 1), min_size=n, max_size=n, unique=True))
++    names = [f"{FUNC}[{body[:p]}§{body[p + 1:]}]" for p in places]
++    which = data.draw(st.sampled_from(sorted(SCENARIOS)))
++    cnt, build, code = SCENARIOS[which]
++    long_ev = _read(build(names[:cnt]), exit_code=code)
++    assert long_ev.structured, long_ev.why
++    assert _shape(long_ev) == _shape(_read(build(_short(cnt)), exit_code=code))
++
++
+ # ----------------------------------------------------------------- a failing one is named
+ 
+-@pytest.mark.parametrize("family", ["end", "mid", "issue", "edge", "uni"])
++@pytest.mark.parametrize("family", ["end", "mid", "issue", "edge", "uni", "s_after",
++                                    "s_between", "nested", "stacked", "markkind", "markplace",
++                                    "segments"])
+ def test_a_narrowed_run_finds_its_long_named_items(family):
+     a, b = FAMILIES[family](2)
+     red = _read(_three(a) + _three(b, "failed", **RED), exit_code=1)
+@@ -492,7 +663,8 @@
+     assert E.item_outcome(ev, f"{FILE}::test_two").word == "failed"
+ 
+ 
+-@pytest.mark.parametrize("family", ["end", "mid", "issue", "length"])
++@pytest.mark.parametrize("family", ["end", "mid", "issue", "length", "s_after", "s_before",
++                                    "nested", "stacked", "longpath", "longfile", "funcfar"])
+ def test_red_tests_of_a_run_name_each_failing_long_test(family):
+     from shisai_replay import oracles as OR
+     names = FAMILIES[family](4)
+@@ -577,7 +749,8 @@
+     assert (ev.passed, ev.failed, len(ev.items)) == (2, 0, 2)
+ 
+ 
+-@pytest.mark.parametrize("family", ["end", "mid", "issue", "prefix"])
++@pytest.mark.parametrize("family", ["end", "mid", "issue", "prefix", "s_after", "nested",
++                                    "stacked", "longpath", "funcfar"])
+ def test_reported_order_lists_long_named_tests(tmp_path, family):
+     out = tmp_path / "reports.jsonl"
+     tok = E.evidence_token(out)

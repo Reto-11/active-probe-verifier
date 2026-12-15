@@ -1,0 +1,2 @@
+{"n": 1, "rc": 0, "seconds": 0.01, "cmd": "grep -n \"caplog_records_key\\|caplog_handler_key\\|def clear\\|def reset\\|self.records = \\|records.clear\" -A3 src/_pytest/logging.py"}
+{"n": 2, "rc": 1, "seconds": 0.41, "cmd": "$PY -B ../probe1.py"}
