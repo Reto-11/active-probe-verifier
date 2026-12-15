@@ -1,0 +1,11 @@
+cff-version: 1.2.0
+message: "If you use this repository, please cite it using the metadata below."
+type: software
+title: "active-probe-verifier"
+authors:
+  - family-names: "Scherpenhuijsen Rom"
+    given-names: "Patrick"
+date-released: 2026-12-15
+license: Apache-2.0
+repository-code: "https://github.com/Reto-11/active-probe-verifier"
+url: "https://github.com/Reto-11/active-probe-verifier"

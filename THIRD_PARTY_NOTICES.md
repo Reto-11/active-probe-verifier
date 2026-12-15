@@ -1,6 +1,6 @@
 # Third-party notices
 
-The MIT licence in `LICENSE` covers the material written for these experiments.
+The Apache License 2.0 in `LICENSE` covers the material written for these experiments.
 Some files quote or modify source code from two open-source projects. Those
 portions stay under their own licences, reproduced below.
 

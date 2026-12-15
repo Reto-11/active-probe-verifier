@@ -138,5 +138,21 @@ sympy (for A) installed, so the checked-out tree is the one imported.
 
 ## Licence
 
-MIT, see [`LICENSE`](LICENSE). Quoted pytest and sympy source stays under its
-own licence: [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).
+Apache License 2.0, see [`LICENSE`](LICENSE) and [`NOTICE`](NOTICE). Quoted
+pytest (MIT) and sympy (BSD 3-clause) source stays under its own licence:
+[`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).
+
+## Citation
+
+Citation metadata is in [`CITATION.cff`](CITATION.cff). BibTeX:
+
+```bibtex
+@software{scherpenhuijsen_rom_active_probe_verifier_2026,
+  author  = {Scherpenhuijsen Rom, Patrick},
+  title   = {active-probe-verifier},
+  year    = {2026},
+  month   = dec,
+  url     = {https://github.com/Reto-11/active-probe-verifier},
+  license = {Apache-2.0}
+}
+```
