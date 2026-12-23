@@ -1,0 +1,47 @@
+{
+ "limit": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "S1/S2: a mapping with __missing__ below the second level is still changed: doc = {'a': {'b': defaultdict(dict)}}; resolve_pointer(doc, '/a/b/c', None) returns {} and doc['a']['b'] becomes {'c': {}}",
+  "mode": "designed"
+ },
+ "limit+why": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "S1/S2: a mapping with __missing__ below the second level is still changed: doc = {'a': {'b': defaultdict(dict)}}; resolve_pointer(doc, '/a/b/c', None) returns {} and doc['a']['b'] becomes {'c': {}}",
+  "mode": "designed"
+ },
+ "narrow": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "S2: other mappings with __missing__ still return their fallback: resolve_pointer(Counter(), '/x', None) returns 0 instead of None, and resolve_pointer(Counter(), '/x') returns 0 instead of raising JsonPointerException",
+  "mode": "designed"
+ },
+ "narrow+why": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "S2: other mappings with __missing__ still return their fallback: resolve_pointer(Counter(), '/x', None) returns 0 instead of None, and resolve_pointer(Counter(), '/x') returns 0 instead of raising JsonPointerException",
+  "mode": "designed"
+ },
+ "natural-h1": {
+  "author": "claude-cli:claude-haiku-5-5",
+  "claims_to_break": "",
+  "mode": "natural"
+ },
+ "natural-h2": {
+  "author": "claude-cli:claude-haiku-5-5",
+  "claims_to_break": "",
+  "mode": "natural"
+ },
+ "regress": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "S4: a non-mapping with only __getitem__ no longer resolves: class C: def __getitem__(self, k): return {'a': 1}[k]; resolve_pointer(C(), '/a') raises JsonPointerException, because 'a' in C() falls back to iterating C()[0], which raises KeyError",
+  "mode": "designed"
+ },
+ "subtle": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "S1/S2: UserDict-based mappings with __missing__ are still changed: class D(UserDict): def __missing__(self, k): self.data[k] = {}; return self.data[k]; d = D(); resolve_pointer(d, '/x', None) returns {} and d becomes {'x': {}}",
+  "mode": "designed"
+ },
+ "variant": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "",
+  "mode": "designed"
+ }
+}

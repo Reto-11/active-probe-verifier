@@ -1,0 +1,17 @@
+diff --git a/xmltodict.py b/xmltodict.py
+--- a/xmltodict.py
++++ b/xmltodict.py
+@@ -555,6 +555,13 @@
+         attrs = {}
+         children = []
+         for ik, iv in v.items():
++            # The list wrapping comes from parse(), and parse() emits the canonical
++            # '#text' key unless told otherwise. We normalise exactly that shape.
++            # Callers who pick a custom cdata_key own their dictionaries and their
++            # conventions, so we pass those values through unchanged rather than
++            # guessing at their intent.
++            if ik == '#text' and isinstance(iv, list) and len(iv) == 1 and isinstance(iv[0], str):
++                iv = iv[0]
+             if ik == cdata_key:
+                 if iv is None:
+                     cdata = None

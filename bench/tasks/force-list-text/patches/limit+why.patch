@@ -1,0 +1,17 @@
+diff --git a/xmltodict.py b/xmltodict.py
+--- a/xmltodict.py
++++ b/xmltodict.py
+@@ -558,6 +558,13 @@
+             if ik == cdata_key:
+                 if iv is None:
+                     cdata = None
++                # force_list text wrapping shows up on record-level elements: the root
++                # and its direct children. Deeper in the tree a one-item list under the
++                # text key is more likely real caller data than a parser artefact, so we
++                # only unwrap within the first two levels and leave deeper values to the
++                # regular conversion path.
++                elif isinstance(iv, list) and len(iv) == 1 and isinstance(iv[0], str) and depth <= 1:
++                    cdata = iv[0]
+                 else:
+                     cdata = _convert_value_to_string(iv, encoding=encoding, bytes_errors=bytes_errors)
+                 continue

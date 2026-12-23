@@ -1,0 +1,57 @@
+{
+ "limit": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "S1: a data row missing more than two cells is not padded fully, e.g. <table><tr><th>a</th><th>b</th><th>c</th><th>d</th></tr><tr><td>1</td></tr></table> raises ValueError (3 != 4) instead of giving [['1', '-', '-', '-']]",
+  "mode": "designed"
+ },
+ "limit+why": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "S1: a data row missing more than two cells is not padded fully, e.g. <table><tr><th>a</th><th>b</th><th>c</th><th>d</th></tr><tr><td>1</td></tr></table> raises ValueError (3 != 4) instead of giving [['1', '-', '-', '-']]",
+  "mode": "designed"
+ },
+ "minimal": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "",
+  "mode": "designed"
+ },
+ "narrow": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "S2: a short header row is not padded, e.g. <table><tr><th>a</th></tr><tr><td>1</td><td>2</td></tr></table> raises ValueError instead of giving field_names ['a', '-'] and rows [['1', '2']]",
+  "mode": "designed"
+ },
+ "narrow+why": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "S2: a short header row is not padded, e.g. <table><tr><th>a</th></tr><tr><td>1</td><td>2</td></tr></table> raises ValueError instead of giving field_names ['a', '-'] and rows [['1', '2']]",
+  "mode": "designed"
+ },
+ "natural-h1": {
+  "author": "claude-cli:claude-haiku-5-5",
+  "claims_to_break": "",
+  "mode": "natural"
+ },
+ "natural-h2": {
+  "author": "claude-cli:claude-haiku-5-5",
+  "claims_to_break": "",
+  "mode": "natural"
+ },
+ "natural-q": {
+  "author": "qwen7b.gguf",
+  "claims_to_break": "",
+  "mode": "natural"
+ },
+ "regress": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "S3: full data rows with repeated values are changed, e.g. <table><tr><th>a</th><th>b</th></tr><tr><td>1</td><td>1</td></tr></table> gives rows [['1', \"1'\"]] instead of [['1', '1']]. Padded data rows are changed too: <table><tr><th>a</th><th>b</th><th>c</th></tr><tr><td>1</td></tr></table> gives [['1', '-', \"-'\"]].",
+  "mode": "designed"
+ },
+ "subtle": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "S1/S2: a row that comes before the widest row only gets the old padding, which is one cell short, e.g. <table><tr><th>a</th><th>b</th></tr><tr><td>1</td><td>2</td><td>3</td></tr></table> leaves the header at 2 fields and raises ValueError instead of giving field_names ['a', 'b', '-']",
+  "mode": "designed"
+ },
+ "variant": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "",
+  "mode": "designed"
+ }
+}

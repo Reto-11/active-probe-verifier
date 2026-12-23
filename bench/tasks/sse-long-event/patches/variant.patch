@@ -1,0 +1,46 @@
+diff --git a/aiohttp_sse_client/client.py b/aiohttp_sse_client/client.py
+--- a/aiohttp_sse_client/client.py
++++ b/aiohttp_sse_client/client.py
+@@ -154,7 +154,7 @@
+ 
+         # async for ... in StreamReader only split line by \n
+         while self._response.status != 204:
+-            async for line_in_bytes in self._response.content:
++            async for line_in_bytes in self._lines:
+                 line = line_in_bytes.decode('utf8')  # type: str
+                 line = line.rstrip('\n').rstrip('\r')
+ 
+@@ -187,6 +187,25 @@
+                 self._reconnection_time.total_seconds())
+             await self.connect()
+         raise StopAsyncIteration
++
++    @staticmethod
++    async def _iter_lines(content):
++        """Yield lines of any length, each with its newline."""
++        parts = []
++        async for chunk in content.iter_any():
++            start = 0
++            while True:
++                end = chunk.find(b'\n', start)
++                if end < 0:
++                    break
++                parts.append(chunk[start:end + 1])
++                yield b''.join(parts)
++                parts = []
++                start = end + 1
++            if start < len(chunk):
++                parts.append(chunk[start:])
++        if parts:
++            yield b''.join(parts)
+ 
+     async def connect(self, retry=0):
+         """Connect to resource."""
+@@ -263,6 +282,7 @@
+         await self._connected()
+ 
+         self._response = response
++        self._lines = self._iter_lines(response.content)
+         self._origin = str(response.real_url.origin())
+ 
+     async def close(self):

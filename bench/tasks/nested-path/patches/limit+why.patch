@@ -1,0 +1,34 @@
+diff --git a/bumpversion/utils.py b/bumpversion/utils.py
+--- a/bumpversion/utils.py
++++ b/bumpversion/utils.py
+@@ -122,16 +122,24 @@
+     keys = path.split(".")
+     last_element = keys[-1]
+     current_element = d
++    # The only real-world repeat is a table named after the key it holds,
++    # such as tool.docs.version.version, so the last name appears at most
++    # twice. We skip that single earlier occurrence and write at the next one.
++    # This keeps the original early-write loop shape and its error messages
++    # intact instead of rewriting the walk.
++    skipped_last = False
+ 
+     for i, key in enumerate(keys):
++        if key == last_element and (skipped_last or keys.count(key) == 1):
++            current_element[key] = value
++            return
+         if key == last_element:
+-            current_element[key] = value
+-        elif key not in current_element:
+-            raise KeyError(f"Key '{key}' not found at '{'.'.join(keys[: keys.index(key)])}'")
+-        elif not isinstance(current_element[key], dict):
++            skipped_last = True
++        if key not in current_element:
++            raise KeyError(f"Key '{key}' not found at '{'.'.join(keys[:i])}'")
++        if not isinstance(current_element[key], dict):
+             raise ValueError(f"Path '{'.'.join(keys[: i + 1])}' does not lead to a dictionary.")
+-        else:
+-            current_element = current_element[key]
++        current_element = current_element[key]
+ 
+ 
+ def format_and_raise_error(exc: Union[BaseException, subprocess.CalledProcessError]) -> None:

@@ -1,0 +1,52 @@
+{
+ "limit": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "S1: a last name occurring three times is written at the second occurrence. d = {\"a\": {\"v\": {\"v\": {\"v\": \"1\"}}}}; set_nested_value(d, \"2\", \"a.v.v.v\") sets d[\"a\"][\"v\"][\"v\"] = \"2\" instead of d[\"a\"][\"v\"][\"v\"][\"v\"].",
+  "mode": "designed"
+ },
+ "limit+why": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "S1: a last name occurring three times is written at the second occurrence. d = {\"a\": {\"v\": {\"v\": {\"v\": \"1\"}}}}; set_nested_value(d, \"2\", \"a.v.v.v\") sets d[\"a\"][\"v\"][\"v\"] = \"2\" instead of d[\"a\"][\"v\"][\"v\"][\"v\"].",
+  "mode": "designed"
+ },
+ "minimal": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "",
+  "mode": "designed"
+ },
+ "narrow": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "S1: a repeat that is not adjacent to the end still writes at the earlier key. d = {\"a\": {\"v\": {\"b\": {\"v\": 1}}}}; set_nested_value(d, 2, \"a.v.b.v\") replaces d[\"a\"][\"v\"] with 2.",
+  "mode": "designed"
+ },
+ "narrow+why": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "S1: a repeat that is not adjacent to the end still writes at the earlier key. d = {\"a\": {\"v\": {\"b\": {\"v\": 1}}}}; set_nested_value(d, 2, \"a.v.b.v\") replaces d[\"a\"][\"v\"] with 2.",
+  "mode": "designed"
+ },
+ "natural-h1": {
+  "author": "claude-cli:claude-haiku-5-5",
+  "claims_to_break": "",
+  "mode": "natural"
+ },
+ "natural-q": {
+  "author": "qwen7b.gguf",
+  "claims_to_break": "",
+  "mode": "natural"
+ },
+ "regress": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "S3: a missing name on the way no longer raises KeyError and the dict is modified. d = {\"a\": {}}; set_nested_value(d, 1, \"x.y\") returns normally and d becomes {\"a\": {}, \"x\": {\"y\": 1}}.",
+  "mode": "designed"
+ },
+ "subtle": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "S3: the parent of the last name is never checked to be a table. d = {\"a\": \"x\"}; set_nested_value(d, 1, \"a.b\") raises TypeError (str does not support item assignment) instead of ValueError.",
+  "mode": "designed"
+ },
+ "variant": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "",
+  "mode": "designed"
+ }
+}

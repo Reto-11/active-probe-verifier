@@ -1,0 +1,16 @@
+{
+ "id": "missing-member",
+ "package": "jsonpointer",
+ "base_version": "3.9",
+ "sdist": "jsonpointer-3.9.tar.gz",
+ "url": "https://files.pythonhosted.org/packages/43/a1/33557aa08bb76a1d639db700b65b1aeb3ff10bece6da7bf034edf0262fc2/jsonpointer-3.9.tar.gz",
+ "sha256": "b4c52dd58837669881f9677c0e83d73fa0b369feb67563ec4a8b1c13eb3c5a23",
+ "fixed_version": "3.10",
+ "fix_released": "2026-11-06",
+ "pythonpath": ".",
+ "modules": [
+  "jsonpointer.py"
+ ],
+ "license": "BSD-3-Clause",
+ "upstream_suite": "tests.py"
+}

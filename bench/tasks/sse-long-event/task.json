@@ -1,0 +1,16 @@
+{
+ "id": "sse-long-event",
+ "package": "aiohttp-sse-client",
+ "base_version": "0.2.1",
+ "sdist": "aiohttp-sse-client-0.2.1.tar.gz",
+ "url": "https://files.pythonhosted.org/packages/71/c3/4825c5f37909a70c8018924b3d521847dd7acf1fce7e1054574bafed2271/aiohttp-sse-client-0.2.1.tar.gz",
+ "sha256": "5004e29271624af586158dc7166cb0687a7a5997aab5b808f4b53400e1b72e3b",
+ "fixed_version": null,
+ "fix_released": null,
+ "pythonpath": ".",
+ "modules": [
+  "aiohttp_sse_client/client.py"
+ ],
+ "license": "Apache-2.0",
+ "upstream_suite": ""
+}

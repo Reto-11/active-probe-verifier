@@ -1,0 +1,26 @@
+diff --git a/icecream/icecream.py b/icecream/icecream.py
+--- a/icecream/icecream.py
++++ b/icecream/icecream.py
+@@ -550,12 +550,19 @@
+         self._enter_time: Optional[float] = None
+ 
+     def format_duration(self, seconds: float) -> str:
+-        if seconds < 1e-6:
++        # Rounding is only applied to durations below one hour.
++        # Past that point the hundredths are dominated by scheduler and
++        # clock jitter, and re-rounding large floats risks nudging the
++        # minutes and hours fields, so long durations keep the
++        # established hours formatting untouched.
++        if round(seconds * 1e9, 2) < 1000:
+             return f"{seconds * 1e9:.2f}ns"
+-        if seconds < 1e-3:
++        if round(seconds * 1e6, 2) < 1000:
+             return f"{seconds * 1e6:.2f}us"
+-        if seconds < 1:
++        if round(seconds * 1e3, 2) < 1000:
+             return f"{seconds * 1e3:.2f}ms"
++        if seconds < 3600:
++            seconds = round(seconds, 2)
+         if seconds < 60:
+             return f"{seconds:.2f}s"
+         if seconds < 3600:

@@ -1,0 +1,21 @@
+diff --git a/dns/rdtypes/IN/WKS.py b/dns/rdtypes/IN/WKS.py
+--- a/dns/rdtypes/IN/WKS.py
++++ b/dns/rdtypes/IN/WKS.py
+@@ -45,6 +45,8 @@
+         self.address = self._as_ipv4_address(address)
+         self.protocol = self._as_uint8(protocol)
+         self.bitmap = self._as_bytes(bitmap)
++        if not 0 < len(self.bitmap) <= 8192:
++            raise ValueError("service bitmap must be between 1 and 8192 bytes")
+ 
+     def to_styled_text(self, style: dns.rdata.RdataStyle) -> str:
+         bits = []
+@@ -78,6 +80,8 @@
+                 else:
+                     protocol_text = "tcp"
+                 serv = socket.getservbyname(value, protocol_text)
++            if serv > 65535:
++                raise ValueError("service must be between 0 and 65535 inclusive")
+             i = serv // 8
+             l = len(bitmap)
+             if l < i + 1:

@@ -1,0 +1,12 @@
+diff --git a/bumpversion/utils.py b/bumpversion/utils.py
+--- a/bumpversion/utils.py
++++ b/bumpversion/utils.py
+@@ -124,7 +124,7 @@
+     current_element = d
+ 
+     for i, key in enumerate(keys):
+-        if key == last_element:
++        if i == len(keys) - 1:
+             current_element[key] = value
+         elif key not in current_element:
+             raise KeyError(f"Key '{key}' not found at '{'.'.join(keys[: keys.index(key)])}'")

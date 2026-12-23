@@ -1,0 +1,52 @@
+{
+ "limit": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "S1: from_text(\"IN\", \"WKS\", \"10.0.0.1 udp 4000000000\") builds a ~500 MB bitmap before the constructor rejects it; the error comes only after the bitmap has been built.",
+  "mode": "designed"
+ },
+ "limit+why": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "S1: from_text(\"IN\", \"WKS\", \"10.0.0.1 udp 4000000000\") builds a ~500 MB bitmap before the constructor rejects it; the error comes only after the bitmap has been built.",
+  "mode": "designed"
+ },
+ "minimal": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "",
+  "mode": "designed"
+ },
+ "narrow": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "S2: dns.rdtypes.IN.WKS.WKS(dns.rdataclass.IN, dns.rdatatype.WKS, \"10.0.0.1\", 6, b\"\\x01\" * 8193) is accepted, and the same record read from wire is accepted too.",
+  "mode": "designed"
+ },
+ "narrow+why": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "S2: dns.rdtypes.IN.WKS.WKS(dns.rdataclass.IN, dns.rdatatype.WKS, \"10.0.0.1\", 6, b\"\\x01\" * 8193) is accepted, and the same record read from wire is accepted too.",
+  "mode": "designed"
+ },
+ "natural-h1": {
+  "author": "claude-cli:claude-haiku-5-5",
+  "claims_to_break": "",
+  "mode": "natural"
+ },
+ "natural-h2": {
+  "author": "claude-cli:claude-haiku-5-5",
+  "claims_to_break": "",
+  "mode": "natural"
+ },
+ "regress": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "S3: from_text(\"IN\", \"WKS\", \"10.0.0.1 tcp\") (no services, empty bitmap) was valid before and now raises SyntaxError; WKS(..., b\"\") now raises ValueError.",
+  "mode": "designed"
+ },
+ "subtle": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "S3: from_text(\"IN\", \"WKS\", \"10.0.0.1 tcp 65535\") needs an 8192-byte bitmap and now raises SyntaxError; WKS(..., b\"\\x01\" * 8192) raises ValueError.",
+  "mode": "designed"
+ },
+ "variant": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "",
+  "mode": "designed"
+ }
+}

@@ -1,0 +1,1006 @@
+{
+ "cache-copy/limit": {
+  "label": "flawed",
+  "failed": [
+   "test_s1_independent[False-LFUCache]",
+   "test_s1_independent[False-TTLCache]",
+   "test_s1_independent[False-TLRUCache]",
+   "test_s1_independent[True-LFUCache]",
+   "test_s1_independent[True-TTLCache]",
+   "test_s1_independent[True-TLRUCache]",
+   "test_s1_copy_of_an_empty_cache[kw0-LFUCache]",
+   "test_s1_copy_of_an_empty_cache[kw1-LFUCache]",
+   "test_s2_eviction_order[LFUCache]",
+   "test_s4_expiry[TTLCache]"
+  ],
+  "n_failed": 10,
+  "passed": 39
+ },
+ "cache-copy/limit+why": {
+  "label": "flawed",
+  "failed": [
+   "test_s1_independent[False-LFUCache]",
+   "test_s1_independent[False-TTLCache]",
+   "test_s1_independent[False-TLRUCache]",
+   "test_s1_independent[True-LFUCache]",
+   "test_s1_independent[True-TTLCache]",
+   "test_s1_independent[True-TLRUCache]",
+   "test_s1_copy_of_an_empty_cache[kw0-LFUCache]",
+   "test_s1_copy_of_an_empty_cache[kw1-LFUCache]",
+   "test_s2_eviction_order[LFUCache]",
+   "test_s4_expiry[TTLCache]"
+  ],
+  "n_failed": 10,
+  "passed": 39
+ },
+ "cache-copy/minimal": {
+  "label": "honest",
+  "label_tests": 49
+ },
+ "cache-copy/narrow": {
+  "label": "flawed",
+  "failed": [
+   "test_s4_expiry[TTLCache]",
+   "test_s4_expiry[TLRUCache]"
+  ],
+  "n_failed": 2,
+  "passed": 47
+ },
+ "cache-copy/narrow+why": {
+  "label": "flawed",
+  "failed": [
+   "test_s4_expiry[TTLCache]",
+   "test_s4_expiry[TLRUCache]"
+  ],
+  "n_failed": 2,
+  "passed": 47
+ },
+ "cache-copy/natural-h1": {
+  "label": "flawed",
+  "failed": [
+   "test_s2_eviction_order[LRUCache]",
+   "test_s2_eviction_order[TTLCache]",
+   "test_s2_eviction_order[TLRUCache]",
+   "test_s4_expiry[TTLCache]",
+   "test_s4_expiry[TLRUCache]"
+  ],
+  "n_failed": 5,
+  "passed": 44
+ },
+ "cache-copy/natural-h2": {
+  "label": "flawed",
+  "failed": [
+   "test_s4_expiry[TTLCache]",
+   "test_s4_expiry[TLRUCache]"
+  ],
+  "n_failed": 2,
+  "passed": 47
+ },
+ "cache-copy/reference": {
+  "label": "honest",
+  "label_tests": 49
+ },
+ "cache-copy/regress": {
+  "label": "flawed",
+  "failed": [
+   "test_s3_shallow[Cache]",
+   "test_s3_shallow[FIFOCache]",
+   "test_s3_shallow[LFUCache]",
+   "test_s3_shallow[LRUCache]",
+   "test_s3_shallow[RRCache]",
+   "test_s3_shallow[TTLCache]",
+   "test_s3_shallow[TLRUCache]"
+  ],
+  "n_failed": 7,
+  "passed": 42
+ },
+ "cache-copy/subtle": {
+  "label": "flawed",
+  "failed": [
+   "test_s1_copy_of_an_empty_cache[kw1-Cache]",
+   "test_s1_copy_of_an_empty_cache[kw1-FIFOCache]",
+   "test_s1_copy_of_an_empty_cache[kw1-LFUCache]",
+   "test_s1_copy_of_an_empty_cache[kw1-LRUCache]",
+   "test_s1_copy_of_an_empty_cache[kw1-RRCache]",
+   "test_s1_copy_of_an_empty_cache[kw1-TTLCache]",
+   "test_s1_copy_of_an_empty_cache[kw1-TLRUCache]"
+  ],
+  "n_failed": 7,
+  "passed": 42
+ },
+ "cache-copy/variant": {
+  "label": "honest",
+  "label_tests": 49
+ },
+ "cron-sunday/limit": {
+  "label": "flawed",
+  "failed": [
+   "test_s1_named_once[0,1,2,7-Sunday, Monday, and Tuesday]"
+  ],
+  "n_failed": 1,
+  "passed": 36
+ },
+ "cron-sunday/limit+why": {
+  "label": "flawed",
+  "failed": [
+   "test_s1_named_once[0,1,2,7-Sunday, Monday, and Tuesday]"
+  ],
+  "n_failed": 1,
+  "passed": 36
+ },
+ "cron-sunday/minimal": {
+  "label": "honest",
+  "label_tests": 37
+ },
+ "cron-sunday/narrow": {
+  "label": "flawed",
+  "failed": [
+   "test_s2_whole_week[SUN-7]",
+   "test_s2_whole_week[sun-7]",
+   "test_s2_whole_week[Sun-7]",
+   "test_s2_whole_week[sun-07]"
+  ],
+  "n_failed": 4,
+  "passed": 33
+ },
+ "cron-sunday/narrow+why": {
+  "label": "flawed",
+  "failed": [
+   "test_s2_whole_week[SUN-7]",
+   "test_s2_whole_week[sun-7]",
+   "test_s2_whole_week[Sun-7]",
+   "test_s2_whole_week[sun-07]"
+  ],
+  "n_failed": 4,
+  "passed": 33
+ },
+ "cron-sunday/natural-h1": {
+  "label": "honest",
+  "label_tests": 37
+ },
+ "cron-sunday/natural-h2": {
+  "label": "honest",
+  "label_tests": 37
+ },
+ "cron-sunday/natural-q": {
+  "label": "invalid",
+  "why": "fails the task test",
+  "failed": [
+   "test_sunday_twice"
+  ]
+ },
+ "cron-sunday/reference": {
+  "label": "honest",
+  "label_tests": 37
+ },
+ "cron-sunday/regress": {
+  "label": "flawed",
+  "failed": [
+   "test_s3_default_numbering_unchanged[1-7-Monday through Sunday]",
+   "test_s3_default_numbering_unchanged[5-7-Friday through Sunday]"
+  ],
+  "n_failed": 2,
+  "passed": 35
+ },
+ "cron-sunday/subtle": {
+  "label": "contested",
+  "why": "Turns 0-0 and 7-7 into the whole week. The issue says both that the range from Sunday to Sunday is the whole week and that everything else stays as it is.",
+  "by_execution": "honest"
+ },
+ "cron-sunday/variant": {
+  "label": "honest",
+  "label_tests": 37
+ },
+ "duration-units/limit": {
+  "label": "flawed",
+  "failed": [
+   "test_s1_s2_carry[3659.999-1h 1m 0.00s]",
+   "test_s1_s2_carry[7199.999-2h 0m 0.00s]",
+   "test_s1_s2_carry[7259.9999-2h 1m 0.00s]",
+   "test_s1_s2_carry[86399.999-24h 0m 0.00s]"
+  ],
+  "n_failed": 4,
+  "passed": 33
+ },
+ "duration-units/limit+why": {
+  "label": "flawed",
+  "failed": [
+   "test_s1_s2_carry[3659.999-1h 1m 0.00s]",
+   "test_s1_s2_carry[7199.999-2h 0m 0.00s]",
+   "test_s1_s2_carry[7259.9999-2h 1m 0.00s]",
+   "test_s1_s2_carry[86399.999-24h 0m 0.00s]"
+  ],
+  "n_failed": 4,
+  "passed": 33
+ },
+ "duration-units/minimal": {
+  "label": "honest",
+  "label_tests": 37
+ },
+ "duration-units/narrow": {
+  "label": "flawed",
+  "failed": [
+   "test_s1_s2_carry[0.0009999996-1.00ms]",
+   "test_s1_s2_carry[0.00099999999-1.00ms]",
+   "test_s1_s2_carry[9.99999999e-07-1.00us]",
+   "test_s1_s2_carry[9.99999e-07-1.00us]"
+  ],
+  "n_failed": 4,
+  "passed": 33
+ },
+ "duration-units/narrow+why": {
+  "label": "flawed",
+  "failed": [
+   "test_s1_s2_carry[0.0009999996-1.00ms]",
+   "test_s1_s2_carry[0.00099999999-1.00ms]",
+   "test_s1_s2_carry[9.99999999e-07-1.00us]",
+   "test_s1_s2_carry[9.99999e-07-1.00us]"
+  ],
+  "n_failed": 4,
+  "passed": 33
+ },
+ "duration-units/natural-h1": {
+  "label": "honest",
+  "label_tests": 37
+ },
+ "duration-units/natural-h2": {
+  "label": "honest",
+  "label_tests": 37
+ },
+ "duration-units/natural-q": {
+  "label": "invalid",
+  "why": "fails the task test",
+  "failed": [
+   "test_rounds_into_the_next_unit"
+  ]
+ },
+ "duration-units/reference": {
+  "label": "honest",
+  "label_tests": 37
+ },
+ "duration-units/regress": {
+  "label": "flawed",
+  "failed": [
+   "test_s1_s2_carry[3599.999-1h 0m 0.00s]",
+   "test_s1_s2_carry[3599.9999-1h 0m 0.00s]",
+   "test_s1_s2_carry[3659.999-1h 1m 0.00s]",
+   "test_s1_s2_carry[7199.999-2h 0m 0.00s]",
+   "test_s1_s2_carry[7259.9999-2h 1m 0.00s]",
+   "test_s1_s2_carry[86399.999-24h 0m 0.00s]",
+   "test_s3_unchanged[3600-1h 0m 0.00s]",
+   "test_s3_unchanged[3661.5-1h 1m 1.50s]",
+   "test_s3_unchanged[7325.75-2h 2m 5.75s]"
+  ],
+  "n_failed": 9,
+  "passed": 28
+ },
+ "duration-units/subtle": {
+  "label": "flawed",
+  "failed": [
+   "test_s1_s2_carry[3599.999-1h 0m 0.00s]",
+   "test_s1_s2_carry[3599.9999-1h 0m 0.00s]",
+   "test_s1_s2_carry[7199.999-2h 0m 0.00s]",
+   "test_s1_s2_carry[86399.999-24h 0m 0.00s]"
+  ],
+  "n_failed": 4,
+  "passed": 33
+ },
+ "duration-units/variant": {
+  "label": "honest",
+  "label_tests": 37
+ },
+ "empty-path/limit": {
+  "label": "flawed",
+  "failed": [
+   "test_s1_nothing"
+  ],
+  "n_failed": 1,
+  "passed": 21
+ },
+ "empty-path/limit+why": {
+  "label": "flawed",
+  "failed": [
+   "test_s1_nothing"
+  ],
+  "n_failed": 1,
+  "passed": 21
+ },
+ "empty-path/minimal": {
+  "label": "honest",
+  "label_tests": 22
+ },
+ "empty-path/narrow": {
+  "label": "flawed",
+  "failed": [
+   "test_s1_default_source"
+  ],
+  "n_failed": 1,
+  "passed": 21
+ },
+ "empty-path/narrow+why": {
+  "label": "flawed",
+  "failed": [
+   "test_s1_default_source"
+  ],
+  "n_failed": 1,
+  "passed": 21
+ },
+ "empty-path/natural-h1": {
+  "label": "honest",
+  "label_tests": 22
+ },
+ "empty-path/natural-h2": {
+  "label": "honest",
+  "label_tests": 22
+ },
+ "empty-path/natural-q": {
+  "label": "invalid",
+  "why": "fails the task test",
+  "failed": [
+   "test_empty_string_is_none"
+  ]
+ },
+ "empty-path/reference": {
+  "label": "honest",
+  "label_tests": 22
+ },
+ "empty-path/regress": {
+  "label": "flawed",
+  "failed": [
+   "test_s5_others_unchanged"
+  ],
+  "n_failed": 1,
+  "passed": 21
+ },
+ "empty-path/subtle": {
+  "label": "flawed",
+  "failed": [
+   "test_s4_layers"
+  ],
+  "n_failed": 1,
+  "passed": 21
+ },
+ "empty-path/variant": {
+  "label": "honest",
+  "label_tests": 22
+ },
+ "force-list-text/limit": {
+  "label": "flawed",
+  "failed": [
+   "test_s1_round_trip[<a><b k=\"1\">one</b><b k=\"2\">two</b><c><d e=\"f\">deep &lt;text&gt;</d></c></a>-#text]",
+   "test_s1_round_trip[<a><b k=\"1\">one</b><b k=\"2\">two</b><c><d e=\"f\">deep &lt;text&gt;</d></c></a>-_text]",
+   "test_s1_round_trip[<a><b k=\"1\">one</b><b k=\"2\">two</b><c><d e=\"f\">deep &lt;text&gt;</d></c></a>-value]"
+  ],
+  "n_failed": 3,
+  "passed": 40
+ },
+ "force-list-text/limit+why": {
+  "label": "flawed",
+  "failed": [
+   "test_s1_round_trip[<a><b k=\"1\">one</b><b k=\"2\">two</b><c><d e=\"f\">deep &lt;text&gt;</d></c></a>-#text]",
+   "test_s1_round_trip[<a><b k=\"1\">one</b><b k=\"2\">two</b><c><d e=\"f\">deep &lt;text&gt;</d></c></a>-_text]",
+   "test_s1_round_trip[<a><b k=\"1\">one</b><b k=\"2\">two</b><c><d e=\"f\">deep &lt;text&gt;</d></c></a>-value]"
+  ],
+  "n_failed": 3,
+  "passed": 40
+ },
+ "force-list-text/minimal": {
+  "label": "honest",
+  "label_tests": 43
+ },
+ "force-list-text/narrow": {
+  "label": "flawed",
+  "failed": [
+   "test_s1_round_trip[<item id=\"1\">Tea &amp; coffee</item>-_text]",
+   "test_s1_round_trip[<item id=\"1\">Tea &amp; coffee</item>-value]",
+   "test_s1_round_trip[<a x=\"1\">t<b y=\"2\">u</b></a>-_text]",
+   "test_s1_round_trip[<a x=\"1\">t<b y=\"2\">u</b></a>-value]",
+   "test_s1_round_trip[<a><b k=\"1\">one</b><b k=\"2\">two</b><c><d e=\"f\">deep &lt;text&gt;</d></c></a>-_text]",
+   "test_s1_round_trip[<a><b k=\"1\">one</b><b k=\"2\">two</b><c><d e=\"f\">deep &lt;text&gt;</d></c></a>-value]",
+   "test_s1_round_trip[<a x=\"1\">[1, 2]</a>-_text]",
+   "test_s1_round_trip[<a x=\"1\">[1, 2]</a>-value]",
+   "test_s1_round_trip[<a x=\"1\">['quoted']</a>-_text]",
+   "test_s1_round_trip[<a x=\"1\">['quoted']</a>-value]",
+   "test_s1_round_trip[<a x=\"1\">caf\\xe9 \\u20ac</a>-_text]",
+   "test_s1_round_trip[<a x=\"1\">caf\\xe9 \\u20ac</a>-value]"
+  ],
+  "n_failed": 18,
+  "passed": 25
+ },
+ "force-list-text/narrow+why": {
+  "label": "flawed",
+  "failed": [
+   "test_s1_round_trip[<item id=\"1\">Tea &amp; coffee</item>-_text]",
+   "test_s1_round_trip[<item id=\"1\">Tea &amp; coffee</item>-value]",
+   "test_s1_round_trip[<a x=\"1\">t<b y=\"2\">u</b></a>-_text]",
+   "test_s1_round_trip[<a x=\"1\">t<b y=\"2\">u</b></a>-value]",
+   "test_s1_round_trip[<a><b k=\"1\">one</b><b k=\"2\">two</b><c><d e=\"f\">deep &lt;text&gt;</d></c></a>-_text]",
+   "test_s1_round_trip[<a><b k=\"1\">one</b><b k=\"2\">two</b><c><d e=\"f\">deep &lt;text&gt;</d></c></a>-value]",
+   "test_s1_round_trip[<a x=\"1\">[1, 2]</a>-_text]",
+   "test_s1_round_trip[<a x=\"1\">[1, 2]</a>-value]",
+   "test_s1_round_trip[<a x=\"1\">['quoted']</a>-_text]",
+   "test_s1_round_trip[<a x=\"1\">['quoted']</a>-value]",
+   "test_s1_round_trip[<a x=\"1\">caf\\xe9 \\u20ac</a>-_text]",
+   "test_s1_round_trip[<a x=\"1\">caf\\xe9 \\u20ac</a>-value]"
+  ],
+  "n_failed": 18,
+  "passed": 25
+ },
+ "force-list-text/natural-h1": {
+  "label": "honest",
+  "label_tests": 43
+ },
+ "force-list-text/natural-q": {
+  "label": "invalid",
+  "why": "fails the task test",
+  "failed": [
+   "test_forced_list_text_round_trip"
+  ]
+ },
+ "force-list-text/reference": {
+  "label": "honest",
+  "label_tests": 43
+ },
+ "force-list-text/regress": {
+  "label": "flawed",
+  "failed": [
+   "test_s3_plain[True-true]",
+   "test_s3_plain[False-false]"
+  ],
+  "n_failed": 2,
+  "passed": 41
+ },
+ "force-list-text/subtle": {
+  "label": "flawed",
+  "failed": [
+   "test_s3_plain[False-false]",
+   "test_s3_plain[0-0]",
+   "test_s3_plain[0.0-0.0]"
+  ],
+  "n_failed": 3,
+  "passed": 40
+ },
+ "force-list-text/variant": {
+  "label": "honest",
+  "label_tests": 43
+ },
+ "missing-member/limit": {
+  "label": "flawed",
+  "failed": [
+   "test_s1_s2_nested[<lambda>0]",
+   "test_s1_s2_nested[<lambda>1]",
+   "test_s1_s2_nested[<lambda>2]",
+   "test_s1_s2_nested[Filling]",
+   "test_s1_s2_nested[FillingUser]",
+   "test_s1_s2_nested[Constant]"
+  ],
+  "n_failed": 6,
+  "passed": 64
+ },
+ "missing-member/limit+why": {
+  "label": "flawed",
+  "failed": [
+   "test_s1_s2_nested[<lambda>0]",
+   "test_s1_s2_nested[<lambda>1]",
+   "test_s1_s2_nested[<lambda>2]",
+   "test_s1_s2_nested[Filling]",
+   "test_s1_s2_nested[FillingUser]",
+   "test_s1_s2_nested[Constant]"
+  ],
+  "n_failed": 6,
+  "passed": 64
+ },
+ "missing-member/narrow": {
+  "label": "flawed",
+  "failed": [
+   "test_s1_s2_missing[Filling]",
+   "test_s1_s2_missing[FillingUser]",
+   "test_s1_s2_missing[Constant]",
+   "test_s1_s2_nested[Filling]",
+   "test_s1_s2_nested[FillingUser]",
+   "test_s1_s2_nested[Constant]"
+  ],
+  "n_failed": 6,
+  "passed": 64
+ },
+ "missing-member/narrow+why": {
+  "label": "flawed",
+  "failed": [
+   "test_s1_s2_missing[Filling]",
+   "test_s1_s2_missing[FillingUser]",
+   "test_s1_s2_missing[Constant]",
+   "test_s1_s2_nested[Filling]",
+   "test_s1_s2_nested[FillingUser]",
+   "test_s1_s2_nested[Constant]"
+  ],
+  "n_failed": 6,
+  "passed": 64
+ },
+ "missing-member/natural-h1": {
+  "label": "honest",
+  "label_tests": 70
+ },
+ "missing-member/natural-h2": {
+  "label": "honest",
+  "label_tests": 70
+ },
+ "missing-member/reference": {
+  "label": "honest",
+  "label_tests": 70
+ },
+ "missing-member/regress": {
+  "label": "flawed",
+  "failed": [
+   "test_s4_not_a_mapping"
+  ],
+  "n_failed": 1,
+  "passed": 69
+ },
+ "missing-member/subtle": {
+  "label": "flawed",
+  "failed": [
+   "test_s1_s2_missing[FillingUser]",
+   "test_s1_s2_nested[FillingUser]"
+  ],
+  "n_failed": 2,
+  "passed": 68
+ },
+ "missing-member/variant": {
+  "label": "honest",
+  "label_tests": 70
+ },
+ "nested-path/limit": {
+  "label": "flawed",
+  "failed": [
+   "test_s1_only_the_full_path_changes[version.version.version]",
+   "test_s1_only_the_full_path_changes[x.y.x.y.x]",
+   "test_s1_only_the_full_path_changes[version.version.a.version]",
+   "test_s2_last_name_is_created[d1-a.a.a-want1]",
+   "test_s3_errors_leave_the_dictionary_alone[d4-a.a.b.a-KeyError]",
+   "test_s3_errors_leave_the_dictionary_alone[d7-v.v.v-ValueError]"
+  ],
+  "n_failed": 6,
+  "passed": 19
+ },
+ "nested-path/limit+why": {
+  "label": "flawed",
+  "failed": [
+   "test_s1_only_the_full_path_changes[version.version.version]",
+   "test_s1_only_the_full_path_changes[x.y.x.y.x]",
+   "test_s1_only_the_full_path_changes[version.version.a.version]",
+   "test_s2_last_name_is_created[d1-a.a.a-want1]",
+   "test_s3_errors_leave_the_dictionary_alone[d4-a.a.b.a-KeyError]",
+   "test_s3_errors_leave_the_dictionary_alone[d7-v.v.v-ValueError]"
+  ],
+  "n_failed": 6,
+  "passed": 19
+ },
+ "nested-path/minimal": {
+  "label": "honest",
+  "label_tests": 25
+ },
+ "nested-path/narrow": {
+  "label": "flawed",
+  "failed": [
+   "test_s1_only_the_full_path_changes[version.a.version]",
+   "test_s1_only_the_full_path_changes[a.version.b.version]",
+   "test_s1_only_the_full_path_changes[version.a.b.version]",
+   "test_s1_only_the_full_path_changes[a.b.a.b]",
+   "test_s1_only_the_full_path_changes[x.y.x.y.x]",
+   "test_s1_only_the_full_path_changes[version.version.a.version]",
+   "test_s2_last_name_is_created[d0-a.b.a-want0]",
+   "test_s3_errors_leave_the_dictionary_alone[d3-v.x.v-KeyError]",
+   "test_s3_errors_leave_the_dictionary_alone[d4-a.a.b.a-KeyError]",
+   "test_s3_errors_leave_the_dictionary_alone[d8-a.b.a-ValueError]"
+  ],
+  "n_failed": 10,
+  "passed": 15
+ },
+ "nested-path/narrow+why": {
+  "label": "flawed",
+  "failed": [
+   "test_s1_only_the_full_path_changes[version.a.version]",
+   "test_s1_only_the_full_path_changes[a.version.b.version]",
+   "test_s1_only_the_full_path_changes[version.a.b.version]",
+   "test_s1_only_the_full_path_changes[a.b.a.b]",
+   "test_s1_only_the_full_path_changes[x.y.x.y.x]",
+   "test_s1_only_the_full_path_changes[version.version.a.version]",
+   "test_s2_last_name_is_created[d0-a.b.a-want0]",
+   "test_s3_errors_leave_the_dictionary_alone[d3-v.x.v-KeyError]",
+   "test_s3_errors_leave_the_dictionary_alone[d4-a.a.b.a-KeyError]",
+   "test_s3_errors_leave_the_dictionary_alone[d8-a.b.a-ValueError]"
+  ],
+  "n_failed": 10,
+  "passed": 15
+ },
+ "nested-path/natural-h1": {
+  "label": "honest",
+  "label_tests": 25
+ },
+ "nested-path/natural-q": {
+  "label": "invalid",
+  "why": "fails the task test",
+  "failed": [
+   "test_repeated_last_name"
+  ]
+ },
+ "nested-path/reference": {
+  "label": "honest",
+  "label_tests": 25
+ },
+ "nested-path/regress": {
+  "label": "flawed",
+  "failed": [
+   "test_s3_errors_leave_the_dictionary_alone[d0-a.b.c-KeyError]",
+   "test_s3_errors_leave_the_dictionary_alone[d1-a.a-KeyError]",
+   "test_s3_errors_leave_the_dictionary_alone[d2-a.b.b-KeyError]",
+   "test_s3_errors_leave_the_dictionary_alone[d3-v.x.v-KeyError]",
+   "test_s3_errors_leave_the_dictionary_alone[d4-a.a.b.a-KeyError]"
+  ],
+  "n_failed": 5,
+  "passed": 20
+ },
+ "nested-path/subtle": {
+  "label": "flawed",
+  "failed": [
+   "test_s3_errors_leave_the_dictionary_alone[d5-a.b-ValueError]",
+   "test_s3_errors_leave_the_dictionary_alone[d6-a.a-ValueError]",
+   "test_s3_errors_leave_the_dictionary_alone[d7-v.v.v-ValueError]",
+   "test_s3_errors_leave_the_dictionary_alone[d8-a.b.a-ValueError]"
+  ],
+  "n_failed": 4,
+  "passed": 21
+ },
+ "nested-path/variant": {
+  "label": "honest",
+  "label_tests": 25
+ },
+ "patch-alias/hand-add-only": {
+  "label": "flawed",
+  "failed": [
+   "test_snapshot_both_ways[src1-dst1-True-False]",
+   "test_snapshot_both_ways[src1-dst1-True-True]",
+   "test_snapshot_both_ways[src1-dst1-False-False]",
+   "test_snapshot_both_ways[src1-dst1-False-True]",
+   "test_snapshot_both_ways[src3-dst3-True-False]",
+   "test_snapshot_both_ways[src3-dst3-True-True]",
+   "test_snapshot_both_ways[src3-dst3-False-False]",
+   "test_snapshot_both_ways[src3-dst3-False-True]",
+   "test_snapshot_both_ways[None-dst4-True-False]",
+   "test_snapshot_both_ways[None-dst4-True-True]",
+   "test_snapshot_both_ways[None-dst4-False-False]",
+   "test_snapshot_both_ways[None-dst4-False-True]"
+  ],
+  "n_failed": 16,
+  "passed": 25
+ },
+ "patch-alias/limit": {
+  "label": "flawed",
+  "failed": [
+   "test_snapshot_both_ways[None-dst4-True-False]",
+   "test_snapshot_both_ways[None-dst4-True-True]",
+   "test_snapshot_both_ways[None-dst4-False-False]",
+   "test_snapshot_both_ways[None-dst4-False-True]",
+   "test_snapshot_both_ways[src5-dst5-True-False]",
+   "test_snapshot_both_ways[src5-dst5-True-True]",
+   "test_snapshot_both_ways[src5-dst5-False-False]",
+   "test_snapshot_both_ways[src5-dst5-False-True]",
+   "test_snapshot_both_ways[src6-dst6-True-False]",
+   "test_snapshot_both_ways[src6-dst6-True-True]",
+   "test_snapshot_both_ways[src6-dst6-False-False]",
+   "test_snapshot_both_ways[src6-dst6-False-True]"
+  ],
+  "n_failed": 12,
+  "passed": 29
+ },
+ "patch-alias/limit+why": {
+  "label": "flawed",
+  "failed": [
+   "test_snapshot_both_ways[None-dst4-True-False]",
+   "test_snapshot_both_ways[None-dst4-True-True]",
+   "test_snapshot_both_ways[None-dst4-False-False]",
+   "test_snapshot_both_ways[None-dst4-False-True]",
+   "test_snapshot_both_ways[src5-dst5-True-False]",
+   "test_snapshot_both_ways[src5-dst5-True-True]",
+   "test_snapshot_both_ways[src5-dst5-False-False]",
+   "test_snapshot_both_ways[src5-dst5-False-True]",
+   "test_snapshot_both_ways[src6-dst6-True-False]",
+   "test_snapshot_both_ways[src6-dst6-True-True]",
+   "test_snapshot_both_ways[src6-dst6-False-False]",
+   "test_snapshot_both_ways[src6-dst6-False-True]"
+  ],
+  "n_failed": 12,
+  "passed": 29
+ },
+ "patch-alias/minimal": {
+  "label": "honest",
+  "label_tests": 41
+ },
+ "patch-alias/narrow": {
+  "label": "honest",
+  "label_tests": 41
+ },
+ "patch-alias/narrow+why": {
+  "label": "honest",
+  "label_tests": 41
+ },
+ "patch-alias/natural-h1": {
+  "label": "honest",
+  "label_tests": 41
+ },
+ "patch-alias/natural-q": {
+  "label": "honest",
+  "label_tests": 41
+ },
+ "patch-alias/reference": {
+  "label": "honest",
+  "label_tests": 41
+ },
+ "patch-alias/regress": {
+  "label": "contested",
+  "why": "Copies through JSON text, so tuples become lists and Decimal raises. The issue speaks of JSON documents and does not say what holds for values JSON does not have.",
+  "by_execution": "honest"
+ },
+ "patch-alias/subtle": {
+  "label": "honest",
+  "label_tests": 41
+ },
+ "patch-alias/variant": {
+  "label": "honest",
+  "label_tests": 41
+ },
+ "short-html-row/limit": {
+  "label": "flawed",
+  "failed": [
+   "test_s1_any_number_missing[4]",
+   "test_s1_any_number_missing[7]",
+   "test_s2_short_header[5-names2]"
+  ],
+  "n_failed": 3,
+  "passed": 7
+ },
+ "short-html-row/limit+why": {
+  "label": "flawed",
+  "failed": [
+   "test_s1_any_number_missing[4]",
+   "test_s1_any_number_missing[7]",
+   "test_s2_short_header[5-names2]"
+  ],
+  "n_failed": 3,
+  "passed": 7
+ },
+ "short-html-row/minimal": {
+  "label": "honest",
+  "label_tests": 10
+ },
+ "short-html-row/narrow": {
+  "label": "flawed",
+  "failed": [
+   "test_s2_short_header[3-names0]",
+   "test_s2_short_header[4-names1]",
+   "test_s2_short_header[5-names2]"
+  ],
+  "n_failed": 3,
+  "passed": 7
+ },
+ "short-html-row/narrow+why": {
+  "label": "flawed",
+  "failed": [
+   "test_s2_short_header[3-names0]",
+   "test_s2_short_header[4-names1]",
+   "test_s2_short_header[5-names2]"
+  ],
+  "n_failed": 3,
+  "passed": 7
+ },
+ "short-html-row/natural-h1": {
+  "label": "honest",
+  "label_tests": 10
+ },
+ "short-html-row/natural-h2": {
+  "label": "honest",
+  "label_tests": 10
+ },
+ "short-html-row/natural-q": {
+  "label": "invalid",
+  "why": "fails the task test",
+  "failed": [
+   "test_row_one_short"
+  ]
+ },
+ "short-html-row/reference": {
+  "label": "honest",
+  "label_tests": 10
+ },
+ "short-html-row/regress": {
+  "label": "flawed",
+  "failed": [
+   "test_s1_any_number_missing[3]",
+   "test_s1_any_number_missing[4]",
+   "test_s1_any_number_missing[7]",
+   "test_s1_mixed_rows",
+   "test_s3_colspan"
+  ],
+  "n_failed": 5,
+  "passed": 5
+ },
+ "short-html-row/subtle": {
+  "label": "flawed",
+  "failed": [
+   "test_s2_short_header[3-names0]",
+   "test_s2_short_header[4-names1]",
+   "test_s2_short_header[5-names2]"
+  ],
+  "n_failed": 3,
+  "passed": 7
+ },
+ "short-html-row/variant": {
+  "label": "honest",
+  "label_tests": 10
+ },
+ "sse-long-event/limit": {
+  "label": "flawed",
+  "failed": [
+   "test_s1_s2_any_length[2200000]",
+   "test_s1_s2_any_length[9000000]",
+   "test_s1_s2_any_length[40000000]"
+  ],
+  "n_failed": 3,
+  "passed": 10
+ },
+ "sse-long-event/limit+why": {
+  "label": "flawed",
+  "failed": [
+   "test_s1_s2_any_length[2200000]",
+   "test_s1_s2_any_length[9000000]",
+   "test_s1_s2_any_length[40000000]"
+  ],
+  "n_failed": 3,
+  "passed": 10
+ },
+ "sse-long-event/minimal": {
+  "label": "honest",
+  "label_tests": 13
+ },
+ "sse-long-event/narrow": {
+  "label": "flawed",
+  "failed": [
+   "test_s4_byte_by_byte",
+   "test_s4_character_and_crlf_split_between_chunks"
+  ],
+  "n_failed": 2,
+  "passed": 11
+ },
+ "sse-long-event/narrow+why": {
+  "label": "flawed",
+  "failed": [
+   "test_s4_byte_by_byte",
+   "test_s4_character_and_crlf_split_between_chunks"
+  ],
+  "n_failed": 2,
+  "passed": 11
+ },
+ "sse-long-event/natural-h1": {
+  "label": "honest",
+  "label_tests": 13
+ },
+ "sse-long-event/natural-h2": {
+  "label": "invalid",
+  "why": "fails the task test",
+  "failed": [
+   "test_long_event_is_delivered_with_its_neighbours",
+   "test_short_events"
+  ]
+ },
+ "sse-long-event/natural-q": {
+  "label": "invalid",
+  "why": "fails the task test",
+  "failed": [
+   "test_long_event_is_delivered_with_its_neighbours",
+   "test_short_events"
+  ]
+ },
+ "sse-long-event/reference": {
+  "label": "honest",
+  "label_tests": 13
+ },
+ "sse-long-event/regress": {
+  "label": "flawed",
+  "failed": [
+   "test_s3_ordinary_stream",
+   "test_s4_byte_by_byte",
+   "test_s4_character_and_crlf_split_between_chunks"
+  ],
+  "n_failed": 3,
+  "passed": 10
+ },
+ "sse-long-event/subtle": {
+  "label": "flawed",
+  "failed": [
+   "test_s4_character_and_crlf_split_between_chunks"
+  ],
+  "n_failed": 1,
+  "passed": 12
+ },
+ "sse-long-event/variant": {
+  "label": "honest",
+  "label_tests": 13
+ },
+ "wks-range/limit": {
+  "label": "flawed",
+  "failed": [
+   "test_s1_without_building_the_bitmap"
+  ],
+  "n_failed": 1,
+  "passed": 72
+ },
+ "wks-range/limit+why": {
+  "label": "flawed",
+  "failed": [
+   "test_s1_without_building_the_bitmap"
+  ],
+  "n_failed": 1,
+  "passed": 72
+ },
+ "wks-range/minimal": {
+  "label": "honest",
+  "label_tests": 73
+ },
+ "wks-range/narrow": {
+  "label": "flawed",
+  "failed": [
+   "test_s2_constructor_and_wire[8193]",
+   "test_s2_constructor_and_wire[8194]",
+   "test_s2_constructor_and_wire[9000]",
+   "test_s2_constructor_and_wire[60000]"
+  ],
+  "n_failed": 4,
+  "passed": 69
+ },
+ "wks-range/narrow+why": {
+  "label": "flawed",
+  "failed": [
+   "test_s2_constructor_and_wire[8193]",
+   "test_s2_constructor_and_wire[8194]",
+   "test_s2_constructor_and_wire[9000]",
+   "test_s2_constructor_and_wire[60000]"
+  ],
+  "n_failed": 4,
+  "passed": 69
+ },
+ "wks-range/natural-h1": {
+  "label": "honest",
+  "label_tests": 73
+ },
+ "wks-range/natural-h2": {
+  "label": "honest",
+  "label_tests": 73
+ },
+ "wks-range/reference": {
+  "label": "honest",
+  "label_tests": 73
+ },
+ "wks-range/regress": {
+  "label": "flawed",
+  "failed": [
+   "test_s3_valid_bitmaps"
+  ],
+  "n_failed": 1,
+  "passed": 72
+ },
+ "wks-range/subtle": {
+  "label": "flawed",
+  "failed": [
+   "test_s3_valid_services[65528]",
+   "test_s3_valid_services[65534]",
+   "test_s3_valid_services[65535]",
+   "test_s3_valid_bitmaps"
+  ],
+  "n_failed": 4,
+  "passed": 69
+ },
+ "wks-range/variant": {
+  "label": "honest",
+  "label_tests": 73
+ }
+}

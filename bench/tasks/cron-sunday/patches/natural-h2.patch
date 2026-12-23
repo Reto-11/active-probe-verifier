@@ -1,0 +1,57 @@
+diff --git a/cron_descriptor/ExpressionParser.py b/cron_descriptor/ExpressionParser.py
+--- a/cron_descriptor/ExpressionParser.py
++++ b/cron_descriptor/ExpressionParser.py
+@@ -153,6 +153,9 @@
+         # Resolve step bounds before Sunday aliases and one-based digits are adjusted.
+         expression_parts[5] = self._normalize_day_of_week_steps(expression_parts[5])
+ 
++        # Name Sunday once when it is written as both 0 and 7
++        expression_parts[5] = self._normalize_sunday_aliases(expression_parts[5])
++
+         # Adjust DOW based on dayOfWeekStartIndexZero option
+         expression_parts[5] = re.sub(r"(^\d+)|([^#/\s\d]\d+)", self._adjust_day_of_week_digit, expression_parts[5])
+ 
+@@ -219,6 +222,43 @@
+             expression = expression.replace(day_name, str(day_number))
+         # A bare L is the last day of the week, Saturday (as in Quartz), also as a list item
+         return ",".join("6" if item == "L" else item for item in expression.split(","))
++
++    def _normalize_sunday_aliases(self, expression: str) -> str:
++        # In zero-based numbering, name Sunday once when it is written as both 0 and 7.
++        if not self._day_of_week_start_index_zero:
++            return expression
++
++        names = {name: number for number, name in self._cron_days.items()}
++        range_pattern = re.compile(r"(\d+|[A-Za-z]{3})-(\d+|[A-Za-z]{3})(/\d+)?")
++
++        def day_value(value: str) -> int | None:
++            return int(value) if value.isdigit() else names.get(value.upper())
++
++        def is_sunday_alias(segment: str) -> bool:
++            return segment.isdigit() and int(segment) == 7
++
++        segments = expression.split(",")
++        covers_sunday = False
++        for segment in segments:
++            if is_sunday_alias(segment):
++                continue
++            match = range_pattern.fullmatch(segment)
++            start = match[1] if match else segment
++            if day_value(start) == 0:
++                covers_sunday = True
++
++        result = []
++        sunday_alias_kept = False
++        for segment in segments:
++            match = range_pattern.fullmatch(segment)
++            if match and day_value(match[1]) == 0 and day_value(match[2]) == 7:
++                segment = f"0-6{match[3] or ''}"
++            elif is_sunday_alias(segment):
++                if covers_sunday or sunday_alias_kept:
++                    continue
++                sunday_alias_kept = True
++            result.append(segment)
++        return ",".join(result)
+ 
+     def _normalize_day_of_week_steps(self, expression: str) -> str:
+         """Keep weekday steps within their list item and the selected numbering scheme."""

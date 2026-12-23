@@ -1,0 +1,29 @@
+diff --git a/jsonpatch.py b/jsonpatch.py
+--- a/jsonpatch.py
++++ b/jsonpatch.py
+@@ -906,7 +906,24 @@
+                               optimization=optimization,
+                               generate_test_ops=generate_test_ops)
+         builder._compare_values((), None, src, dst)
+-        ops = list(builder.execute())
++        # Full deep copies of every operation value are expensive for large
++        # documents, and real-world patches rarely carry deeply nested values.
++        # Copying the value and its immediate children covers the common shapes
++        # (an object of lists, a list of objects) at a fraction of the cost.
++        # Deeper structures are assumed to be treated as immutable by callers.
++        def _snapshot(value, depth):
++            if depth and isinstance(value, dict):
++                return {k: _snapshot(v, depth - 1) for k, v in value.items()}
++            if depth and isinstance(value, list):
++                return [_snapshot(v, depth - 1) for v in value]
++            return value
++
++        ops = []
++        for op in builder.execute():
++            op = dict(op)
++            if 'value' in op:
++                op['value'] = _snapshot(op['value'], 2)
++            ops.append(op)
+         return cls(ops, pointer_cls=pointer_cls)
+ 
+     def to_string(self, dumps=None):

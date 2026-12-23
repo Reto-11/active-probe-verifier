@@ -1,0 +1,139 @@
+diff --git a/src/cachetools/__init__.py b/src/cachetools/__init__.py
+--- a/src/cachetools/__init__.py
++++ b/src/cachetools/__init__.py
+@@ -112,6 +112,15 @@
+     def __len__(self):
+         return len(self.__data)
+ 
++    def __copy__(self):
++        cls = type(self)
++        result = cls.__new__(cls)
++        result.__dict__.update(self.__dict__)
++        result.__data = self.__data.copy()
++        if self.__size:
++            result.__size = self.__size.copy()
++        return result
++
+     # Note that we cannot simply inherit get(), pop() and setdefault()
+     # from MutableMapping, since these rely on __getitem__ throwing a
+     # KeyError on cache miss.  This is not the case if __missing__ is
+@@ -198,6 +207,11 @@
+             value = Cache.__getitem__(self, key)
+             del self[key]
+             return (key, value)
++
++    def __copy__(self):
++        result = super().__copy__()
++        result.__order = self.__order.copy()
++        return result
+ 
+     def clear(self):
+         Cache.clear(self)
+@@ -253,6 +267,23 @@
+         del link.keys[key]
+         if not link.keys:
+             link.unlink()
++
++    def __copy__(self):
++        result = super().__copy__()
++        root = result.__root = LFUCache._Link(0)
++        root.prev = root.next = root
++        links = result.__links = {}
++        curr = self.__root.next
++        while curr is not self.__root:
++            link = LFUCache._Link(curr.count)
++            link.keys.update(curr.keys)
++            link.next = root
++            link.prev = prev = root.prev
++            prev.next = root.prev = link
++            for key in link.keys:
++                links[key] = link
++            curr = curr.next
++        return result
+ 
+     def popitem(self):
+         """Remove and return the `(key, value)` pair least frequently used."""
+@@ -335,6 +366,11 @@
+         except KeyError:
+             self.__order[key] = None
+ 
++    def __copy__(self):
++        result = super().__copy__()
++        result.__order = self.__order.copy()
++        return result
++
+ 
+ class RRCache(Cache):
+     """Random Replacement (RR) cache implementation."""
+@@ -344,6 +380,12 @@
+         self.__choice = choice
+         self.__index = {}
+         self.__keys = []
++
++    def __copy__(self):
++        result = super().__copy__()
++        result.__index = self.__index.copy()
++        result.__keys = self.__keys.copy()
++        return result
+ 
+     @property
+     def choice(self):
+@@ -416,6 +458,11 @@
+         Cache.__init__(self, maxsize, getsizeof)
+         self.__timer = _TimedCache._Timer(timer)
+ 
++    def __copy__(self):
++        result = super().__copy__()
++        result.__timer = _TimedCache._Timer(self.__timer.__reduce__()[1][0])
++        return result
++
+     def __repr__(self, cache_repr=Cache.__repr__):
+         with self.__timer as time:
+             self.expire(time)
+@@ -484,6 +531,25 @@
+         root.prev = root.next = root
+         self.__links = collections.OrderedDict()
+         self.__ttl = ttl
++
++    def __copy__(self):
++        import copy
++
++        result = super().__copy__()
++        root = result.__root = TTLCache._Link()
++        root.prev = root.next = root
++        links = {}
++        curr = self.__root.next
++        while curr is not self.__root:
++            link = links[curr.key] = copy.copy(curr)
++            link.next = root
++            link.prev = prev = root.prev
++            prev.next = root.prev = link
++            curr = curr.next
++        result.__links = collections.OrderedDict(
++            (key, links[key]) for key in self.__links
++        )
++        return result
+ 
+     def __contains__(self, key):
+         try:
+@@ -678,6 +744,20 @@
+             with self.timer as time:
+                 if time < curr.expires and not curr.removed:
+                     yield curr.key
++
++    def __copy__(self):
++        import copy
++
++        result = super().__copy__()
++        clones = {}
++        for item in self.__order:
++            clone = clones[id(item)] = copy.copy(item)
++            clone.removed = item.removed
++        result.__order = [clones[id(item)] for item in self.__order]
++        result.__items = collections.OrderedDict(
++            (key, clones[id(item)]) for key, item in self.__items.items()
++        )
++        return result
+ 
+     @property
+     def ttu(self):

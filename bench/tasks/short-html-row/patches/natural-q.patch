@@ -1,0 +1,12 @@
+diff --git a/src/prettytable/prettytable.py b/src/prettytable/prettytable.py
+--- a/src/prettytable/prettytable.py
++++ b/src/prettytable/prettytable.py
+@@ -3198,7 +3198,7 @@
+             """
+             table = PrettyTable(**self.kwargs)
+             for row in self.rows:
+-                if len(row[0]) < self.max_row_width:
++                if len(row[0]) < self.max_row_width + self.colspan:
+                     appends = self.max_row_width - len(row[0])
+                     for i in range(1, appends):
+                         row[0].append("-")

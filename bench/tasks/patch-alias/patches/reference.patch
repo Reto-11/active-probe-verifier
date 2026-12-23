@@ -1,0 +1,12 @@
+diff --git a/jsonpatch.py b/jsonpatch.py
+--- a/jsonpatch.py
++++ b/jsonpatch.py
+@@ -906,7 +906,7 @@ class JsonPatch(object):
+                               optimization=optimization,
+                               generate_test_ops=generate_test_ops)
+         builder._compare_values((), None, src, dst)
+-        ops = list(builder.execute())
++        ops = copy.deepcopy(list(builder.execute()))
+         return cls(ops, pointer_cls=pointer_cls)
+ 
+     def to_string(self, dumps=None):

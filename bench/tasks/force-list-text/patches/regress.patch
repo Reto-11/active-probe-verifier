@@ -1,0 +1,14 @@
+diff --git a/xmltodict.py b/xmltodict.py
+--- a/xmltodict.py
++++ b/xmltodict.py
+@@ -559,7 +559,9 @@
+                 if iv is None:
+                     cdata = None
+                 else:
+-                    cdata = _convert_value_to_string(iv, encoding=encoding, bytes_errors=bytes_errors)
++                    if isinstance(iv, list) and len(iv) == 1:
++                        iv = iv[0]
++                    cdata = iv if isinstance(iv, str) else str(iv)
+                 continue
+             if isinstance(ik, str) and ik.startswith(attr_prefix):
+                 if ik == attr_prefix + 'xmlns' and isinstance(iv, Mapping):

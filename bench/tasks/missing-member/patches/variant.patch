@@ -1,0 +1,13 @@
+diff --git a/jsonpointer.py b/jsonpointer.py
+--- a/jsonpointer.py
++++ b/jsonpointer.py
+@@ -340,6 +340,9 @@
+                 raise JsonPointerException("index '%s' is out of bounds" % (part,))
+ 
+         # Else the object is a mapping or supports __getitem__(so assume custom indexing)
++        if getattr(type(doc), '__missing__', None) is not None and part not in doc:
++            raise JsonPointerException("member '%s' not found" % (part,))
++
+         try:
+             return doc[part]
+ 

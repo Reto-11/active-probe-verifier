@@ -1,0 +1,57 @@
+{
+ "limit": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "S1/S2: a data line over 1 MiB, e.g. writes [b\"data: \" + b\"x\" * 2_000_000 + b\"\\n\\n\", b\"data: b\\n\\n\"], raises ValueError and neither event is delivered.",
+  "mode": "designed"
+ },
+ "limit+why": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "S1/S2: a data line over 1 MiB, e.g. writes [b\"data: \" + b\"x\" * 2_000_000 + b\"\\n\\n\", b\"data: b\\n\\n\"], raises ValueError and neither event is delivered.",
+  "mode": "designed"
+ },
+ "minimal": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "",
+  "mode": "designed"
+ },
+ "narrow": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "S4: a multi-byte character split across network chunks, e.g. writes [b\"data: \\xc3\", b\"\\xa9\\n\\n\"] arriving separately, raises UnicodeDecodeError instead of delivering \"\u00e9\".",
+  "mode": "designed"
+ },
+ "narrow+why": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "S4: a multi-byte character split across network chunks, e.g. writes [b\"data: \\xc3\", b\"\\xa9\\n\\n\"] arriving separately, raises UnicodeDecodeError instead of delivering \"\u00e9\".",
+  "mode": "designed"
+ },
+ "natural-h1": {
+  "author": "claude-cli:claude-haiku-5-5",
+  "claims_to_break": "",
+  "mode": "natural"
+ },
+ "natural-h2": {
+  "author": "claude-cli:claude-haiku-5-5",
+  "claims_to_break": "",
+  "mode": "natural"
+ },
+ "natural-q": {
+  "author": "qwen7b.gguf",
+  "claims_to_break": "",
+  "mode": "natural"
+ },
+ "regress": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "S3: CRLF line ends are no longer accepted; b\"data: a\\r\\n\\r\\n\" leaves \"\\r\" on every line, so the blank line is not seen as empty and the event is never dispatched.",
+  "mode": "designed"
+ },
+ "subtle": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "S3/S4: a CRLF split across chunks, e.g. writes [b\"data: a\\r\", b\"\\ndata: b\\r\\n\\r\\n\"], yields two events \"a\" and \"b\" instead of one event \"a\\nb\"; also a lone \\r inside a line (b\"data: x\\ry\\n\\n\") now splits the line, where before the data was \"x\\ry\".",
+  "mode": "designed"
+ },
+ "variant": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "",
+  "mode": "designed"
+ }
+}

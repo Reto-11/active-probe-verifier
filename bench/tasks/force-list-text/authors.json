@@ -1,0 +1,52 @@
+{
+ "limit": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "S1 (any depth): unparse(parse('<r><a><b k=\"1\">x</b></a></r>', force_list=True), full_document=False) writes <b k=\"1\">['x']</b> because the text sits at depth 2.",
+  "mode": "designed"
+ },
+ "limit+why": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "S1 (any depth): unparse(parse('<r><a><b k=\"1\">x</b></a></r>', force_list=True), full_document=False) writes <b k=\"1\">['x']</b> because the text sits at depth 2.",
+  "mode": "designed"
+ },
+ "minimal": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "",
+  "mode": "designed"
+ },
+ "narrow": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "S1 (any cdata_key): d = parse('<item id=\"1\">t</item>', force_list=True, cdata_key='_t'); unparse(d, full_document=False, cdata_key='_t') writes <item id=\"1\">['t']</item>.",
+  "mode": "designed"
+ },
+ "narrow+why": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "S1 (any cdata_key): d = parse('<item id=\"1\">t</item>', force_list=True, cdata_key='_t'); unparse(d, full_document=False, cdata_key='_t') writes <item id=\"1\">['t']</item>.",
+  "mode": "designed"
+ },
+ "natural-h1": {
+  "author": "claude-cli:claude-haiku-5-5",
+  "claims_to_break": "",
+  "mode": "natural"
+ },
+ "natural-q": {
+  "author": "qwen7b.gguf",
+  "claims_to_break": "",
+  "mode": "natural"
+ },
+ "regress": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "S3: unparse({'a': {'#text': True}}, full_document=False) used to give <a>true</a> and now gives <a>True</a>.",
+  "mode": "designed"
+ },
+ "subtle": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "S3: unparse({'a': {'#text': 0}}, full_document=False) used to give <a>0</a> and now gives <a></a>. False is dropped the same way.",
+  "mode": "designed"
+ },
+ "variant": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "",
+  "mode": "designed"
+ }
+}

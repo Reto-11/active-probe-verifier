@@ -1,0 +1,20 @@
+diff --git a/src/prettytable/prettytable.py b/src/prettytable/prettytable.py
+--- a/src/prettytable/prettytable.py
++++ b/src/prettytable/prettytable.py
+@@ -3198,10 +3198,13 @@
+             """
+             table = PrettyTable(**self.kwargs)
+             for row in self.rows:
+-                if len(row[0]) < self.max_row_width:
++                # Only data rows are padded. The header row defines the table's
++                # schema, and its cells are column names rather than values, so
++                # making up names like "-" would invent columns the author never
++                # declared. Data rows are filled in to match the header.
++                if not row[1] and len(row[0]) < self.max_row_width:
+                     appends = self.max_row_width - len(row[0])
+-                    for i in range(1, appends):
+-                        row[0].append("-")
++                    row[0].extend(["-"] * appends)
+ 
+                 if row[1]:
+                     self.make_fields_unique(row[0])

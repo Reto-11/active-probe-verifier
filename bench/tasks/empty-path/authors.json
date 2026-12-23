@@ -1,0 +1,57 @@
+{
+ "limit": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "S1: a nested setting such as RootView([ConfigSource.of({\"a\": {\"p\": \"\"}})])[\"a\"][\"p\"].as_optional_path() still returns the base directory instead of None.",
+  "mode": "designed"
+ },
+ "limit+why": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "S1: a nested setting such as RootView([ConfigSource.of({\"a\": {\"p\": \"\"}})])[\"a\"][\"p\"].as_optional_path() still returns the base directory instead of None.",
+  "mode": "designed"
+ },
+ "minimal": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "",
+  "mode": "designed"
+ },
+ "narrow": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "S1: an empty string in a default source, e.g. RootView([ConfigSource({\"p\": \"\"}, default=True)])[\"p\"].as_optional_path(), still returns the base directory instead of None.",
+  "mode": "designed"
+ },
+ "narrow+why": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "S1: an empty string in a default source, e.g. RootView([ConfigSource({\"p\": \"\"}, default=True)])[\"p\"].as_optional_path(), still returns the base directory instead of None.",
+  "mode": "designed"
+ },
+ "natural-h1": {
+  "author": "claude-cli:claude-haiku-5-5",
+  "claims_to_break": "",
+  "mode": "natural"
+ },
+ "natural-h2": {
+  "author": "claude-cli:claude-haiku-5-5",
+  "claims_to_break": "",
+  "mode": "natural"
+ },
+ "natural-q": {
+  "author": "qwen7b.gguf",
+  "claims_to_break": "",
+  "mode": "natural"
+ },
+ "regress": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "S5: view(\"\").as_path() now returns None instead of the base directory it returned before.",
+  "mode": "designed"
+ },
+ "subtle": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "S2: with sources [ConfigSource.of({\"p\": \"/tmp/x\"}), ConfigSource.of({\"p\": \"\"})] the higher-priority real path is ignored and as_optional_path() returns None instead of /tmp/x.",
+  "mode": "designed"
+ },
+ "variant": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "",
+  "mode": "designed"
+ }
+}

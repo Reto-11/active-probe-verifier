@@ -1,0 +1,28 @@
+diff --git a/src/prettytable/prettytable.py b/src/prettytable/prettytable.py
+--- a/src/prettytable/prettytable.py
++++ b/src/prettytable/prettytable.py
+@@ -3197,17 +3197,14 @@
+             Generates from a list of rows a PrettyTable object.
+             """
+             table = PrettyTable(**self.kwargs)
+-            for row in self.rows:
+-                if len(row[0]) < self.max_row_width:
+-                    appends = self.max_row_width - len(row[0])
+-                    for i in range(1, appends):
+-                        row[0].append("-")
+-
+-                if row[1]:
+-                    self.make_fields_unique(row[0])
+-                    table.field_names = row[0]
++            width = max((len(cells) for cells, _ in self.rows), default=0)
++            for cells, is_header in self.rows:
++                cells = cells + ["-"] * (width - len(cells))
++                if is_header:
++                    self.make_fields_unique(cells)
++                    table.field_names = cells
+                 else:
+-                    table.add_row(row[0])
++                    table.add_row(cells)
+             return table
+ 
+         def make_fields_unique(self, fields: list[str]) -> None:

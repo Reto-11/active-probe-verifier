@@ -1,0 +1,16 @@
+{
+ "id": "cache-copy",
+ "package": "cachetools",
+ "base_version": "7.3.0",
+ "sdist": "cachetools-7.3.0.tar.gz",
+ "url": "https://files.pythonhosted.org/packages/5f/6b/6c1553e1e8f672f9423344a1915aad1537439ad3d14a3fbc1a02159cfd94/cachetools-7.3.0.tar.gz",
+ "sha256": "3f63fc208410f0c3a3b37883c4903ecdacd6f0b259134e6d2e82debd5b2e01de",
+ "fixed_version": "7.3.1",
+ "fix_released": "2026-11-12",
+ "pythonpath": "src",
+ "modules": [
+  "src/cachetools/__init__.py"
+ ],
+ "license": "MIT",
+ "upstream_suite": ""
+}

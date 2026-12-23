@@ -1,0 +1,21 @@
+diff --git a/src/cachetools/__init__.py b/src/cachetools/__init__.py
+--- a/src/cachetools/__init__.py
++++ b/src/cachetools/__init__.py
+@@ -99,6 +99,17 @@
+             itemsize = size.pop(key)
+             del self.__data[key]
+             self.__currsize -= itemsize
++
++    def __copy__(self):
++        import copy
++
++        # Pin the stored keys and values so that the copy shares them
++        # (shallow copy), while all internal state is duplicated.
++        memo = {}
++        for key, value in self.__data.items():
++            memo[id(key)] = key
++            memo[id(value)] = value
++        return copy.deepcopy(self, memo)
+ 
+     def __contains__(self, key):
+         return key in self.__data

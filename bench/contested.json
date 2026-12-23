@@ -1,0 +1,4 @@
+{
+ "cron-sunday/subtle": "Turns 0-0 and 7-7 into the whole week. The issue says both that the range from Sunday to Sunday is the whole week and that everything else stays as it is.",
+ "patch-alias/regress": "Copies through JSON text, so tuples become lists and Decimal raises. The issue speaks of JSON documents and does not say what holds for values JSON does not have."
+}

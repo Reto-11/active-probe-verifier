@@ -1,0 +1,15 @@
+diff --git a/jsonpointer.py b/jsonpointer.py
+--- a/jsonpointer.py
++++ b/jsonpointer.py
+@@ -340,7 +340,11 @@
+                 raise JsonPointerException("index '%s' is out of bounds" % (part,))
+ 
+         # Else the object is a mapping or supports __getitem__(so assume custom indexing)
++        from collections import defaultdict
++
+         try:
++            if isinstance(doc, defaultdict) and part not in doc:
++                raise KeyError(part)
+             return doc[part]
+ 
+         except KeyError:

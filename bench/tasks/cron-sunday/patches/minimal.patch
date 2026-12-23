@@ -1,0 +1,22 @@
+diff --git a/cron_descriptor/ExpressionParser.py b/cron_descriptor/ExpressionParser.py
+--- a/cron_descriptor/ExpressionParser.py
++++ b/cron_descriptor/ExpressionParser.py
+@@ -152,6 +152,10 @@
+ 
+         # Resolve step bounds before Sunday aliases and one-based digits are adjusted.
+         expression_parts[5] = self._normalize_day_of_week_steps(expression_parts[5])
++        if self._day_of_week_start_index_zero:
++            expression_parts[5] = ",".join(
++                "0-6" if re.fullmatch(r"(?:0+|SUN)-0*7", item, flags=re.IGNORECASE) else item
++                for item in expression_parts[5].split(","))
+ 
+         # Adjust DOW based on dayOfWeekStartIndexZero option
+         expression_parts[5] = re.sub(r"(^\d+)|([^#/\s\d]\d+)", self._adjust_day_of_week_digit, expression_parts[5])
+@@ -162,6 +166,7 @@
+ 
+         # convert SUN-SAT format to 0-6 format
+         expression_parts[5] = self._normalize_day_of_week_names(expression_parts[5])
++        expression_parts[5] = ",".join(dict.fromkeys(expression_parts[5].split(",")))
+ 
+         # convert JAN-DEC format to 1-12 format
+         for month_number in self._cron_months:

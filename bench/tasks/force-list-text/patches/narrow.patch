@@ -1,0 +1,12 @@
+diff --git a/xmltodict.py b/xmltodict.py
+--- a/xmltodict.py
++++ b/xmltodict.py
+@@ -555,6 +555,8 @@
+         attrs = {}
+         children = []
+         for ik, iv in v.items():
++            if ik == '#text' and isinstance(iv, list) and len(iv) == 1 and isinstance(iv[0], str):
++                iv = iv[0]
+             if ik == cdata_key:
+                 if iv is None:
+                     cdata = None

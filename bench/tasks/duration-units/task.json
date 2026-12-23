@@ -1,0 +1,16 @@
+{
+ "id": "duration-units",
+ "package": "icecream",
+ "base_version": "2.3.0",
+ "sdist": "icecream-2.3.0.tar.gz",
+ "url": "https://files.pythonhosted.org/packages/c1/6e/a2a226befec184650ae6fcffac1a9a15cc51d26bba0bc302084a272fb716/icecream-2.3.0.tar.gz",
+ "sha256": "5fc512b2c8b858e9b2daf32fada338f1f0c2615db8a2e39fd71c633a0dc6c907",
+ "fixed_version": "2.3.1",
+ "fix_released": "2026-12-13",
+ "pythonpath": ".",
+ "modules": [
+  "icecream/icecream.py"
+ ],
+ "license": "MIT",
+ "upstream_suite": ""
+}

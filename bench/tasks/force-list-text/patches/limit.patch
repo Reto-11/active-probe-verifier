@@ -1,0 +1,12 @@
+diff --git a/xmltodict.py b/xmltodict.py
+--- a/xmltodict.py
++++ b/xmltodict.py
+@@ -558,6 +558,8 @@
+             if ik == cdata_key:
+                 if iv is None:
+                     cdata = None
++                elif isinstance(iv, list) and len(iv) == 1 and isinstance(iv[0], str) and depth <= 1:
++                    cdata = iv[0]
+                 else:
+                     cdata = _convert_value_to_string(iv, encoding=encoding, bytes_errors=bytes_errors)
+                 continue

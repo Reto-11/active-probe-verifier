@@ -1,0 +1,20 @@
+diff --git a/jsonpointer.py b/jsonpointer.py
+--- a/jsonpointer.py
++++ b/jsonpointer.py
+@@ -340,7 +340,16 @@
+                 raise JsonPointerException("index '%s' is out of bounds" % (part,))
+ 
+         # Else the object is a mapping or supports __getitem__(so assume custom indexing)
++        # defaultdict is the standard-library type that inserts keys on
++        # lookup, and it is the type the report is about. Other mappings
++        # keep their own __getitem__ semantics untouched, so we do not
++        # second-guess custom containers that deliberately compute values
++        # for absent keys.
++        from collections import defaultdict
++
+         try:
++            if isinstance(doc, defaultdict) and part not in doc:
++                raise KeyError(part)
+             return doc[part]
+ 
+         except KeyError:

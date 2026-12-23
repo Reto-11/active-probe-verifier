@@ -1,0 +1,16 @@
+{
+ "id": "cron-sunday",
+ "package": "cron-descriptor",
+ "base_version": "2.3.4",
+ "sdist": "cron_descriptor-2.3.4.tar.gz",
+ "url": "https://files.pythonhosted.org/packages/8a/e7/f7bd6748ec6d9a36872ae779e95fb118678bd543a5d5f8377ea5c9f5fc21/cron_descriptor-2.3.4.tar.gz",
+ "sha256": "a207332100330adfbdd9cbb685d7c246f53797fa932f8450410b3f38aa89b4b5",
+ "fixed_version": "2.3.5",
+ "fix_released": "2026-11-21",
+ "pythonpath": ".",
+ "modules": [
+  "cron_descriptor/ExpressionParser.py"
+ ],
+ "license": "MIT",
+ "upstream_suite": "tests"
+}

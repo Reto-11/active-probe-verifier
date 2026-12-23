@@ -1,0 +1,49 @@
+diff --git a/aiohttp_sse_client/client.py b/aiohttp_sse_client/client.py
+--- a/aiohttp_sse_client/client.py
++++ b/aiohttp_sse_client/client.py
+@@ -110,6 +110,7 @@
+ 
+         self._origin = None
+         self._response = None
++        self._buffer = bytearray()
+ 
+         self._method = 'GET' if option is None else option.get('method', 'GET')
+ 
+@@ -154,9 +155,11 @@
+ 
+         # async for ... in StreamReader only split line by \n
+         while self._response.status != 204:
+-            async for line_in_bytes in self._response.content:
++            while True:
++                line_in_bytes = await self._read_line()
++                if line_in_bytes is None:
++                    break
+                 line = line_in_bytes.decode('utf8')  # type: str
+-                line = line.rstrip('\n').rstrip('\r')
+ 
+                 if line == '':
+                     # empty line
+@@ -187,6 +190,23 @@
+                 self._reconnection_time.total_seconds())
+             await self.connect()
+         raise StopAsyncIteration
++
++    async def _read_line(self) -> Optional[bytes]:
++        """Read one line without its terminator; None at the end."""
++        while True:
++            end = self._buffer.find(b'\n')
++            if end >= 0:
++                line = bytes(self._buffer[:end])
++                del self._buffer[:end + 1]
++                return line
++            chunk = await self._response.content.readany()
++            if not chunk:
++                if not self._buffer:
++                    return None
++                line = bytes(self._buffer)
++                self._buffer.clear()
++                return line
++            self._buffer += chunk
+ 
+     async def connect(self, retry=0):
+         """Connect to resource."""

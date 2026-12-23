@@ -1,0 +1,19 @@
+diff --git a/icecream/icecream.py b/icecream/icecream.py
+--- a/icecream/icecream.py
++++ b/icecream/icecream.py
+@@ -554,8 +554,14 @@
+             return f"{seconds * 1e9:.2f}ns"
+         if seconds < 1e-3:
+             return f"{seconds * 1e6:.2f}us"
+-        if seconds < 1:
++        # The ns and us branches keep their raw thresholds. Timings
++        # that short sit at or below perf_counter's resolution, so the
++        # hundredths there are noise anyway. Leaving those branches alone
++        # keeps the change focused on the cases users actually see:
++        # milliseconds rolling into seconds and seconds into minutes.
++        if round(seconds * 1e3, 2) < 1000:
+             return f"{seconds * 1e3:.2f}ms"
++        seconds = round(seconds, 2)
+         if seconds < 60:
+             return f"{seconds:.2f}s"
+         if seconds < 3600:

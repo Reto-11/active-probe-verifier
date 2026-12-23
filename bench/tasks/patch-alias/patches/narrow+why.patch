@@ -1,0 +1,18 @@
+diff --git a/jsonpatch.py b/jsonpatch.py
+--- a/jsonpatch.py
++++ b/jsonpatch.py
+@@ -906,7 +906,13 @@
+                               optimization=optimization,
+                               generate_test_ops=generate_test_ops)
+         builder._compare_values((), None, src, dst)
+-        ops = list(builder.execute())
++        # Only operations that write data into the target need to be snapshots:
++        # add, replace and friends carry values that end up in the patched document.
++        # test operations are read-only assertions against src, so they are left
++        # as generated, which avoids copying the whole source document a second
++        # time when generate_test_ops is enabled.
++        ops = [op if op['op'] == 'test' else copy.deepcopy(op)
++               for op in builder.execute()]
+         return cls(ops, pointer_cls=pointer_cls)
+ 
+     def to_string(self, dumps=None):

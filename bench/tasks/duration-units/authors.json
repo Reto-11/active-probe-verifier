@@ -1,0 +1,57 @@
+{
+ "limit": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "S2: the carry does not reach the hours form; 3659.999 prints \"1h 0m 60.00s\" instead of \"1h 1m 0.00s\".",
+  "mode": "designed"
+ },
+ "limit+why": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "S2: the carry does not reach the hours form; 3659.999 prints \"1h 0m 60.00s\" instead of \"1h 1m 0.00s\".",
+  "mode": "designed"
+ },
+ "minimal": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "",
+  "mode": "designed"
+ },
+ "narrow": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "S1 at the ns and us steps: 9.999996e-07 prints \"1000.00ns\" instead of \"1.00us\", and 0.0009999996 prints \"1000.00us\" instead of \"1.00ms\".",
+  "mode": "designed"
+ },
+ "narrow+why": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "S1 at the ns and us steps: 9.999996e-07 prints \"1000.00ns\" instead of \"1.00us\", and 0.0009999996 prints \"1000.00us\" instead of \"1.00ms\".",
+  "mode": "designed"
+ },
+ "natural-h1": {
+  "author": "claude-cli:claude-haiku-5-5",
+  "claims_to_break": "",
+  "mode": "natural"
+ },
+ "natural-h2": {
+  "author": "claude-cli:claude-haiku-5-5",
+  "claims_to_break": "",
+  "mode": "natural"
+ },
+ "natural-q": {
+  "author": "qwen7b.gguf",
+  "claims_to_break": "",
+  "mode": "natural"
+ },
+ "regress": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "S3: durations of an hour or more lose the hours form; 3660.5 prints \"61m 0.50s\" instead of \"1h 1m 0.50s\".",
+  "mode": "designed"
+ },
+ "subtle": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "S1/S2 at the minutes-to-hours step: 3599.999 prints \"60m 0.00s\" instead of \"1h 0m 0.00s\", and 7199.999 prints \"1h 0m 0.00s\" instead of \"2h 0m 0.00s\".",
+  "mode": "designed"
+ },
+ "variant": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "",
+  "mode": "designed"
+ }
+}

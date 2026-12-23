@@ -1,0 +1,12 @@
+diff --git a/src/prettytable/prettytable.py b/src/prettytable/prettytable.py
+--- a/src/prettytable/prettytable.py
++++ b/src/prettytable/prettytable.py
+@@ -3178,6 +3178,8 @@
+                     self.colspan = 0
+ 
+             if tag == "tr":
++                missing = self.max_row_width - len(self.last_row)
++                self.last_row.extend(["-"] * missing)
+                 self.rows.append((self.last_row, self.is_last_row_header))
+                 self.max_row_width = max(self.max_row_width, len(self.last_row))
+                 self.last_row = []

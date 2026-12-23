@@ -1,0 +1,36 @@
+diff --git a/icecream/icecream.py b/icecream/icecream.py
+--- a/icecream/icecream.py
++++ b/icecream/icecream.py
+@@ -550,17 +550,25 @@
+         self._enter_time: Optional[float] = None
+ 
+     def format_duration(self, seconds: float) -> str:
+-        if seconds < 1e-6:
++        # Choose the unit from the value as it will be printed (rounded to two
++        # decimals), so the printed number never reaches its unit's limit.
++        if seconds < 1e-6 and round(seconds * 1e9, 2) < 1000:
+             return f"{seconds * 1e9:.2f}ns"
+-        if seconds < 1e-3:
++        if seconds < 1e-3 and round(seconds * 1e6, 2) < 1000:
+             return f"{seconds * 1e6:.2f}us"
+-        if seconds < 1:
++        if seconds < 1 and round(seconds * 1e3, 2) < 1000:
+             return f"{seconds * 1e3:.2f}ms"
+-        if seconds < 60:
++        if seconds < 60 and round(seconds, 2) < 60:
+             return f"{seconds:.2f}s"
+-        if seconds < 3600:
+-            return f"{int(seconds // 60)}m {seconds % 60:.2f}s"
+-        return f"{int(seconds // 3600)}h {int((seconds % 3600) // 60)}m {seconds % 60:.2f}s"
++        minutes = int(seconds // 60)
++        secs = seconds % 60
++        if round(secs, 2) >= 60:
++            minutes += 1
++            secs = 0.0
++        hours, minutes = divmod(minutes, 60)
++        if hours == 0:
++            return f"{minutes}m {secs:.2f}s"
++        return f"{hours}h {minutes}m {secs:.2f}s"
+ 
+     def _output(self, duration: float, label: str = "") -> None:
+         if not self._ic.enabled:

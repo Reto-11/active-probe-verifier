@@ -1,0 +1,20 @@
+diff --git a/bumpversion/utils.py b/bumpversion/utils.py
+--- a/bumpversion/utils.py
++++ b/bumpversion/utils.py
+@@ -120,14 +120,13 @@
+         KeyError: If a key in the path does not exist.
+     """
+     keys = path.split(".")
+-    last_element = keys[-1]
+     current_element = d
+ 
+     for i, key in enumerate(keys):
+-        if key == last_element:
++        if i == len(keys) - 1:
+             current_element[key] = value
+         elif key not in current_element:
+-            raise KeyError(f"Key '{key}' not found at '{'.'.join(keys[: keys.index(key)])}'")
++            raise KeyError(f"Key '{key}' not found at '{'.'.join(keys[:i])}'")
+         elif not isinstance(current_element[key], dict):
+             raise ValueError(f"Path '{'.'.join(keys[: i + 1])}' does not lead to a dictionary.")
+         else:

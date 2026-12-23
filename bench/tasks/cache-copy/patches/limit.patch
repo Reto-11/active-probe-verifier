@@ -1,0 +1,19 @@
+diff --git a/src/cachetools/__init__.py b/src/cachetools/__init__.py
+--- a/src/cachetools/__init__.py
++++ b/src/cachetools/__init__.py
+@@ -111,6 +111,15 @@
+ 
+     def __len__(self):
+         return len(self.__data)
++
++    def __copy__(self):
++        cls = type(self)
++        result = cls.__new__(cls)
++        for name, value in self.__dict__.items():
++            if isinstance(value, (dict, list)):
++                value = value.copy()
++            result.__dict__[name] = value
++        return result
+ 
+     # Note that we cannot simply inherit get(), pop() and setdefault()
+     # from MutableMapping, since these rely on __getitem__ throwing a

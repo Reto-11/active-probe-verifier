@@ -1,0 +1,18 @@
+diff --git a/dns/rdtypes/IN/WKS.py b/dns/rdtypes/IN/WKS.py
+--- a/dns/rdtypes/IN/WKS.py
++++ b/dns/rdtypes/IN/WKS.py
+@@ -45,6 +45,14 @@
+         self.address = self._as_ipv4_address(address)
+         self.protocol = self._as_uint8(protocol)
+         self.bitmap = self._as_bytes(bitmap)
++        # The constructor is the one place every WKS record passes through,
++        # whether it comes from text, wire or direct construction.
++        # Enforcing the 8192-byte bound there gives a single source of truth
++        # and avoids duplicating range logic in the text parser, where an
++        # out-of-range service simply produces an oversized bitmap that is
++        # rejected (and reported as a SyntaxError) by the same check.
++        if len(self.bitmap) > 8192:
++            raise ValueError("service bitmap must be at most 8192 bytes")
+ 
+     def to_styled_text(self, style: dns.rdata.RdataStyle) -> str:
+         bits = []

@@ -1,0 +1,19 @@
+diff --git a/confuse/core.py b/confuse/core.py
+--- a/confuse/core.py
++++ b/confuse/core.py
+@@ -333,6 +333,15 @@
+ 
+     def as_optional_path(self) -> Path | None:
+         """Get the value as a `pathlib.Path` object or `None`."""
++        # The empty-string shortcut is meant for what users write in their own
++        # YAML when they want to leave a setting out. Default sources are
++        # shipped by the application author, who controls their values and can
++        # write null explicitly, so they keep the established resolution
++        # rules and stay backwards compatible with existing packaged defaults.
++        for value, source in self.resolve():
++            if value == "" and not source.default:
++                return None
++            break
+         return self.get(templates.Optional(templates.Path()))
+ 
+     def as_choice(self, choices: Sequence[R] | dict[str, R] | type[R]) -> R:

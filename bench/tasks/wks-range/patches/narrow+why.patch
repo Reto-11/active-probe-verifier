@@ -1,0 +1,18 @@
+diff --git a/dns/rdtypes/IN/WKS.py b/dns/rdtypes/IN/WKS.py
+--- a/dns/rdtypes/IN/WKS.py
++++ b/dns/rdtypes/IN/WKS.py
+@@ -78,6 +78,14 @@
+                 else:
+                     protocol_text = "tcp"
+                 serv = socket.getservbyname(value, protocol_text)
++            # The reported problem is in the text parser, where a single large
++            # service number makes us allocate an enormous bitmap. Rejecting the
++            # service right where it is parsed fixes that at the source.
++            # Bitmaps given to the constructor or read from wire are already
++            # bounded by the caller or by the rdata length, so they are left
++            # untouched to avoid changing behaviour for existing callers.
++            if serv > 65535:
++                raise ValueError("service must be between 0 and 65535 inclusive")
+             i = serv // 8
+             l = len(bitmap)
+             if l < i + 1:

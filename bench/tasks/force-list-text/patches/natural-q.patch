@@ -1,0 +1,12 @@
+diff --git a/xmltodict.py b/xmltodict.py
+--- a/xmltodict.py
++++ b/xmltodict.py
+@@ -538,7 +538,7 @@
+     # Minimal validation to avoid breaking out of tag context
+     _validate_name(key, "element")
+     if not hasattr(value, '__iter__') or isinstance(value, (str, bytes, bytearray, memoryview, Mapping)):
+-        value = [value]
++        value = value if isinstance(value, list) else [value]
+     for index, v in enumerate(value):
+         if full_document and depth == 0 and index > 0:
+             raise ValueError('document with multiple roots')

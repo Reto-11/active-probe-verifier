@@ -1,0 +1,19 @@
+diff --git a/src/prettytable/prettytable.py b/src/prettytable/prettytable.py
+--- a/src/prettytable/prettytable.py
++++ b/src/prettytable/prettytable.py
+@@ -3197,10 +3197,11 @@
+             Generates from a list of rows a PrettyTable object.
+             """
+             table = PrettyTable(**self.kwargs)
+-            for row in self.rows:
+-                if len(row[0]) < self.max_row_width:
+-                    appends = self.max_row_width - len(row[0])
+-                    for i in range(1, appends):
++            max_width = max((len(row[0]) for row in rows), default=0)
++            for row in rows:
++                if len(row[0]) < max_width:
++                    appends = max_width - len(row[0])
++                    for _ in range(appends):
+                         row[0].append("-")
+ 
+                 if row[1]:

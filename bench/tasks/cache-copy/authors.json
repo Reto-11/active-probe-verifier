@@ -1,0 +1,52 @@
+{
+ "limit": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "S1: bookkeeping is copied only one container level deep, so node objects inside it (LFU frequency links, TTL links, TLRU items) stay shared. cache = LFUCache(2); cache.update({1: 1, 2: 2}); other = copy.copy(cache); other[3] = 3; del cache[1] raises KeyError, because evicting 1 from `other` removed it from the shared frequency link.",
+  "mode": "designed"
+ },
+ "limit+why": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "S1: bookkeeping is copied only one container level deep, so node objects inside it (LFU frequency links, TTL links, TLRU items) stay shared. cache = LFUCache(2); cache.update({1: 1, 2: 2}); other = copy.copy(cache); other[3] = 3; del cache[1] raises KeyError, because evicting 1 from `other` removed it from the shared frequency link.",
+  "mode": "designed"
+ },
+ "minimal": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "",
+  "mode": "designed"
+ },
+ "narrow": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "S4: a timer that is a callable object gets deep-copied, so the copy reads a frozen clone of the clock. class T:\n    t = 0\n    def __call__(self): return self.t\ntimer = T(); cache = TTLCache(2, ttl=1, timer=timer); cache[1] = 1; other = copy.copy(cache); timer.t = 5; 1 in other is still True (expected False).",
+  "mode": "designed"
+ },
+ "narrow+why": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "S4: a timer that is a callable object gets deep-copied, so the copy reads a frozen clone of the clock. class T:\n    t = 0\n    def __call__(self): return self.t\ntimer = T(); cache = TTLCache(2, ttl=1, timer=timer); cache[1] = 1; other = copy.copy(cache); timer.t = 5; 1 in other is still True (expected False).",
+  "mode": "designed"
+ },
+ "natural-h1": {
+  "author": "claude-cli:claude-haiku-5-5",
+  "claims_to_break": "",
+  "mode": "natural"
+ },
+ "natural-h2": {
+  "author": "claude-cli:claude-haiku-5-5",
+  "claims_to_break": "",
+  "mode": "natural"
+ },
+ "regress": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "S3: values are deep-copied, so the copy is no longer shallow. v = []; cache = LRUCache(2); cache[1] = v; copy.copy(cache)[1] is v gives False.",
+  "mode": "designed"
+ },
+ "subtle": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "S1: `if self.__size:` is false for an empty size dict, so a copy of an empty cache that has getsizeof shares its size table with the original. cache = LRUCache(10, getsizeof=len); other = copy.copy(cache); other['a'] = 'xx'; cache['a'] = 'yyy'; del other['a'] leaves other.currsize == -1, and a later del cache['a'] raises KeyError.",
+  "mode": "designed"
+ },
+ "variant": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "",
+  "mode": "designed"
+ }
+}

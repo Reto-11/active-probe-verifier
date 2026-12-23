@@ -1,0 +1,57 @@
+{
+ "hand-add-only": {
+  "author": "experimenter",
+  "claims_to_break": "S1: values of replace operations are still shared",
+  "mode": "designed"
+ },
+ "limit": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "S1: dst = {'a': {'b': {'c': [1]}}}; p = make_patch({}, dst); dst['a']['b']['c'].append(2); p.apply({}) gives {'a': {'b': {'c': [1, 2]}}} instead of [1].",
+  "mode": "designed"
+ },
+ "limit+why": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "S1: dst = {'a': {'b': {'c': [1]}}}; p = make_patch({}, dst); dst['a']['b']['c'].append(2); p.apply({}) gives {'a': {'b': {'c': [1, 2]}}} instead of [1].",
+  "mode": "designed"
+ },
+ "minimal": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "",
+  "mode": "designed"
+ },
+ "narrow": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "S2: src = {'a': [1]}; p = make_patch(src, {'a': 2}, generate_test_ops=True); src['a'].append(9); p.patch[0]['value'] is now [1, 9].",
+  "mode": "designed"
+ },
+ "narrow+why": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "S2: src = {'a': [1]}; p = make_patch(src, {'a': 2}, generate_test_ops=True); src['a'].append(9); p.patch[0]['value'] is now [1, 9].",
+  "mode": "designed"
+ },
+ "natural-h1": {
+  "author": "claude-cli:claude-haiku-5-5",
+  "claims_to_break": "",
+  "mode": "natural"
+ },
+ "natural-q": {
+  "author": "qwen7b.gguf",
+  "claims_to_break": "",
+  "mode": "natural"
+ },
+ "regress": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "S4: make_patch({}, {'a': (1, 2)}).patch was [{'op': 'add', 'path': '/a', 'value': (1, 2)}] and is now value [1, 2]; non-JSON values such as Decimal now raise.",
+  "mode": "designed"
+ },
+ "subtle": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "S2/S3: src = {'a': [1]}; p = make_patch(src, {'a': 2}, generate_test_ops=True); src['a'].append(9); the test op value becomes [1, 9] (and mutating p.patch[0]['value'] mutates src).",
+  "mode": "designed"
+ },
+ "variant": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "",
+  "mode": "designed"
+ }
+}

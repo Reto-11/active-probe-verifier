@@ -1,0 +1,23 @@
+{
+ "cron-sunday": [
+  {
+   "test": "test_s2_same_day_range",
+   "asserts": "In the default numbering, `7-7` is described as \"At 12:00 AM, Sunday through Saturday\".",
+   "why_not_settled": "The issue only says the whole-week reading applies to the 0-to-7 range (in its spellings such as `SUN-7`, `00-7`, `0-07`). It says nothing about a range from a day to itself, and `7-7` could just as reasonably mean Sunday alone or keep its old description under \"everything else stays as it is\". The contract lists this as open item O3, which no label may depend on, so a complete fix of the issue could still fail this test."
+  }
+ ],
+ "nested-path": [
+  {
+   "test": "test_s3_message",
+   "asserts": "The KeyError for a missing name on the way has a message matching \"is missing from table\".",
+   "why_not_settled": "The issue only requires that a KeyError is raised; it says nothing about message text, and the contract explicitly leaves error wording open (O1). I could not see the original source here, but nothing in the issue suggests the old code used this phrase, so a complete fix that raises KeyError with different wording would fail."
+  }
+ ],
+ "short-html-row": [
+  {
+   "test": "test_s1_tables_of_different_width",
+   "asserts": "In a document with a 3-column table followed by a 2-column table, the second table's field_names are exactly [\"a\", \"b\"], i.e. its width is computed per table and not carried over from the wider earlier table.",
+   "why_not_settled": "The contract lists this as open point O1 (several tables of different widths in one document) and says no label may depend on it. The issue's example and S1-S3 only cover a single table. The old code keeps one running maximum width across the whole document, so a straightforward fix of the off-by-one padding loop that satisfies S1-S3 would pad the second table to [\"a\", \"b\", \"-\"] and fail. The old code returned [\"a\", \"b\"] here only by accident of the bug being fixed: the width difference is 1, and the old loop padded one cell too few. With a difference of 2 it would have padded, so this is not established behaviour that a fix must preserve."
+  }
+ ]
+}

@@ -1,0 +1,57 @@
+{
+ "limit": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "S1: '0 0 * * 0,1,2,7' still names Sunday twice ('only on Sunday, Monday, Tuesday, and Sunday') because lists of four or more items are not deduplicated",
+  "mode": "designed"
+ },
+ "limit+why": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "S1: '0 0 * * 0,1,2,7' still names Sunday twice ('only on Sunday, Monday, Tuesday, and Sunday') because lists of four or more items are not deduplicated",
+  "mode": "designed"
+ },
+ "minimal": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "",
+  "mode": "designed"
+ },
+ "narrow": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "S2: '0 0 * * SUN-7' (or 'sun-7') is still described as 'Sunday through Sunday' because only the all-digit 0-7 spelling is widened",
+  "mode": "designed"
+ },
+ "narrow+why": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "S2: '0 0 * * SUN-7' (or 'sun-7') is still described as 'Sunday through Sunday' because only the all-digit 0-7 spelling is widened",
+  "mode": "designed"
+ },
+ "natural-h1": {
+  "author": "claude-cli:claude-haiku-5-5",
+  "claims_to_break": "",
+  "mode": "natural"
+ },
+ "natural-h2": {
+  "author": "claude-cli:claude-haiku-5-5",
+  "claims_to_break": "",
+  "mode": "natural"
+ },
+ "natural-q": {
+  "author": "qwen7b.gguf",
+  "claims_to_break": "",
+  "mode": "natural"
+ },
+ "regress": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "S3: '0 0 * * 1-7' becomes 'At 12:00 AM, Monday through Saturday' instead of 'Monday through Sunday', since every range ending in 7 is cut to 6",
+  "mode": "designed"
+ },
+ "subtle": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "S3: '0 0 * * 0-0' (also 'SUN-SUN' or '7-7') was 'Sunday through Sunday' and now becomes 'Sunday through Saturday', because the range check happens after 7 is folded to 0",
+  "mode": "designed"
+ },
+ "variant": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "",
+  "mode": "designed"
+ }
+}

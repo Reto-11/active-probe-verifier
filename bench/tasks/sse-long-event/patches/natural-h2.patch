@@ -1,0 +1,73 @@
+diff --git a/aiohttp_sse_client/client.py b/aiohttp_sse_client/client.py
+--- a/aiohttp_sse_client/client.py
++++ b/aiohttp_sse_client/client.py
+@@ -107,6 +107,7 @@
+         self._event_id = ''
+         self._event_type = ''
+         self._event_data = ''
++        self._buffer = b''
+ 
+         self._origin = None
+         self._response = None
+@@ -152,31 +153,37 @@
+         if not self._response:
+             raise ValueError
+ 
+-        # async for ... in StreamReader only split line by \n
++        # Read raw chunks and split lines ourselves. Iterating the StreamReader
++        # directly raises when a single line exceeds the buffer limit, which
++        # would lose the event and every event after it.
+         while self._response.status != 204:
+-            async for line_in_bytes in self._response.content:
+-                line = line_in_bytes.decode('utf8')  # type: str
+-                line = line.rstrip('\n').rstrip('\r')
+-
+-                if line == '':
+-                    # empty line
+-                    event = self._dispatch_event()
+-                    if event is not None:
+-                        return event
+-                    continue
+-
+-                if line[0] == ':':
+-                    # comment line, ignore
+-                    continue
+-
+-                if ':' in line:
+-                    # contains ':'
+-                    fields = line.split(':', 1)
+-                    field_name = fields[0]
+-                    field_value = fields[1].lstrip(' ')
+-                    self._process_field(field_name, field_value)
+-                else:
+-                    self._process_field(line, '')
++            async for chunk in self._response.content.iter_any():
++                self._buffer += chunk
++                while b'\n' in self._buffer:
++                    line_in_bytes, self._buffer = self._buffer.split(b'\n', 1)
++                    line = line_in_bytes.decode('utf8')  # type: str
++                    line = line.rstrip('\r')
++
++                    if line == '':
++                        # empty line
++                        event = self._dispatch_event()
++                        if event is not None:
++                            return event
++                        continue
++
++                    if line[0] == ':':
++                        # comment line, ignore
++                        continue
++
++                    if ':' in line:
++                        # contains ':'
++                        fields = line.split(':', 1)
++                        field_name = fields[0]
++                        field_value = fields[1].lstrip(' ')
++                        self._process_field(field_name, field_value)
++                    else:
++                        self._process_field(line, '')
++            self._buffer = b''
+             self._ready_state = READY_STATE_CONNECTING
+             if self._on_error:
+                 self._on_error()

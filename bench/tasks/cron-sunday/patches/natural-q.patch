@@ -1,0 +1,12 @@
+diff --git a/cron_descriptor/ExpressionParser.py b/cron_descriptor/ExpressionParser.py
+--- a/cron_descriptor/ExpressionParser.py
++++ b/cron_descriptor/ExpressionParser.py
+@@ -250,7 +250,7 @@
+             elif step == 1:
+                 segments[i] = f"{start}-{end}"
+             else:
+-                segments[i] = f"{start}-{end}/{step}"
++                segments[i] = f"{start}-{end if end != 7 else 6}/{step}"
+         return ",".join(segments)
+ 
+     def _adjust_day_of_week_digit(self, match: re.Match[str]) -> str:

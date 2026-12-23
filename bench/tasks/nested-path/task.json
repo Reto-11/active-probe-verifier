@@ -1,0 +1,16 @@
+{
+ "id": "nested-path",
+ "package": "bump-my-version",
+ "base_version": "1.8.7",
+ "sdist": "bump_my_version-1.8.7.tar.gz",
+ "url": "https://files.pythonhosted.org/packages/72/99/096593f3343832349bd22cab93baedee5c253abc166cff26755a16ab6bf0/bump_my_version-1.8.7.tar.gz",
+ "sha256": "eccdf7b3011c61a465ef7b3d6863131a588ce8eca472747213c2cc13800a3e85",
+ "fixed_version": "1.8.8",
+ "fix_released": "2026-12-12",
+ "pythonpath": ".",
+ "modules": [
+  "bumpversion/utils.py"
+ ],
+ "license": "MIT",
+ "upstream_suite": "tests/test_utils.py"
+}

@@ -1,0 +1,37 @@
+diff --git a/cron_descriptor/ExpressionParser.py b/cron_descriptor/ExpressionParser.py
+--- a/cron_descriptor/ExpressionParser.py
++++ b/cron_descriptor/ExpressionParser.py
+@@ -152,6 +152,7 @@
+ 
+         # Resolve step bounds before Sunday aliases and one-based digits are adjusted.
+         expression_parts[5] = self._normalize_day_of_week_steps(expression_parts[5])
++        raw_day_of_week_items = expression_parts[5].split(",")
+ 
+         # Adjust DOW based on dayOfWeekStartIndexZero option
+         expression_parts[5] = re.sub(r"(^\d+)|([^#/\s\d]\d+)", self._adjust_day_of_week_digit, expression_parts[5])
+@@ -162,6 +163,7 @@
+ 
+         # convert SUN-SAT format to 0-6 format
+         expression_parts[5] = self._normalize_day_of_week_names(expression_parts[5])
++        expression_parts[5] = self._merge_sunday_aliases(raw_day_of_week_items, expression_parts[5].split(","))
+ 
+         # convert JAN-DEC format to 1-12 format
+         for month_number in self._cron_months:
+@@ -253,6 +255,17 @@
+                 segments[i] = f"{start}-{end}/{step}"
+         return ",".join(segments)
+ 
++    def _merge_sunday_aliases(self, raw_items: list[str], items: list[str]) -> str:
++        """Sunday is both 0 and 7: widen a raw Sunday-to-Sunday range and name each day once."""
++        merged: list[str] = []
++        for raw, item in zip(raw_items, items):
++            value = item
++            if self._day_of_week_start_index_zero and re.fullmatch(r"(?:0+|SUN)-0*7", raw, flags=re.IGNORECASE):
++                value = "0-6"
++            if value not in merged:
++                merged.append(value)
++        return ",".join(merged)
++
+     def _adjust_day_of_week_digit(self, match: re.Match[str]) -> str:
+         """Adjusts a single day-of-week digit based on the dayOfWeekStartIndexZero option."""
+         match_value = match.group()

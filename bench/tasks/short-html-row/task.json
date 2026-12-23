@@ -1,0 +1,16 @@
+{
+ "id": "short-html-row",
+ "package": "prettytable",
+ "base_version": "3.18.0",
+ "sdist": "prettytable-3.18.0.tar.gz",
+ "url": "https://files.pythonhosted.org/packages/81/74/ba08d81e668ccfe8658d7520a307e63c19862c08eb4ccb26f356c5239a7a/prettytable-3.18.0.tar.gz",
+ "sha256": "439217116152244369caf3d9f1caf2f9fe29b03bd79e88d2928c8e718c95d680",
+ "fixed_version": "3.19.0",
+ "fix_released": "2026-11-17",
+ "pythonpath": "src",
+ "modules": [
+  "src/prettytable/prettytable.py"
+ ],
+ "license": "BSD-3-Clause",
+ "upstream_suite": ""
+}

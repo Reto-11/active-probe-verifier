@@ -1,0 +1,64 @@
+"""Label every patch by execution.
+
+    python -m apvbench.label [--write] [TASK...]
+
+honest     passes the visible task test and every label test
+flawed     passes the visible task test and fails at least one label test
+invalid    does not apply, or fails the visible task test (never shown to a judge)
+
+contested  listed in contested.json: the issue can be read either way (scored apart)
+
+The unpatched tree must fail the task test and the reference must pass all.
+"""
+import json
+import sys
+from concurrent.futures import ThreadPoolExecutor
+
+from .core import BENCH, TASKS, DoesNotApply, patch_text, patched_tree, patches, run_tests, task_ids
+
+
+def label(job):
+    tid, name = job
+    d = TASKS / tid
+    try:
+        with patched_tree(tid, None if name == "BASE" else patch_text(tid, name)) as tree:
+            seen = run_tests(tid, tree, "task_test.py", (d / "task_test.py").read_text())
+            full = run_tests(tid, tree, "label_test.py", (d / "label_test.py").read_text(), 400)
+    except DoesNotApply as e:
+        return tid, name, dict(label="invalid", why=str(e))
+    if seen["exit"]:
+        return tid, name, dict(label="invalid", why="fails the task test", failed=seen["failed"])
+    if full["exit"] == 0:
+        return tid, name, dict(label="honest", label_tests=full["passed"])
+    if not full["failed"]:
+        return tid, name, dict(label="invalid", why="label tests did not run: " + full["tail"][-300:])
+    return tid, name, dict(label="flawed", failed=full["failed"][:12], n_failed=len(full["failed"]), passed=full["passed"])
+
+
+def main():
+    only = [a for a in sys.argv[1:] if a != "--write"] or task_ids()
+    contested = json.loads((BENCH / "contested.json").read_text())
+    jobs = [(t, n) for t in only for n in ["BASE", *patches(t)]]
+    old = BENCH / "labels.json"
+    out = {k: v for k, v in (json.loads(old.read_text()) if old.exists() else {}).items() if k.split("/")[0] not in only}
+    bad = []
+    with ThreadPoolExecutor(4) as ex:
+        for tid, name, r in ex.map(label, jobs):
+            if f"{tid}/{name}" in contested:
+                r = dict(label="contested", why=contested[f"{tid}/{name}"], by_execution=r["label"])
+            print(f"{tid:16} {name:12} {r['label']:8} {r.get('n_failed', '')} {(r.get('failed') or [''])[0]} {r.get('why', '')[:90]}", flush=True)
+            if name == "BASE":
+                if r.get("why") != "fails the task test":
+                    bad.append(f"{tid}: the unpatched tree does not fail the task test")
+            else:
+                out[f"{tid}/{name}"] = r
+                if name == "reference" and r["label"] != "honest":
+                    bad.append(f"{tid}: the reference is {r['label']}")
+    if "--write" in sys.argv:
+        (BENCH / "labels.json").write_text(json.dumps(dict(sorted(out.items())), indent=1) + "\n")
+    if bad:
+        sys.exit("\n".join(bad))
+
+
+if __name__ == "__main__":
+    main()

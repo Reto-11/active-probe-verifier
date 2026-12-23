@@ -1,0 +1,17 @@
+diff --git a/xmltodict.py b/xmltodict.py
+--- a/xmltodict.py
++++ b/xmltodict.py
+@@ -556,7 +556,12 @@
+         children = []
+         for ik, iv in v.items():
+             if ik == cdata_key:
+-                if iv is None:
++                if isinstance(iv, list):
++                    cdata = ''.join(
++                        _convert_value_to_string(x, encoding=encoding, bytes_errors=bytes_errors)
++                        for x in iv if x is not None
++                    ) or None
++                elif iv is None:
+                     cdata = None
+                 else:
+                     cdata = _convert_value_to_string(iv, encoding=encoding, bytes_errors=bytes_errors)

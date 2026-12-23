@@ -1,0 +1,36 @@
+diff --git a/dns/rdtypes/IN/WKS.py b/dns/rdtypes/IN/WKS.py
+--- a/dns/rdtypes/IN/WKS.py
++++ b/dns/rdtypes/IN/WKS.py
+@@ -19,6 +19,7 @@
+ import struct
+ 
+ import dns._text_util
++import dns.exception
+ import dns.immutable
+ import dns.ipv4
+ import dns.rdata
+@@ -45,6 +46,8 @@
+         self.address = self._as_ipv4_address(address)
+         self.protocol = self._as_uint8(protocol)
+         self.bitmap = self._as_bytes(bitmap)
++        if len(self.bitmap) > 8192:
++            raise ValueError("WKS bitmap is longer than 8192 bytes")
+ 
+     def to_styled_text(self, style: dns.rdata.RdataStyle) -> str:
+         bits = []
+@@ -78,6 +81,8 @@
+                 else:
+                     protocol_text = "tcp"
+                 serv = socket.getservbyname(value, protocol_text)
++            if serv > 65535:
++                raise dns.exception.SyntaxError("WKS service number is larger than 65535")
+             i = serv // 8
+             l = len(bitmap)
+             if l < i + 1:
+@@ -98,4 +103,6 @@
+         address = parser.get_bytes(4)
+         protocol = parser.get_uint8()
+         bitmap = parser.get_remaining()
++        if len(bitmap) > 8192:
++            raise dns.exception.FormError("WKS bitmap is longer than 8192 bytes")
+         return cls(rdclass, rdtype, address, protocol, bitmap)

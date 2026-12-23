@@ -1,0 +1,15 @@
+diff --git a/cron_descriptor/ExpressionParser.py b/cron_descriptor/ExpressionParser.py
+--- a/cron_descriptor/ExpressionParser.py
++++ b/cron_descriptor/ExpressionParser.py
+@@ -162,6 +162,11 @@
+ 
+         # convert SUN-SAT format to 0-6 format
+         expression_parts[5] = self._normalize_day_of_week_names(expression_parts[5])
++        # 7 is folded to 0 above, so a Sunday-to-Sunday range arrives here as 0-0.
++        day_of_week_items = expression_parts[5].split(",")
++        if self._day_of_week_start_index_zero:
++            day_of_week_items = ["0-6" if item == "0-0" else item for item in day_of_week_items]
++        expression_parts[5] = ",".join(dict.fromkeys(day_of_week_items))
+ 
+         # convert JAN-DEC format to 1-12 format
+         for month_number in self._cron_months:

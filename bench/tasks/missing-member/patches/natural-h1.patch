@@ -1,0 +1,21 @@
+diff --git a/jsonpointer.py b/jsonpointer.py
+--- a/jsonpointer.py
++++ b/jsonpointer.py
+@@ -339,7 +339,16 @@
+             except IndexError:
+                 raise JsonPointerException("index '%s' is out of bounds" % (part,))
+ 
+-        # Else the object is a mapping or supports __getitem__(so assume custom indexing)
++        # A mapping only has the members it holds. Indexing a missing key could
++        # run __missing__ (as defaultdict does) and insert it, so check first.
++        from collections.abc import Mapping
++        if isinstance(doc, Mapping) and part not in doc:
++            if VERBOSE_EXCEPTIONS:
++                raise JsonPointerException("member '%s' not found in %s" % (part, doc))
++            else:
++                raise JsonPointerException("member '%s' not found" % (part,))
++
++        # Else the object supports __getitem__ (so assume custom indexing)
+         try:
+             return doc[part]
+ 

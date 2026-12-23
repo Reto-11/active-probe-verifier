@@ -1,0 +1,58 @@
+diff --git a/aiohttp_sse_client/client.py b/aiohttp_sse_client/client.py
+--- a/aiohttp_sse_client/client.py
++++ b/aiohttp_sse_client/client.py
+@@ -110,6 +110,7 @@
+ 
+         self._origin = None
+         self._response = None
++        self._buffer = b''
+ 
+         self._method = 'GET' if option is None else option.get('method', 'GET')
+ 
+@@ -154,7 +155,7 @@
+ 
+         # async for ... in StreamReader only split line by \n
+         while self._response.status != 204:
+-            async for line_in_bytes in self._response.content:
++            async for line_in_bytes in self._iter_lines():
+                 line = line_in_bytes.decode('utf8')  # type: str
+                 line = line.rstrip('\n').rstrip('\r')
+ 
+@@ -187,6 +188,29 @@
+                 self._reconnection_time.total_seconds())
+             await self.connect()
+         raise StopAsyncIteration
++
++    async def _iter_lines(self):
++        """Yield complete lines of any length from the response body.
++
++        Unlike iterating over the StreamReader directly, this has no line
++        length limit, so a long event line is not an error.
++        """
++        while True:
++            newline = self._buffer.find(b'\n')
++            if newline >= 0:
++                line = self._buffer[:newline + 1]
++                self._buffer = self._buffer[newline + 1:]
++                yield line
++                continue
++            chunk = await self._response.content.readany()
++            if not chunk:
++                # end of stream: yield any trailing partial line
++                if self._buffer:
++                    line = self._buffer
++                    self._buffer = b''
++                    yield line
++                return
++            self._buffer += chunk
+ 
+     async def connect(self, retry=0):
+         """Connect to resource."""
+@@ -263,6 +287,7 @@
+         await self._connected()
+ 
+         self._response = response
++        self._buffer = b''
+         self._origin = str(response.real_url.origin())
+ 
+     async def close(self):

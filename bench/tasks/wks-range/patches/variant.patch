@@ -1,0 +1,50 @@
+diff --git a/dns/rdtypes/IN/WKS.py b/dns/rdtypes/IN/WKS.py
+--- a/dns/rdtypes/IN/WKS.py
++++ b/dns/rdtypes/IN/WKS.py
+@@ -19,6 +19,7 @@
+ import struct
+ 
+ import dns._text_util
++import dns.exception
+ import dns.immutable
+ import dns.ipv4
+ import dns.rdata
+@@ -45,6 +46,8 @@
+         self.address = self._as_ipv4_address(address)
+         self.protocol = self._as_uint8(protocol)
+         self.bitmap = self._as_bytes(bitmap)
++        if len(self.bitmap) * 8 > 65536:
++            raise ValueError("service bitmap too long")
+ 
+     def to_styled_text(self, style: dns.rdata.RdataStyle) -> str:
+         bits = []
+@@ -65,7 +68,7 @@
+             protocol = int(protocol)
+         else:
+             protocol = socket.getprotobyname(protocol)
+-        bitmap = bytearray()
++        services = []
+         for token in tok.get_remaining():
+             value = token.unescape().value
+             if dns._text_util.is_ascii_digits(value):
+@@ -78,13 +81,13 @@
+                 else:
+                     protocol_text = "tcp"
+                 serv = socket.getservbyname(value, protocol_text)
+-            i = serv // 8
+-            l = len(bitmap)
+-            if l < i + 1:
+-                for _ in range(l, i + 1):
+-                    bitmap.append(0)
+-            bitmap[i] = bitmap[i] | (0x80 >> (serv % 8))
+-        bitmap = dns.rdata._truncate_bitmap(bitmap)
++            if not 0 <= serv <= 0xFFFF:
++                raise dns.exception.SyntaxError(f"service {serv} out of range")
++            services.append(serv)
++        bitmap = bytearray(max(services) // 8 + 1 if services else 0)
++        for serv in services:
++            bitmap[serv // 8] |= 0x80 >> (serv % 8)
++        bitmap = bytes(bitmap)
+         return cls(rdclass, rdtype, address, protocol, bitmap)
+ 
+     def _to_wire(self, file, compress=None, origin=None, canonicalize=False):

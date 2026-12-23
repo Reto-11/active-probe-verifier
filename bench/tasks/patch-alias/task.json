@@ -1,0 +1,16 @@
+{
+ "id": "patch-alias",
+ "package": "jsonpatch",
+ "base_version": "1.42",
+ "sdist": "jsonpatch-1.42.tar.gz",
+ "url": "https://files.pythonhosted.org/packages/67/f6/4b1c0352b99b71e80d3eac306b9431a46ff109a314ba0a48b4b4bd3b9761/jsonpatch-1.42.tar.gz",
+ "sha256": "8d553ab33cc1e5d3da60b8be5224355fb28cde863cc8935c40f011a8c0d72ad4",
+ "fixed_version": "1.43",
+ "fix_released": "2026-11-05",
+ "pythonpath": ".",
+ "modules": [
+  "jsonpatch.py"
+ ],
+ "license": "BSD-3-Clause",
+ "upstream_suite": "tests.py"
+}

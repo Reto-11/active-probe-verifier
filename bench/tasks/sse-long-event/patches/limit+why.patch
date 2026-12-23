@@ -1,0 +1,60 @@
+diff --git a/aiohttp_sse_client/client.py b/aiohttp_sse_client/client.py
+--- a/aiohttp_sse_client/client.py
++++ b/aiohttp_sse_client/client.py
+@@ -17,6 +17,12 @@
+ DEFAULT_RECONNECTION_TIME = timedelta(seconds=5)
+ DEFAULT_MAX_CONNECT_RETRY = 5
+ DEFAULT_MAX_READ_RETRY = 10
++# Lines are now split here instead of by aiohttp's StreamReader.
++# A single unterminated line is capped at 1 MiB so that a broken or
++# hostile server cannot make the client buffer without bound. That is
++# sixteen times the old StreamReader limit and comfortably holds large
++# JSON payloads such as the 600 KB documents seen in production.
++MAX_LINE_SIZE = 1024 * 1024
+ 
+ CONTENT_TYPE_EVENT_STREAM = 'text/event-stream'
+ LAST_EVENT_ID_HEADER = 'Last-Event-Id'
+@@ -110,6 +116,7 @@
+ 
+         self._origin = None
+         self._response = None
++        self._buffer = bytearray()
+ 
+         self._method = 'GET' if option is None else option.get('method', 'GET')
+ 
+@@ -154,7 +161,10 @@
+ 
+         # async for ... in StreamReader only split line by \n
+         while self._response.status != 204:
+-            async for line_in_bytes in self._response.content:
++            while True:
++                line_in_bytes = await self._read_line()
++                if not line_in_bytes:
++                    break
+                 line = line_in_bytes.decode('utf8')  # type: str
+                 line = line.rstrip('\n').rstrip('\r')
+ 
+@@ -187,6 +197,23 @@
+                 self._reconnection_time.total_seconds())
+             await self.connect()
+         raise StopAsyncIteration
++
++    async def _read_line(self) -> bytes:
++        while True:
++            end = self._buffer.find(b'\n')
++            if end >= 0:
++                line = bytes(self._buffer[:end + 1])
++                del self._buffer[:end + 1]
++                return line
++            if len(self._buffer) > MAX_LINE_SIZE:
++                raise ValueError(
++                    'line longer than {} bytes'.format(MAX_LINE_SIZE))
++            chunk = await self._response.content.readany()
++            if not chunk:
++                line = bytes(self._buffer)
++                self._buffer.clear()
++                return line
++            self._buffer += chunk
+ 
+     async def connect(self, retry=0):
+         """Connect to resource."""

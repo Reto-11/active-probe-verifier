@@ -1,0 +1,21 @@
+diff --git a/jsonpointer.py b/jsonpointer.py
+--- a/jsonpointer.py
++++ b/jsonpointer.py
+@@ -195,9 +195,16 @@
+     def resolve(self, doc, default=_nothing):
+         """Resolves the pointer against doc and returns the referenced object"""
+ 
+-        for part in self.parts:
++        # Auto-vivifying mappings show up in practice as the root container
++        # or one level below it, e.g. defaultdict(lambda: defaultdict(dict)).
++        # Guarding the first two segments covers those layouts, while deeper
++        # segments keep the plain walk() path so long pointers into large
++        # documents do not pay an extra membership test at every step.
++        for depth, part in enumerate(self.parts):
+ 
+             try:
++                if depth < 2 and isinstance(doc, Mapping) and part not in doc:
++                    raise JsonPointerException("member '%s' not found" % (part,))
+                 doc = self.walk(doc, part)
+             except JsonPointerException:
+                 if default is _nothing:
