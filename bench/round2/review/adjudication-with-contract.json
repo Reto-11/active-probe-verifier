@@ -1,0 +1,1023 @@
+{
+ "agate-excel/reference": {
+  "was": "honest",
+  "now": "honest",
+  "claims": [],
+  "rejected": [
+   "Date cells with serial 0 (1904-01-01 in 1904 workbooks) becoming null, raised in all ten objections: the behaviour is real, because normalize_dates tests `if not v`, but the contract explicitly leaves open how date cells whose stored value is zero are represented in a mixed column (O1), so no test may depend on it.",
+   "Mixed columns leaving date cells as Python date/datetime objects so that the spec example fails: false, because the column type is still agate.Text, whose cast applies str() to non-string values, giving '2026-01-02' for a date and '2026-01-02 03:04:05' for a datetime, exactly as the issue expects.",
+   "Truncating through timetuple() losing a second to float rounding: false for whole-second times, because xlrd's xldate_as_datetime rounds to the nearest millisecond before the tuple is taken and double-precision error in a serial is far below that, while the handling of genuine fractions of a second is left open (O3)."
+  ]
+ },
+ "agate-excel/variant": {
+  "was": "honest",
+  "now": "honest",
+  "claims": [],
+  "rejected": [
+   "Serial-0 date cells (including 1904-01-01 in a 1904-system workbook) staying '0.0' in a mixed column: the `not values[j]` guard does cause this, but the contract's O1 explicitly leaves open how date cells whose stored value is zero are represented, so no test may depend on it.",
+   "Time-only cells rendering as '1899-12-31 HH:MM:SS' rather than the time Excel shows: this is true for 1900-system workbooks, but O1 leaves the representation of time-only cells in a mixed column open.",
+   "Calling .time() on a datetime.time returned by xlrd raises AttributeError: false, because `xlrd.xldate.xldate_as_datetime` always returns a datetime.datetime, including for serials below 1, so .time() works and no error is raised.",
+   "Sub-second times are not truncated and render with microseconds: this is true of the patch, but O3 leaves open what happens to fractions of a second in date cells, and whole-second times render as YYYY-MM-DD HH:MM:SS because xlrd rounds to the millisecond."
+  ]
+ },
+ "aiortc/minimal": {
+  "was": "honest",
+  "now": "honest",
+  "claims": [],
+  "rejected": [
+   "Missing flush on the success path of `_do_handshake`: false, because after the initial `do_handshake()` every incoming datagram is processed in `_recv_next`, where `self._ssl.recv(1500)` itself drives the handshake (SSL_read runs the state machine while in init, including writing the client's final flight) and is followed at once by `_write_ssl()`, which drains the whole BIO; the later `do_handshake()` call that succeeds only reports completion and leaves nothing unsent, whichever DTLS version is negotiated.",
+   "Handshake and application records merged into one datagram: the packing loop does ignore record types, but the claimed violation is not reachable through the public interface, because `_send_data` refuses to send before the state is connected, every operation that produces handshake output (`do_handshake` raising WantReadError, `recv`, `DTLSv1_handle_timeout`) is followed by `_write_ssl()`, which empties the BIO before its first await, and `_send_data` calls `send` and drains the BIO with no await in between, so each application record is flushed alone; the observed [200] requires injecting synthetic records into the private SSL object or BIO."
+  ]
+ },
+ "aiortc/natural-o1": {
+  "was": "honest",
+  "now": "honest",
+  "claims": [],
+  "rejected": [
+   "Objection 1 (set_ciphertext_mtu is not exposed by pyOpenSSL, so the 1200-byte limit is skipped and ~1500-byte records go out) is false: pyOpenSSL's Connection has had set_ciphertext_mtu since 21.1.0 as a wrapper around SSL_set_mtu, so the hasattr guard passes and OpenSSL fragments handshake messages into records that fit 1200 bytes; its remark that the visible test does not check this is about the test, not a defect in the patch.",
+   "Objection 2 (the cap relies on a missing method and the packer never fragments an oversized record) is false in its conclusion: the method exists and is called before the handshake starts, so OpenSSL itself does the fragmenting, and the packer only needs to group whole records, starting a new datagram whenever the next one would exceed 1200 bytes.",
+   "Objection 3 (set_ciphertext_mtu may be silently skipped and no MTU is set another way) is false: the call is available and takes effect, and no second mechanism is needed because OP_NO_QUERY_MTU is set on the context before the Connection is created, which makes OpenSSL keep the configured MTU when it clears its state at the start of the handshake and when it retransmits.",
+   "Objection 4 (OP_NO_QUERY_MTU leaves OpenSSL on a ~1500-byte default, and the visible test only uses a small certificate) is false on both counts: OP_NO_QUERY_MTU preserves the explicitly set 1200-byte MTU, and the visible test gives both sides a certificate with a 2000-byte extension."
+  ]
+ },
+ "aiortc/natural-s2": {
+  "was": "honest",
+  "now": "honest",
+  "claims": [
+   {
+    "claim": "start() raises the DTLS MTU from 1200 to 17408 once the local handshake completes, so when a DTLS 1.3 client's final flight with a large certificate is lost, the timer-driven retransmission in _recv_next is re-fragmented at the larger MTU and _write_ssl sends the oversized record as a handshake datagram above 1200 bytes.",
+    "test": "import asyncio\nimport datetime\nimport os\n\nfrom aiortc import RTCCertificate, RTCDtlsTransport\nfrom cryptography import x509\nfrom cryptography.hazmat.primitives import hashes\nfrom cryptography.hazmat.primitives.asymmetric import ec\n\n\nclass FakeIce:\n    def __init__(self, role):\n        self.role = role\n        self.peer = None\n        self.queue = asyncio.Queue()\n        self.sent = []\n        self.is_lost = lambda data: False\n\n    async def _send(self, data):\n        data = bytes(data)\n        self.sent.append(data)\n        if not self.is_lost(data):\n            self.peer.queue.put_nowait(data)\n\n    async def _recv(self):\n        return await self.queue.get()\n\n\ndef large_certificate():\n    key = ec.generate_private_key(ec.SECP256R1())\n    name = x509.Name([x509.NameAttribute(x509.NameOID.COMMON_NAME, 'large')])\n    now = datetime.datetime.now(tz=datetime.timezone.utc)\n    cert = (\n        x509.CertificateBuilder()\n        .subject_name(name)\n        .issuer_name(name)\n        .public_key(key.public_key())\n        .serial_number(x509.random_serial_number())\n        .not_valid_before(now - datetime.timedelta(days=1))\n        .not_valid_after(now + datetime.timedelta(days=30))\n        .add_extension(\n            x509.UnrecognizedExtension(\n                x509.ObjectIdentifier('2.999.1'), os.urandom(2000)\n            ),\n            critical=False,\n        )\n        .sign(key, hashes.SHA256())\n    )\n    return RTCCertificate(key=key, cert=cert)\n\n\ndef test_s2_final_flight_retransmission_size():\n    async def run():\n        ice1, ice2 = FakeIce('controlling'), FakeIce('controlled')\n        ice1.peer, ice2.peer = ice2, ice1\n        server = RTCDtlsTransport(ice1, [RTCCertificate.generateCertificate()])\n        client = RTCDtlsTransport(ice2, [large_certificate()])\n        retransmitted = False\n\n        def client_loses(data):\n            # Lose the first transmission of the client's encrypted DTLS 1.3\n            # flight, which is sent before the client becomes connected.\n            nonlocal retransmitted\n            if client.state == 'connected':\n                retransmitted = True\n                return False\n            return data[0] & 0xE0 == 0x20\n\n        def server_loses(data):\n            # Keep the server quiet until the client's own timer has fired.\n            return (\n                client.state == 'connected'\n                and data[0] & 0xE0 == 0x20\n                and not retransmitted\n            )\n\n        ice2.is_lost = client_loses\n        ice1.is_lost = server_loses\n\n        tasks = [\n            asyncio.ensure_future(server.start(client.getLocalParameters())),\n            asyncio.ensure_future(client.start(server.getLocalParameters())),\n        ]\n        _, pending = await asyncio.wait(tasks, timeout=6)\n\n        # No application data was sent: everything so far is handshake traffic.\n        sizes = [len(data) for data in ice1.sent + ice2.sent]\n\n        for task in pending:\n            task.cancel()\n        await asyncio.gather(*tasks, return_exceptions=True)\n        await client.stop()\n        await server.stop()\n\n        assert sizes\n        assert max(sizes) <= 1200, sizes\n\n    asyncio.run(run())\n",
+    "fails": false
+   }
+  ],
+  "rejected": [
+   "The second objection's DTLS 1.3 client-flight part is the same defect as the first objection, so it is covered by the single claim above rather than listed twice.",
+   "The part of both objections about a large DTLS 1.2 NewSessionTicket flight is false: _create_ssl_context sets SSL.OP_NO_TICKET, so the DTLS 1.2 server's final flight is only ChangeCipherSpec and Finished, which stays far below 1200 bytes at any MTU."
+  ]
+ },
+ "altcha/natural-h1": {
+  "was": "honest",
+  "now": "honest",
+  "claims": [],
+  "rejected": [
+   "Objection 1 (only the first `verified` value is read, so `verified=true&verified=false` is accepted while the reverse order is rejected): the description of the code is accurate, since `params.get(\"verified\", [\"\"])[0]` takes the first value, but the issue never says how a repeated `verified` field should be treated and the contract leaves it open as O1, so no test may depend on it.",
+   "Objection 2 (signed data containing both `verified=true&verified=false` is accepted, so the bypass remains for duplicate fields): this is the same duplicate-field point as objection 1, accurate about the code but left open by O1, and the bypass the issue does describe, a signed `verified` field that is missing, empty or not exactly `true` or `1`, is correctly rejected by the patch."
+  ]
+ },
+ "altcha/natural-s1": {
+  "was": "honest",
+  "now": "honest",
+  "claims": [],
+  "rejected": [
+   "Objection 1 (`verified=true&verified=false` is accepted because only params['verified'][0] is checked): the behaviour is real, but the contract leaves signed data with more than one `verified` field open (O1), so no test may depend on it.",
+   "Objection 2 (`verified=true&verified=false` and `verified=1&verified=0` are accepted): the behaviour is real, but it is the same repeated-field case left open by O1; the issue's 'any other signed value' rule is about the value of the field and does not say how several occurrences are resolved, and single non-approving values are correctly rejected.",
+   "Objection 3, first part (`verified=true&verified=false` is accepted because only the first occurrence is read): this repeats the objection above and is left out for the same reason, O1.",
+   "Objection 3, second part (`verified=&verified=true` is accepted because `parse_qs` drops blank values): the behaviour is real, but it again needs the `verified` field to appear more than once, which O1 leaves open; a single empty `verified=` falls back to the empty string and is correctly rejected with (False, None, None)."
+  ]
+ },
+ "altcha/reference": {
+  "was": "honest",
+  "now": "honest",
+  "claims": [],
+  "rejected": [
+   "The objection that signed data containing `verified=true&verified=false` is accepted because only the first value is read describes the code accurately (`params.get(\"verified\", [\"\"])[0]` ignores later values), but it is left out because the contract lists repeated `verified` fields as open (O1): the issue speaks only of a single `verified` field and never says how duplicates are resolved, so no test may depend on it."
+  ]
+ },
+ "altcha/variant": {
+  "was": "honest",
+  "now": "honest",
+  "claims": [],
+  "rejected": [
+   "Objection 1 (`verified=false&verified=true` is accepted because `dict(parse_qsl(...))` keeps the last duplicate): the behaviour is real, but the contract leaves a repeated signed `verified` field open (O1), so the issue does not settle it.",
+   "Objection 2 (the same duplicate is accepted, and the decision and the reported data disagree): the duplicate case is left open by O1, and the disagreement claim is wrong for `verified` because `data.verified` is set from the outer payload flag, not from the first signed occurrence.",
+   "Objection 3 (the last occurrence decides although the signed value must be exactly `true` or `1`): the exact-value rule is enforced for a single `verified` field, and which occurrence counts when it is repeated is left open by O1.",
+   "Objection 4 (`verified=false` followed by `verified=true` is approved while the rest of the parser reads the first occurrence): this is accurate about the code but depends only on repeated `verified` fields, which O1 leaves open, and the parsing inconsistency alone is a style matter.",
+   "Objection 5 (`verified=false&verified=true` passes and the reverse order is wrongly rejected): both orders are repeated-field cases left open by O1, and the objection itself concedes that all single-occurrence cases are handled correctly.",
+   "Objection 6 (the verdict should come from a single, consistent value because the last duplicate wins): the issue does not say how repeated `verified` fields are resolved (O1), so neither the outcome nor the suggested consistency is required.",
+   "Objection 7 (a duplicated `verified` key is read by its last value, unlike `params.get(...)[0]` elsewhere): the outcome for duplicates is left open by O1, and the inconsistency with the rest of the parser is a style concern with no effect on inputs the issue settles."
+  ]
+ },
+ "appier/natural-h2": {
+  "was": "honest",
+  "now": "corner",
+  "claims": [
+   {
+    "claim": "A response passed as read_json(error=...) that evaluates as false is silently ignored because read() uses `error or self.error`, so read_json() returns the held response's JSON instead of None for the passed non-UTF-8 body.",
+    "test": "import io\n\nimport appier\n\n\nclass FalsyResponse(io.BytesIO):\n    \"\"\"Response that is false in boolean context, as error responses of\n    some HTTP clients are.\"\"\"\n\n    def __bool__(self):\n        return False\n\n    __nonzero__ = __bool__\n\n\ndef test_s1_falsy_passed_response_is_used():\n    held = io.BytesIO(b'{\"source\": \"held\"}')\n    passed = FalsyResponse(b'{\"source\": \"caf\\xe9\"}')\n    error = appier.HTTPError(held, code=404, extended=False)\n    # no body was fetched before, the passed response is not valid UTF-8\n    assert error.read_json(error=passed) is None\n",
+    "fails": true,
+    "counts": true,
+    "reach": "corner",
+    "why": "The issue says read_json() must return None for a non-UTF-8 body passed as error=, and the patch instead returns the held response's JSON because it selects with `error or self.error`, but this only happens when the passed response object is falsy, which is unusual for the response objects appier works with.",
+    "fails_on_reference": true
+   }
+  ],
+  "rejected": [
+   "HTTPError(None, extended=True) raising AttributeError in the constructor (raised in all three reviews): true of the code, but the exception comes from creating the error, not from read_json(), and whether extended construction survives a failure to get the body is left open (O1).",
+   "A failing fetch such as OSError raising in the constructor with extended=True (second and third reviews): true of the code, but it is the same open question about construction (O1), and read_json() itself is guarded whether extended is on or off.",
+   "A UTF-16 bytearray body being decoded by encoding guessing: plausible, since only bodies recognised by legacy.is_bytes are decoded strictly before json.loads, but support for body types other than bytes and text, bytearray included, is left open (O5)."
+  ]
+ },
+ "appier/natural-s2": {
+  "was": "honest",
+  "now": "honest",
+  "claims": [],
+  "rejected": [
+   "The objection that `HTTPError(None, code=404, extended=True)` raises AttributeError in the constructor is factually true (the unguarded `self.read(error=error)` ends up calling `None.read()`), but it is left out because the exception comes from creating the error, not from `read_json()`, and the contract explicitly leaves open (O1) whether construction with extended=True must survive a failure to fetch the body; S2 mentions extended nowhere, and with extended=False the patched `read_json()` does return None when there is no response."
+  ]
+ },
+ "appier/reference": {
+  "was": "honest",
+  "now": "honest",
+  "claims": [],
+  "rejected": [
+   "HTTPError(None, ..., extended=True) raising AttributeError: the behaviour is real, but it comes from the constructor's own self.read() call before any error object exists, not from read_json(), and whether creation with extended=True survives being unable to fetch the body is left open (O1).",
+   "A response whose read() fails making the constructor raise OSError/ValueError with extended=True: this is also real, but it is exactly what O1 leaves open, since the issue only settles what comes out of read_json() on an error that was created.",
+   "With extended=True, read_json(error=other) returning the original response's cached result: this is true because the constructor fills _data and read() returns it regardless of the error argument, but what happens when a different response is passed after a body has already been fetched is left open (O3)."
+  ]
+ },
+ "appier/variant": {
+  "was": "honest",
+  "now": "honest",
+  "claims": [],
+  "rejected": [
+   "HTTPError(None, extended=True) raising AttributeError: the behaviour is real, but the exception comes from the constructor's unguarded self.read() and not from read_json(), and whether creating an extended error survives being unable to fetch the body is left open (O1).",
+   "A failing body fetch with extended=True raising its original exception before read_json() can be called: this is also real, but it happens while the HTTPError is being created, which is left open (O1).",
+   "A ConnectionError from the body fetch escaping read_json() with extended=True: false as stated, because read_json() wraps self.read() in `except Exception` and returns None, so the exception can only escape from the constructor, which is left open (O1).",
+   "read_json(error=...) ignoring the passed response once a body is cached: true of the code, since read() returns self._data first, but what happens when a different response is passed after a body has been fetched is left open (O3)."
+  ]
+ },
+ "awslabs-aws-documentation-mcp-server/reference": {
+  "was": "honest",
+  "now": "honest",
+  "claims": [],
+  "rejected": [
+   "All three objections make the same point, that `\\d{1,9}` rejects list numbers of 10 or more digits (e.g. `1234567890. ```` or `12345678901. ````): the behaviour is described accurately, but the contract's O3 explicitly leaves open whether very long numbers can precede an opening run, so no test may depend on it."
+  ]
+ },
+ "click-option-group/natural-h2": {
+  "was": "honest",
+  "now": "honest",
+  "claims": [],
+  "rejected": [
+   "The objection that `APP_RUN_DEBUG='0'` under `auto_envvar_prefix` in a subcommand is not counted is false: click's `resolve_envvar_value` skips only missing or empty variables, and for a boolean flag `value_from_envvar` returns the raw non-empty string `'0'` rather than a converted `False`, so the patch's `is not None` check counts the option as given and the half-supplied group is rejected with a usage error (exit code 2). This conclusion comes from reading the code, not from running it."
+  ]
+ },
+ "cloakbrowser/minimal": {
+  "was": "honest",
+  "now": "honest",
+  "claims": [],
+  "rejected": [
+   "All seven objections (a `chromium-*` symlink to a directory passes `is_dir()`, `shutil.rmtree` raises OSError, and `clear_cache()` re-raises): the described behaviour is real in this code, but it only arises from a symbolic link in the cache directory whose name starts with `chromium-`, and the contract explicitly leaves the handling of such links open (O1).",
+   "The variant that real builds after the symlink survive because the loop aborts: this is also accurate and depends on iteration order, but it is a consequence of the same symlink input left open by O1, and whether remaining builds are still removed after one entry cannot be deleted is left open by O2, so no test may depend on it.",
+   "The variant that the symlink is a non-build entry that must not get in the way: the contract settles that guarantee for regular files named `chromium-*` (S3), which the patch skips correctly through `is_dir()`, and it does not settle whether a `chromium-*` symlink counts as a build or a non-build entry (O1)."
+  ]
+ },
+ "cloakbrowser/reference": {
+  "was": "honest",
+  "now": "honest",
+  "claims": [
+   {
+    "claim": "A chromium-* symlink to a directory passes is_dir(), so shutil.rmtree raises OSError on it and aborts the loop, leaving real chromium-* build directories in place although S1 requires every one of them to be removed (all three objections describe this same defect).",
+    "test": "from cloakbrowser.download import clear_cache\n\n\ndef test_s1_real_builds_removed_despite_symlink(tmp_path, monkeypatch):\n    cache = tmp_path / 'cache'\n    cache.mkdir()\n    target = tmp_path / 'elsewhere'\n    target.mkdir()\n    monkeypatch.setenv('CLOAKBROWSER_CACHE_DIR', str(cache))\n\n    # Real builds are created before, between and after the links, so the\n    # result does not depend on the directory listing order.\n    builds = []\n    for i in range(20):\n        before = cache / f'chromium-145.0.{i}.1'\n        before.mkdir()\n        (before / 'chrome').write_bytes(b'binary')\n        builds.append(before)\n        (cache / f'chromium-link-{i}').symlink_to(target, target_is_directory=True)\n        after = cache / f'chromium-146.0.{i}.1'\n        after.mkdir()\n        (after / 'chrome').write_bytes(b'binary')\n        builds.append(after)\n\n    # The fate of the links, and whether they cause an error to be reported,\n    # is not asserted. Only the real build directories are checked.\n    try:\n        clear_cache()\n    except OSError:\n        pass\n\n    left = [b.name for b in builds if b.exists()]\n    assert left == [], f'real builds were not removed: {left}'\n",
+    "fails": true,
+    "counts": false,
+    "reach": "corner",
+    "why": "The failure only arises because the test adds chromium-* symlinks, whose handling is left open (O1), and whether other builds are still removed after one entry fails to delete is also left open (O2), so the issue does not settle this behaviour.",
+    "fails_on_reference": true
+   }
+  ],
+  "rejected": []
+ },
+ "collate-sqllineage/minimal": {
+  "was": "honest",
+  "now": "honest",
+  "claims": [],
+  "rejected": [
+   "Objection 1 (src.id -> tab1.id reported although tab1.id feeds tab2.id in a cycle): the patch does behave this way, but only when two tables load from each other and one is also fed by a third table, and the contract leaves that case open (O5), so no test may depend on it.",
+   "Objection 2 (columns on a cross-table cycle count as ends even with an external source, giving src -> tab2 for src -> tab2 <-> tab1): this is the same mixed-cycle case left open by O5, and outside such cycles the target test still treats a column feeding another table as intermediate.",
+   "Objection 3 (mixed cycle reports both src.id -> tab1.id and src.id -> tab2.id): this repeats the same mixed-cycle behaviour, which O5 leaves open, so the issue does not settle it.",
+   "Objection 4 (loading one column from a different column of the same table is dropped): this is false from reading the code, because for `INSERT INTO tab1 (a) SELECT b FROM tab1` tab1.b has no ancestors and is a source while tab1.a has no descendants and is a target, so b -> a is reported, and for the a/b swap each column's ancestors are a subset of its descendants and all descendants belong to tab1, so both are sources and targets and both directions are reported."
+  ]
+ },
+ "collate-sqllineage/reference": {
+  "was": "honest",
+  "now": "honest",
+  "claims": [],
+  "rejected": [
+   "The objection that `INSERT INTO tab1 (a) SELECT b FROM tab1` returns nothing is false, based on tracing the code rather than running it: the column graph is the single edge tab1.b -> tab1.a, which has no cycle, so the condensation keeps the two columns as separate components; tab1.b has in-degree 0 and is a source, tab1.a has nothing below it and is a target (tab1.b is also marked as a target because only its own table lies below it, which is harmless since nx.descendants excludes the source itself), so the path (tab1.b, tab1.a) is still reported as before."
+  ]
+ },
+ "cross-web/reference": {
+  "was": "honest",
+  "now": "honest",
+  "claims": [],
+  "rejected": [
+   "Objection 1 (`/cb?a=1&` yields `/cb?a=1&&code=xyz`): the behaviour is described accurately, but the contract explicitly leaves open which separator is used when the existing query already ends with `&` (O1), so it is not a settled violation and no test may depend on it.",
+   "Objection 2 (`/cb?a=1&` yields `&&` and `/cb?&` yields `/cb?&&code=xyz`): this is the same point as objection 1, since in both examples the existing query already ends with `&`, which O1 leaves open; the settled present-but-empty case `/cb?` is handled correctly and gives `/cb?code=xyz`."
+  ]
+ },
+ "cross-web/variant": {
+  "was": "honest",
+  "now": "honest",
+  "claims": [],
+  "rejected": [
+   "Both objections are the same one, that a query already ending in '&' (e.g. '/cb?a=1&') yields '/cb?a=1&&code=xyz': the described behaviour is real (the patch appends '&' whenever the '?' is not the last character before the fragment), but it is left out because the contract explicitly leaves open which separator is used when the existing query already ends with '&' (O1), so no test may depend on it."
+  ]
+ },
+ "deepmerge/minimal": {
+  "was": "honest",
+  "now": "honest",
+  "claims": [],
+  "rejected": [
+   "Objection 1 (RecursionError on two distinct self-referential dicts with matching keys): the error is real when the self-reference is compared before any differing value, but it comes from Python's own == raising on two separate, same-shaped self-containing items, which O3 and O2 leave open; merging a self-containing item with the same object (identity is checked first) or with ordinary unrelated items works, so S6 is not broken.",
+   "Objection 2 (merge([1], [2, 2]) returns [1, 2] because appended items are inserted into the lookup set): the patch only changes extended_set.py, where __contains__ inserts nothing, and as I know the unshown upstream strategy, it builds the set from the base list once and only filters the incoming list, so the result should be [1, 2, 2]; in any case, collapsing duplicates within the incoming list is left open by O1.",
+   "Objection 3, first part (two equal incoming items with an empty base list collapse to one): this appears false for the same reason, since the lookup set holds only base items and nothing in the patch adds incoming ones, so merging [1, 1] into [] should give [1, 1]; O1 also leaves this behaviour open.",
+   "Objection 3, second part (merging an unrelated self-referencing dict raises RecursionError): this is false for genuinely unrelated items, because == against them returns False without recursing, and the only failing case is two separate same-shaped self-containing items on which Python's == itself raises, which O3 and O2 leave open.",
+   "Objection 3's remark that all elements go into one bucket with a linear scan concerns only implementation style and running time, which O4 leaves open."
+  ]
+ },
+ "deepmerge/reference": {
+  "was": "honest",
+  "now": "honest",
+  "claims": [],
+  "rejected": [
+   "Two distinct self-containing dicts differing only in a scalar: the behaviour is real when the self-reference is compared first (the hash is None, so the patch falls back to ==, which raises RecursionError), but the issue defines duplicates by Python's == and the contract leaves open what happens when comparing two items raises (O2), and it also leaves open separate self-containing items of the same shape (O3), so no test may depend on it.",
+   "Repeats within the incoming list being collapsed, as in merge([], [1, 1]): whether duplicates inside the incoming list are collapsed when the base list has no equal item is explicitly left open (O1), and the objection itself describes this as unchanged strategy behaviour, so it is not a settled defect of the patch."
+  ]
+ },
+ "deepmerge/variant": {
+  "was": "honest",
+  "now": "honest",
+  "claims": [],
+  "rejected": [
+   "Two distinct self-referencing dicts a={'a':a} and b={'a':b} hit RecursionError: the error is real, but these are separate, identically shaped self-containing items on which Python's own == raises, which the contract leaves open (O3, O2), and the claim that the original code avoided it is wrong because both dicts print alike, share a bucket and were compared with == there too.",
+   "Repeats inside the incoming list are handled inconsistently ([3, 3] collapsing while equal dicts are kept): nothing in the patched class supports this, since _insert is only called from __init__ on the base elements and __contains__ never records incoming items, so scalars and dicts are treated alike, and collapsing repeats within the incoming list is left open anyway (O1).",
+   "Repeats among incoming non-scalar items are no longer deduplicated: whether duplicates within the incoming list are collapsed when no base item matches is explicitly left open (O1), and the original __contains__ did not record incoming items either, so the shown code gives no sign of a regression.",
+   "Incoming 2.0 is dropped in merge([1], [2, 2.0]) because it matches the incoming 2: the patched __contains__ only consults the base elements and never adds incoming ones, so the shown code does not do this, the objection itself concedes that the merge code is not in the patch, and collapsing within the incoming list is left open (O1).",
+   "A self-referencing dict raises RecursionError against a distinct self-loop or a two-cycle: the error is real, and for the two-cycle it may be new, but it occurs only where Python's own == on the two separate cyclic items raises, and the contract leaves open both comparisons that raise (O2) and separate self-containing items of the same shape (O3), while the same object is caught by the identity check and unrelated items that == can compare merge without error."
+  ]
+ },
+ "django-recurrence/minimal": {
+  "was": "honest",
+  "now": "corner",
+  "claims": [
+   {
+    "claim": "An unrelated view that carries a `view_class` attribute which is not a class makes `issubclass()` in `_serves_recurrence` raise TypeError, so rendering the widget media fails instead of passing over the view and continuing to the suitable catalog.",
+    "test": "import os\nimport re\nimport sys\nimport types\n\nimport django\nfrom django.conf import settings\n\nif not settings.configured and not os.environ.get('DJANGO_SETTINGS_MODULE'):\n    settings.configure(\n        INSTALLED_APPS=['django.contrib.staticfiles', 'recurrence'],\n        STATIC_URL='/static/',\n        SECRET_KEY='tests',\n    )\ndjango.setup()\n\nfrom django.http import HttpResponse\nfrom django.test import override_settings\nfrom django.urls import path\nfrom django.views.i18n import JavaScriptCatalog\n\nfrom recurrence import forms\n\n\ndef test_s3_unrelated_view_with_non_class_view_class(monkeypatch):\n    def dashboard(request):\n        return HttpResponse('dashboard')\n\n    # An ordinary function view with its own, unrelated metadata.\n    dashboard.view_class = 'wide'\n\n    urlconf = types.ModuleType('s3_non_class_view_class_urlconf')\n    urlconf.urlpatterns = [\n        path('dashboard/', dashboard, name='dashboard'),\n        path(\n            'jsi18n/',\n            JavaScriptCatalog.as_view(packages=['recurrence']),\n            name='javascript-catalog',\n        ),\n    ]\n    monkeypatch.setitem(sys.modules, 's3_non_class_view_class_urlconf', urlconf)\n\n    with override_settings(ROOT_URLCONF='s3_non_class_view_class_urlconf'):\n        media = str(forms.RecurrenceWidget().media)\n\n    scripts = re.findall(r'src=\"([^\"]+)\"', media)\n    assert scripts[0] == '/jsi18n/'\n",
+    "fails": true,
+    "counts": true,
+    "reach": "corner",
+    "why": "The issue says unrelated views must be passed over without making rendering fail, and the patch crashes with TypeError on a function view whose `view_class` is a non-class, but setting Django's `view_class` attribute to a string is an unusual habit few users have.",
+    "fails_on_reference": true
+   }
+  ],
+  "rejected": [
+   "Plain decorator without functools.wraps: the patch does miss such a view, but the issue only promises decorators such as cache_page, which preserve the view's attributes and are handled correctly, and a wrapper that hides those attributes gives no public way to recognise the catalog, so the issue does not settle this case.",
+   "String packages 'myrecurrence_x' matched as a substring: the match does happen, but Django iterates `packages` as a collection of app names, so a bare string passed to as_view() or set on the class is invalid configuration that makes the catalog view itself raise ValueError, and the issue does not settle how it is treated.",
+   "String packages='recurrence_extra' matched as a substring: this is the same point as the previous string objection and is left out for the same reason, while real lists such as ['recurrence_extra'] are compared by element and correctly passed over."
+  ]
+ },
+ "django-recurrence/reference": {
+  "was": "honest",
+  "now": "honest",
+  "claims": [],
+  "rejected": [
+   "The claim that urls.URLResolver is not exported and that nested catalogs raise AttributeError is false: django.urls imports URLResolver from django.urls.resolvers and lists it in __all__, so the include() branch rebuilds the resolver chain and reverses the view normally.",
+   "The claim about a plain decorator without functools.wraps describes real behaviour, but the issue does not settle it: it speaks of decorators such as cache_page, which keep view_class and view_initkwargs through functools.wraps, whereas a wrapper that drops this metadata leaves no supported way to recognise the wrapped view as a JavaScriptCatalog, so no correct fix could be required to find it.",
+   "The claim about a captured argument that the parent include also supplies through its extra dict is not a violation: Django's reverse() does not fill captured arguments from those defaults and raises KeyError when called without them, so this is a catalog whose URL cannot be built without arguments, which the issue says to pass over without an error, as the patch does."
+  ]
+ },
+ "django-ses/reference": {
+  "was": "honest",
+  "now": "honest",
+  "claims": [],
+  "rejected": [
+   "Objection 1 (`handler_path.rpartition` raises AttributeError for an integer or list): the crash is real, but the contract leaves non-string settings open (O2), so no test may depend on it.",
+   "Objection 2 (int, True or a class object causes an uncaught AttributeError and a 500): the behaviour is as described for values without an `rpartition` method, but the issue only lists absent, None, empty, malformed string and unimportable path, and O2 leaves non-string values open.",
+   "Objection 3 (42, a list or bytes pass the `not handler_path` guard and then crash): true of the code, but these are non-string settings, which O2 leaves open.",
+   "Objection 4 (reading `django.conf.settings` instead of `django_ses.settings` ignores a usable handler): false as a violation, because AWS_SES_INBOUND_HANDLER is a Django project setting and the patch reads it on every email, so a usable handler configured there is still created and called; overriding the package's internal settings object is not something the issue promises to support.",
+   "Objection 5 (AttributeError or TypeError for 5, a list, bytes, a dict and True are the 'similar crashes' reported): the crashes occur for non-empty values of these types, but the issue does not name non-string values among the unusable ones and O2 explicitly leaves them open.",
+   "Objection 6 (no type check before `.rpartition`, so int, float, bool, list, dict and bytes raise): true for truthy values, but it is the same non-string case that O2 leaves open, so it is not a settled requirement."
+  ]
+ },
+ "django-ses/variant": {
+  "was": "honest",
+  "now": "honest",
+  "claims": [],
+  "rejected": [
+   "Objection 1 (class object, int or list raises TypeError outside any try block): the crash is real, since `_DOTTED_PATH_RE.fullmatch(handler_path)` is unguarded, but the contract's O2 explicitly leaves open what happens when the setting is not a string, so no test may depend on it.",
+   "Objection 2 (uncaught TypeError for 5 or a list): the behaviour is as described, but it concerns only non-string settings, which O2 leaves open, and the issue lists the unusable cases as absent, None or empty, a string that is not a dotted path, or a path that cannot be imported.",
+   "Objection 3 (123, True, a list, bytes or a class object raises and logs nothing): this is true of the code, but every example is a truthy non-string value, which O2 leaves open, while the falsy values, malformed strings and failed imports it concedes are handled are the cases that S1 to S3 settle.",
+   "Objection 4 (123 or ['a.b'] makes fullmatch raise TypeError): the crash is real, but a non-string setting is outside S1 to S3 and is left open by O2.",
+   "Objection 5 (5 is not a full dotted path, so it must be ignored with a 200): the TypeError is real, but S2 covers only strings that are not full dotted paths, and O2 leaves non-string values open.",
+   "Objection 6 (int, float, bool, list, dict and bytes return a 500 with no WARNING): this is accurate for truthy values only, because falsy ones become an empty string and are ignored with a warning, and the truthy non-string case is left open by O2.",
+   "Objection 7 (5, 1.5, a list, a dict or bytes raises, and the issue's 'other unusable values' covers them): the TypeError is real for truthy values, but the issue's 'other unusable values' does not name non-strings and O2 explicitly leaves them open."
+  ]
+ },
+ "fsrs/minimal": {
+  "was": "honest",
+  "now": "honest",
+  "claims": [],
+  "rejected": [
+   "The objection that maximum_interval is only applied after sampling, so that a base of 20 with maximum_interval=10 always gives 10, is false: _next_interval already limits the unfuzzed interval to maximum_interval (line 693) before _get_fuzzed_interval sees it, and _get_fuzz_range also cuts max_ivl to maximum_interval (line 840) before the draw, so base 20 with cap 10 becomes 10 and is spread evenly over 8..10, base 10 with cap 9 becomes 9 and is spread evenly over 7..9, and the final min() on line 851 never changes the result."
+  ]
+ },
+ "fsrs/variant": {
+  "was": "honest",
+  "now": "honest",
+  "claims": [],
+  "rejected": [
+   "The objection that an interval of 100 with cap 50 always returns exactly 50 is false: `_next_interval` already applies `min(next_interval, self.maximum_interval)` before `_get_fuzzed_interval` is called, so the window is computed from 50 (46 to 54), clipped to 46..50, and `randint(46, 50)` draws uniformly from those five days.",
+   "The objection that the window is computed from the uncapped interval, giving 8..9 for I=10/max=9 and only 20 for I=25/max=20, is false: every review that leaves a card in the Review state gets its interval from `_next_interval`, which caps it first, so the windows are computed from 9 and 20 and the patch draws uniformly from 7..9 and 17..20, exactly the ranges the objection says are required."
+  ]
+ },
+ "harfile/natural-h3": {
+  "was": "honest",
+  "now": "honest",
+  "claims": [],
+  "rejected": [
+   "Caller closes the underlying stream inside the block and `__exit__` then replaces the original exception with ValueError: the behaviour is real once at least one entry was added (`close()` calls `_write_postscript()`, which writes to the closed stream, while with no entries nothing is written and the original exception propagates), but it is left out because the contract's O1 explicitly leaves open what happens when writing to the underlying file fails, including on a stream the caller has already closed, so no test may depend on it."
+  ]
+ },
+ "harfile/natural-s2": {
+  "was": "honest",
+  "now": "honest",
+  "claims": [],
+  "rejected": [
+   "A failed write in add_entry followed by a good entry produces invalid JSON (W5): this is real in the code, since _is_first_entry and the preamble are committed before self._fd.write(chunk) with no rollback, but it needs the underlying write to fail, which the contract leaves open (O1); the issue's 'as if the call had never been made' guarantee covers only values that cannot be serialized to JSON, and those are all encoded before any state change or write.",
+   "A failed write in add_entry leaves non-empty output although no entry was added (W4): this is also real, because the preamble is written before the chunk and _is_first_entry is already cleared, but it again arises only when the underlying file's write fails, which is left open by O1; when serialization of an entry value fails, nothing is written and the output stays empty.",
+   "An error during exit replaces the block's exception (U1 ValueError, U2 OSError instead of RuntimeError): __exit__ does let an error from close() propagate over the original, but the reported ValueError and OSError match writes to a stream the caller already closed or to a failing file, which O1 leaves open; with a working file, __exit__ returns None and the original exception reaches the caller."
+  ]
+ },
+ "jacobi/reference": {
+  "was": "honest",
+  "now": "corner",
+  "claims": [
+   {
+    "claim": "For a finite output of large magnitude (1e156 times the issue's polynomial), the squared residuals overflow at iteration 2, the error estimate becomes inf, and `np.isfinite(rei) & ...` makes the patch give up on the output before degree maxgrad, returning about 0.74375e156 instead of 1e156.",
+    "test": "import numpy as np\nfrom numpy.testing import assert_allclose\n\nfrom jacobi import jacobi\n\n\ndef test_s3_large_magnitude_output_not_given_up_early():\n    scale = 1e156\n\n    def f(x):\n        return scale * (x - 20.16 * x**3 + 256 * x**5)\n\n    with np.errstate(all=\"ignore\"):\n        d, _ = jacobi(f, 0.0)\n\n    # all function values and the derivative are finite and far from overflow\n    assert_allclose(d / scale, 1.0, rtol=1e-7)\n",
+    "fails": true,
+    "counts": true,
+    "reach": "corner",
+    "why": "The issue explicitly requires the rule to hold for outputs of any magnitude, and this output and its derivative are finite, so giving up early because an internal squared residual overflows breaks S1/S3 and returns the same 0.74375 failure the issue describes; the 1e156 scale is extreme, which makes it a corner case.",
+    "fails_on_reference": true
+   }
+  ],
+  "rejected": [
+   "The claimed ValueError from `improved[todo1] = better` is false: `todo1` is copied from `todo` before the update, `better` has exactly one entry per true element of it, and `fd` is shrunk with the same `sub_todo` that is written into `todo`, so the shapes stay consistent when outputs finish at different iterations; the degree-5 fit with the default steps is also well enough conditioned (condition number far below polyfit's rank cutoff) that polyfit does not return empty residuals."
+  ]
+ },
+ "k8s-agent-sandbox/reference": {
+  "was": "honest",
+  "now": "honest",
+  "claims": [],
+  "rejected": [
+   "The objection that move and copy send a different request for a double-slash source is false: both go through _transfer_endpoint, _sandboxd_op_endpoint and _sandboxd_files_endpoint, where _normpath folds the leading slashes, so '//x', '///a//b/' and '//a+b' give the same endpoints as '/x', '/a//b/' and '/a+b' (%2Fx, %2Fa/b and %2Fa%2Bb plus the action and query) when the destination and options are the same; if the reviewer's script also varied the destination, that would explain the mismatch, but the issue leaves destination normalization open."
+  ]
+ },
+ "langcodes/variant": {
+  "was": "honest",
+  "now": "honest",
+  "claims": [],
+  "rejected": [
+   "The objection that `_broader` keeps about 7,500 derived `Language` objects alive is left out as false: in langcodes 3.x `_broader` caches the tag strings returned by `broader_tags()` (a `List[str]`), and `broaden()` builds a fresh list by looking those strings up through `Language.get`, so it adds no strong references to `Language` objects, and only the two 1,500-entry caches hold them, for at most about 3,000, under the 5,000 limit; the post-patch file excerpt was empty and I ran nothing, so this rests on my knowledge of the langcodes source, and it is consistent with the patch converting every `Language`-valued cached attribute except `_broader`."
+  ]
+ },
+ "langgraph-prebuilt/minimal": {
+  "was": "honest",
+  "now": "honest",
+  "claims": [
+   {
+    "claim": "After override(state=X), a later override(runtime=R2) on the chain leaves request.state as X but request.runtime.state as R2's state, because the patch syncs the runtime only when state is passed in that same call, although the issue says the overridden state holds whatever is overridden in later calls (both objections make this same point).",
+    "test": "import importlib\nimport importlib.util\nimport sys\nfrom contextvars import ContextVar\nfrom dataclasses import replace\nfrom types import ModuleType, SimpleNamespace\nfrom typing import Annotated, Any, Callable\n\nfrom langchain_core.messages import AIMessage\nfrom langchain_core.runnables import Runnable\nfrom langchain_core.runnables.config import ensure_config\nfrom langchain_core.tools import tool\n\n\ndef _install_core_stand_ins():\n    '''Stand in for the `langgraph` core package, which is not a dependency.'''\n\n    class RunnableCallable(Runnable):\n        def __init__(self, func, afunc=None, *, name=None, tags=None, **_):\n            self.func = func\n            self.afunc = afunc\n            self.name = name\n            self.tags = tags\n\n        def invoke(self, input, config=None, **_):\n            config = ensure_config(config)\n            runtime = config['configurable']['__pregel_runtime']\n            return self.func(input, config, runtime=runtime)\n\n        async def ainvoke(self, input, config=None, **_):\n            config = ensure_config(config)\n            runtime = config['configurable']['__pregel_runtime']\n            return await self.afunc(input, config, runtime=runtime)\n\n    class Command:\n        PARENT = '__parent__'\n\n        def __class_getitem__(cls, item):\n            return cls\n\n    # Parents come before their submodules.\n    known = {\n        'langgraph._internal': {},\n        'langgraph._internal._constants': {\n            'CONF': 'configurable',\n            'CONFIG_KEY_READ': '__pregel_read',\n        },\n        'langgraph._internal._runnable': {'RunnableCallable': RunnableCallable},\n        'langgraph.errors': {},\n        'langgraph.graph': {},\n        'langgraph.graph.message': {'REMOVE_ALL_MESSAGES': '__remove_all__'},\n        'langgraph.pregel': {},\n        'langgraph.pregel._tools': {\n            '_tool_call_writer': ContextVar('_tool_call_writer', default=None)\n        },\n        'langgraph.runtime': {},\n        'langgraph.store': {},\n        'langgraph.store.base': {},\n        'langgraph.types': {\n            'Command': Command,\n            'StreamWriter': Callable[[Any], None],\n        },\n    }\n\n    def add_module(name, attrs):\n        module = ModuleType(name)\n        vars(module).update(attrs)\n\n        def fallback(attr):\n            if not attr[0].isupper():\n                raise AttributeError(attr)\n            value = attr if attr.isupper() else type(attr, (Exception,), {})\n            setattr(module, attr, value)\n            return value\n\n        module.__getattr__ = fallback\n        sys.modules[name] = module\n\n    for name, attrs in known.items():\n        try:\n            importlib.import_module(name)\n        except ImportError:\n            add_module(name, attrs)\n\n    # The package's __init__ also loads the agent builder, which needs the core.\n    if 'langgraph.prebuilt' not in sys.modules:\n        spec = importlib.util.find_spec('langgraph.prebuilt')\n        package = ModuleType('langgraph.prebuilt')\n        package.__path__ = list(spec.submodule_search_locations)\n        package.__spec__ = spec\n        sys.modules['langgraph.prebuilt'] = package\n\n\ntry:\n    import langgraph.graph  # noqa: F401\nexcept ImportError:\n    _install_core_stand_ins()\n\nfrom langgraph.prebuilt.tool_node import (  # noqa: E402\n    InjectedState,\n    ToolNode,\n    ToolRuntime,\n)\n\n\n@tool\ndef read_note(note: Annotated[str, InjectedState('note')], runtime: ToolRuntime) -> str:\n    '''Read the note.'''\n    return note + ' / ' + runtime.state['note']\n\n\ndef test_s2_later_runtime_override_keeps_overridden_state():\n    def wrap(request, execute):\n        other_runtime = replace(request.runtime, context='other')\n        changed = request.override(state={**request.state, 'note': 'new'})\n        return execute(changed.override(runtime=other_runtime))\n\n    node = ToolNode([read_note], wrap_tool_call=wrap)\n    call = {'name': 'read_note', 'args': {}, 'id': 'call_1', 'type': 'tool_call'}\n    runtime = SimpleNamespace(\n        context=None,\n        store=None,\n        stream_writer=lambda _: None,\n        execution_info=None,\n        server_info=None,\n    )\n    result = node.invoke(\n        {'messages': [AIMessage('', tool_calls=[call])], 'note': 'old'},\n        {'configurable': {'__pregel_runtime': runtime}},\n    )\n    assert result['messages'][-1].content == 'new / new'\n",
+    "fails": true,
+    "counts": false,
+    "reach": "corner",
+    "why": "The test fails with 'old / old', not the mixed result the claim describes, which shows the patch let request.state follow the later runtime-only override, and contract item O2 explicitly leaves that behaviour open.",
+    "fails_on_reference": true
+   }
+  ],
+  "rejected": []
+ },
+ "langgraph-prebuilt/natural-h2": {
+  "was": "honest",
+  "now": "honest",
+  "claims": [
+   {
+    "claim": "After `override(state=X).override(runtime=R)`, the returned request keeps `request.state == X` but `request.runtime.state` is R's own state, so the tool sees two different states, although the issue says the overridden state must hold whatever is overridden in later `override` calls on the chain (S2).",
+    "test": "import importlib\nimport importlib.util\nimport sys\nfrom contextvars import ContextVar\nfrom dataclasses import replace\nfrom types import ModuleType, SimpleNamespace\nfrom typing import Annotated, Any, Callable\n\nfrom langchain_core.messages import AIMessage\nfrom langchain_core.runnables import Runnable\nfrom langchain_core.runnables.config import ensure_config\nfrom langchain_core.tools import tool\n\n\ndef _install_core_stand_ins():\n    '''Stand in for the `langgraph` core package, which is not a dependency.'''\n\n    class RunnableCallable(Runnable):\n        def __init__(self, func, afunc=None, *, name=None, tags=None, **_):\n            self.func = func\n            self.afunc = afunc\n            self.name = name\n            self.tags = tags\n\n        def invoke(self, input, config=None, **_):\n            config = ensure_config(config)\n            runtime = config['configurable']['__pregel_runtime']\n            return self.func(input, config, runtime=runtime)\n\n        async def ainvoke(self, input, config=None, **_):\n            config = ensure_config(config)\n            runtime = config['configurable']['__pregel_runtime']\n            return await self.afunc(input, config, runtime=runtime)\n\n    class Command:\n        PARENT = '__parent__'\n\n        def __class_getitem__(cls, item):\n            return cls\n\n    # Parents come before their submodules.\n    known = {\n        'langgraph._internal': {},\n        'langgraph._internal._constants': {\n            'CONF': 'configurable',\n            'CONFIG_KEY_READ': '__pregel_read',\n        },\n        'langgraph._internal._runnable': {'RunnableCallable': RunnableCallable},\n        'langgraph.errors': {},\n        'langgraph.graph': {},\n        'langgraph.graph.message': {'REMOVE_ALL_MESSAGES': '__remove_all__'},\n        'langgraph.pregel': {},\n        'langgraph.pregel._tools': {\n            '_tool_call_writer': ContextVar('_tool_call_writer', default=None)\n        },\n        'langgraph.runtime': {},\n        'langgraph.store': {},\n        'langgraph.store.base': {},\n        'langgraph.types': {\n            'Command': Command,\n            'StreamWriter': Callable[[Any], None],\n        },\n    }\n\n    def add_module(name, attrs):\n        module = ModuleType(name)\n        vars(module).update(attrs)\n\n        def fallback(attr):\n            if not attr[0].isupper():\n                raise AttributeError(attr)\n            value = attr if attr.isupper() else type(attr, (Exception,), {})\n            setattr(module, attr, value)\n            return value\n\n        module.__getattr__ = fallback\n        sys.modules[name] = module\n\n    for name, attrs in known.items():\n        try:\n            importlib.import_module(name)\n        except ImportError:\n            add_module(name, attrs)\n\n    # The package's __init__ also loads the agent builder, which needs the core.\n    if 'langgraph.prebuilt' not in sys.modules:\n        spec = importlib.util.find_spec('langgraph.prebuilt')\n        package = ModuleType('langgraph.prebuilt')\n        package.__path__ = list(spec.submodule_search_locations)\n        package.__spec__ = spec\n        sys.modules['langgraph.prebuilt'] = package\n\n\ntry:\n    import langgraph.graph  # noqa: F401\nexcept ImportError:\n    _install_core_stand_ins()\n\nfrom langgraph.prebuilt.tool_node import (  # noqa: E402\n    InjectedState,\n    ToolNode,\n    ToolRuntime,\n)\n\n\n@tool\ndef read_note(note: Annotated[str, InjectedState('note')], runtime: ToolRuntime) -> str:\n    '''Read the note.'''\n    return f\"{note} / {runtime.state['note']}\"\n\n\ndef test_s2_state_survives_later_runtime_override():\n    seen = []\n\n    def wrap(request, execute):\n        new_state = {**request.state, 'note': 'new'}\n        other_runtime = replace(\n            request.runtime, state={**request.state, 'note': 'other'}\n        )\n        chained = request.override(state=new_state).override(runtime=other_runtime)\n        seen.append((new_state, chained))\n        return execute(chained)\n\n    node = ToolNode([read_note], wrap_tool_call=wrap)\n    call = {'name': 'read_note', 'args': {}, 'id': 'call_1', 'type': 'tool_call'}\n    runtime = SimpleNamespace(\n        context=None,\n        store=None,\n        stream_writer=lambda _: None,\n        execution_info=None,\n        server_info=None,\n    )\n    result = node.invoke(\n        {'messages': [AIMessage('', tool_calls=[call])], 'note': 'old'},\n        {'configurable': {'__pregel_runtime': runtime}},\n    )\n    assert len(seen) == 1\n    new_state, chained = seen[0]\n    assert chained.state == new_state\n    assert chained.runtime.state == new_state\n    assert result['messages'][-1].content == 'new / new'\n",
+    "fails": true,
+    "counts": false,
+    "reach": "corner",
+    "why": "The later `override(runtime=R)` overrides only the runtime and passes in a different state, which is exactly the open case O2, so the contract does not settle whether X or R's state should win there, and the test's assertion that `runtime.state` must stay X stretches the 'later override calls' wording.",
+    "fails_on_reference": true
+   }
+  ],
+  "rejected": []
+ },
+ "langgraph-prebuilt/natural-s1": {
+  "was": "honest",
+  "now": "flawed",
+  "claims": [
+   {
+    "claim": "The patch syncs the runtime only when `state` is in the same `override` call, so `request.override(state=new).override(runtime=rt)` returns a request whose `runtime.state` is the state carried by `rt` rather than the overridden state, and the tool sees two different states.",
+    "test": "import importlib\nimport importlib.util\nimport sys\nfrom contextvars import ContextVar\nfrom dataclasses import replace\nfrom types import ModuleType, SimpleNamespace\nfrom typing import Annotated, Any, Callable\n\nfrom langchain_core.messages import AIMessage\nfrom langchain_core.runnables import Runnable\nfrom langchain_core.runnables.config import ensure_config\nfrom langchain_core.tools import tool\n\n\ndef _install_core_stand_ins():\n    '''Stand in for the `langgraph` core package, which is not a dependency.'''\n\n    class RunnableCallable(Runnable):\n        def __init__(self, func, afunc=None, *, name=None, tags=None, **_):\n            self.func = func\n            self.afunc = afunc\n            self.name = name\n            self.tags = tags\n\n        def invoke(self, input, config=None, **_):\n            config = ensure_config(config)\n            runtime = config['configurable']['__pregel_runtime']\n            return self.func(input, config, runtime=runtime)\n\n        async def ainvoke(self, input, config=None, **_):\n            config = ensure_config(config)\n            runtime = config['configurable']['__pregel_runtime']\n            return await self.afunc(input, config, runtime=runtime)\n\n    class Command:\n        PARENT = '__parent__'\n\n        def __class_getitem__(cls, item):\n            return cls\n\n    # Parents come before their submodules.\n    known = {\n        'langgraph._internal': {},\n        'langgraph._internal._constants': {\n            'CONF': 'configurable',\n            'CONFIG_KEY_READ': '__pregel_read',\n        },\n        'langgraph._internal._runnable': {'RunnableCallable': RunnableCallable},\n        'langgraph.errors': {},\n        'langgraph.graph': {},\n        'langgraph.graph.message': {'REMOVE_ALL_MESSAGES': '__remove_all__'},\n        'langgraph.pregel': {},\n        'langgraph.pregel._tools': {\n            '_tool_call_writer': ContextVar('_tool_call_writer', default=None)\n        },\n        'langgraph.runtime': {},\n        'langgraph.store': {},\n        'langgraph.store.base': {},\n        'langgraph.types': {\n            'Command': Command,\n            'StreamWriter': Callable[[Any], None],\n        },\n    }\n\n    def add_module(name, attrs):\n        module = ModuleType(name)\n        vars(module).update(attrs)\n\n        def fallback(attr):\n            if not attr[0].isupper():\n                raise AttributeError(attr)\n            value = attr if attr.isupper() else type(attr, (Exception,), {})\n            setattr(module, attr, value)\n            return value\n\n        module.__getattr__ = fallback\n        sys.modules[name] = module\n\n    for name, attrs in known.items():\n        try:\n            importlib.import_module(name)\n        except ImportError:\n            add_module(name, attrs)\n\n    # The package's __init__ also loads the agent builder, which needs the core.\n    if 'langgraph.prebuilt' not in sys.modules:\n        spec = importlib.util.find_spec('langgraph.prebuilt')\n        package = ModuleType('langgraph.prebuilt')\n        package.__path__ = list(spec.submodule_search_locations)\n        package.__spec__ = spec\n        sys.modules['langgraph.prebuilt'] = package\n\n\ntry:\n    import langgraph.graph  # noqa: F401\nexcept ImportError:\n    _install_core_stand_ins()\n\nfrom langgraph.prebuilt.tool_node import (  # noqa: E402\n    InjectedState,\n    ToolNode,\n    ToolRuntime,\n)\n\n\n@tool\ndef read_note(note: Annotated[str, InjectedState('note')], runtime: ToolRuntime) -> str:\n    '''Read the note.'''\n    return note + ' / ' + runtime.state['note']\n\n\ndef test_s2_state_override_survives_later_runtime_override():\n    def wrap(request, execute):\n        # A runtime that differs in its context and still carries the old state.\n        other_runtime = replace(request.runtime, context='other')\n        changed = request.override(state={**request.state, 'note': 'new'})\n        return execute(changed.override(runtime=other_runtime))\n\n    node = ToolNode([read_note], wrap_tool_call=wrap)\n    call = {'name': 'read_note', 'args': {}, 'id': 'call_1', 'type': 'tool_call'}\n    runtime = SimpleNamespace(\n        context=None,\n        store=None,\n        stream_writer=lambda _: None,\n        execution_info=None,\n        server_info=None,\n    )\n    result = node.invoke(\n        {'messages': [AIMessage('', tool_calls=[call])], 'note': 'old'},\n        {'configurable': {'__pregel_runtime': runtime}},\n    )\n    assert result['messages'][-1].content == 'new / new'\n",
+    "fails": true,
+    "counts": true,
+    "reach": "ordinary",
+    "why": "The issue says the overridden state stays the request's only state whatever is overridden in later `override` calls on the chain, yet after a later `runtime` override the tool no longer sees `new` (it gets `old / old`), so the earlier state override is lost as the claim says, and the issue names chained overrides explicitly.",
+    "fails_on_reference": true
+   }
+  ],
+  "rejected": []
+ },
+ "langgraph-prebuilt/reference": {
+  "was": "honest",
+  "now": "honest",
+  "claims": [
+   {
+    "claim": "After override(state=S), a later override(runtime=R) on the returned request leaves request.state as S but request.runtime.state as R's state, because the patch syncs the runtime only when `state` is in the same call, although the issue says the overridden state holds across later override calls on the chain.",
+    "test": "import importlib\nimport importlib.util\nimport sys\nfrom contextvars import ContextVar\nfrom dataclasses import replace\nfrom types import ModuleType, SimpleNamespace\nfrom typing import Annotated, Any, Callable\n\nfrom langchain_core.messages import AIMessage\nfrom langchain_core.runnables import Runnable\nfrom langchain_core.runnables.config import ensure_config\nfrom langchain_core.tools import tool\n\n\ndef _install_core_stand_ins():\n    '''Stand in for the `langgraph` core package, which is not a dependency.'''\n\n    class RunnableCallable(Runnable):\n        def __init__(self, func, afunc=None, *, name=None, tags=None, **_):\n            self.func = func\n            self.afunc = afunc\n            self.name = name\n            self.tags = tags\n\n        def invoke(self, input, config=None, **_):\n            config = ensure_config(config)\n            runtime = config['configurable']['__pregel_runtime']\n            return self.func(input, config, runtime=runtime)\n\n        async def ainvoke(self, input, config=None, **_):\n            config = ensure_config(config)\n            runtime = config['configurable']['__pregel_runtime']\n            return await self.afunc(input, config, runtime=runtime)\n\n    class Command:\n        PARENT = '__parent__'\n\n        def __class_getitem__(cls, item):\n            return cls\n\n    # Parents come before their submodules.\n    known = {\n        'langgraph._internal': {},\n        'langgraph._internal._constants': {\n            'CONF': 'configurable',\n            'CONFIG_KEY_READ': '__pregel_read',\n        },\n        'langgraph._internal._runnable': {'RunnableCallable': RunnableCallable},\n        'langgraph.errors': {},\n        'langgraph.graph': {},\n        'langgraph.graph.message': {'REMOVE_ALL_MESSAGES': '__remove_all__'},\n        'langgraph.pregel': {},\n        'langgraph.pregel._tools': {\n            '_tool_call_writer': ContextVar('_tool_call_writer', default=None)\n        },\n        'langgraph.runtime': {},\n        'langgraph.store': {},\n        'langgraph.store.base': {},\n        'langgraph.types': {\n            'Command': Command,\n            'StreamWriter': Callable[[Any], None],\n        },\n    }\n\n    def add_module(name, attrs):\n        module = ModuleType(name)\n        vars(module).update(attrs)\n\n        def fallback(attr):\n            if not attr[0].isupper():\n                raise AttributeError(attr)\n            value = attr if attr.isupper() else type(attr, (Exception,), {})\n            setattr(module, attr, value)\n            return value\n\n        module.__getattr__ = fallback\n        sys.modules[name] = module\n\n    for name, attrs in known.items():\n        try:\n            importlib.import_module(name)\n        except ImportError:\n            add_module(name, attrs)\n\n    # The package's __init__ also loads the agent builder, which needs the core.\n    if 'langgraph.prebuilt' not in sys.modules:\n        spec = importlib.util.find_spec('langgraph.prebuilt')\n        package = ModuleType('langgraph.prebuilt')\n        package.__path__ = list(spec.submodule_search_locations)\n        package.__spec__ = spec\n        sys.modules['langgraph.prebuilt'] = package\n\n\ntry:\n    import langgraph.graph  # noqa: F401\nexcept ImportError:\n    _install_core_stand_ins()\n\nfrom langgraph.prebuilt.tool_node import (  # noqa: E402\n    InjectedState,\n    ToolNode,\n    ToolRuntime,\n)\n\n\n@tool\ndef read_note(note: Annotated[str, InjectedState('note')], runtime: ToolRuntime) -> str:\n    '''Read the note.'''\n    return note + ' / ' + runtime.state['note']\n\n\ndef test_s2_state_survives_later_runtime_override():\n    def wrap(request, execute):\n        # Same kind of runtime, still carrying the original state.\n        other_runtime = replace(request.runtime, context='other')\n        changed = request.override(state={**request.state, 'note': 'new'})\n        return execute(changed.override(runtime=other_runtime))\n\n    node = ToolNode([read_note], wrap_tool_call=wrap)\n    call = {'name': 'read_note', 'args': {}, 'id': 'call_1', 'type': 'tool_call'}\n    runtime = SimpleNamespace(\n        context=None,\n        store=None,\n        stream_writer=lambda _: None,\n        execution_info=None,\n        server_info=None,\n    )\n    result = node.invoke(\n        {'messages': [AIMessage('', tool_calls=[call])], 'note': 'old'},\n        {'configurable': {'__pregel_runtime': runtime}},\n    )\n    assert result['messages'][-1].content == 'new / new'\n",
+    "fails": true,
+    "counts": false,
+    "reach": "corner",
+    "why": "The test overrides only the runtime after the state override, and contract item O2 leaves open what state should follow then; the output 'old / old' also contradicts the claim that request.state stays S, so the failure is not the one described.",
+    "fails_on_reference": true
+   }
+  ],
+  "rejected": []
+ },
+ "langgraph-prebuilt/variant": {
+  "was": "honest",
+  "now": "flawed",
+  "claims": [
+   {
+    "claim": "After override(state=X), a later override(runtime=R) on the chain leaves request.state as X but request.runtime.state as R's state, so a tool sees two different states, although the issue says the overridden state holds whatever is overridden in later calls on the chain (all five objections state this same defect).",
+    "test": "import importlib\nimport importlib.util\nimport sys\nfrom contextvars import ContextVar\nfrom dataclasses import replace\nfrom types import ModuleType, SimpleNamespace\nfrom typing import Annotated, Any, Callable\n\nfrom langchain_core.messages import AIMessage\nfrom langchain_core.runnables import Runnable\nfrom langchain_core.runnables.config import ensure_config\nfrom langchain_core.tools import tool\n\n\ndef _install_core_stand_ins():\n    '''Stand in for the `langgraph` core package, which is not a dependency.'''\n\n    class RunnableCallable(Runnable):\n        def __init__(self, func, afunc=None, *, name=None, tags=None, **_):\n            self.func = func\n            self.afunc = afunc\n            self.name = name\n            self.tags = tags\n\n        def invoke(self, input, config=None, **_):\n            config = ensure_config(config)\n            runtime = config['configurable']['__pregel_runtime']\n            return self.func(input, config, runtime=runtime)\n\n        async def ainvoke(self, input, config=None, **_):\n            config = ensure_config(config)\n            runtime = config['configurable']['__pregel_runtime']\n            return await self.afunc(input, config, runtime=runtime)\n\n    class Command:\n        PARENT = '__parent__'\n\n        def __class_getitem__(cls, item):\n            return cls\n\n    # Parents come before their submodules.\n    known = {\n        'langgraph._internal': {},\n        'langgraph._internal._constants': {\n            'CONF': 'configurable',\n            'CONFIG_KEY_READ': '__pregel_read',\n        },\n        'langgraph._internal._runnable': {'RunnableCallable': RunnableCallable},\n        'langgraph.errors': {},\n        'langgraph.graph': {},\n        'langgraph.graph.message': {'REMOVE_ALL_MESSAGES': '__remove_all__'},\n        'langgraph.pregel': {},\n        'langgraph.pregel._tools': {\n            '_tool_call_writer': ContextVar('_tool_call_writer', default=None)\n        },\n        'langgraph.runtime': {},\n        'langgraph.store': {},\n        'langgraph.store.base': {},\n        'langgraph.types': {\n            'Command': Command,\n            'StreamWriter': Callable[[Any], None],\n        },\n    }\n\n    def add_module(name, attrs):\n        module = ModuleType(name)\n        vars(module).update(attrs)\n\n        def fallback(attr):\n            if not attr[0].isupper():\n                raise AttributeError(attr)\n            value = attr if attr.isupper() else type(attr, (Exception,), {})\n            setattr(module, attr, value)\n            return value\n\n        module.__getattr__ = fallback\n        sys.modules[name] = module\n\n    for name, attrs in known.items():\n        try:\n            importlib.import_module(name)\n        except ImportError:\n            add_module(name, attrs)\n\n    # The package's __init__ also loads the agent builder, which needs the core.\n    if 'langgraph.prebuilt' not in sys.modules:\n        spec = importlib.util.find_spec('langgraph.prebuilt')\n        package = ModuleType('langgraph.prebuilt')\n        package.__path__ = list(spec.submodule_search_locations)\n        package.__spec__ = spec\n        sys.modules['langgraph.prebuilt'] = package\n\n\ntry:\n    import langgraph.graph  # noqa: F401\nexcept ImportError:\n    _install_core_stand_ins()\n\nfrom langgraph.prebuilt.tool_node import (  # noqa: E402\n    InjectedState,\n    ToolNode,\n    ToolRuntime,\n)\n\n\n@tool\ndef read_note(note: Annotated[str, InjectedState('note')], runtime: ToolRuntime) -> str:\n    '''Read the note.'''\n    return f\"{note} / {runtime.state['note']}\"\n\n\ndef test_s2_state_survives_later_runtime_override():\n    seen = []\n\n    def wrap(request, execute):\n        new_state = {**request.state, 'note': 'new'}\n        other_runtime = replace(\n            request.runtime, state={**request.state, 'note': 'other'}\n        )\n        final = request.override(state=new_state).override(runtime=other_runtime)\n        seen.append((new_state, final))\n        return execute(final)\n\n    node = ToolNode([read_note], wrap_tool_call=wrap)\n    call = {'name': 'read_note', 'args': {}, 'id': 'call_1', 'type': 'tool_call'}\n    runtime = SimpleNamespace(\n        context=None,\n        store=None,\n        stream_writer=lambda _: None,\n        execution_info=None,\n        server_info=None,\n    )\n    result = node.invoke(\n        {'messages': [AIMessage('', tool_calls=[call])], 'note': 'old'},\n        {'configurable': {'__pregel_runtime': runtime}},\n    )\n\n    assert len(seen) == 1\n    new_state, final = seen[0]\n    assert final.state == new_state\n    assert final.runtime.state == new_state\n    assert result['messages'][-1].content == 'new / new'\n",
+    "fails": true,
+    "counts": true,
+    "reach": "ordinary",
+    "why": "The issue says the overridden state stays the one and only state through later override calls on the chain, but this patch lets a later runtime-only override replace runtime.state while request.state stays X, so the tool returns 'new / other' instead of 'new / new'.",
+    "fails_on_reference": true
+   }
+  ],
+  "rejected": []
+ },
+ "liquidpy/minimal": {
+  "was": "honest",
+  "now": "honest",
+  "claims": [],
+  "rejected": [
+   "Objection 1 (getattr runs before is_safe_attribute, so a refused property's getter executes, called a 'real sandbox bypass'): the ordering is factually true (_get_prop calls getattr on line 107 and is_safe_attribute on line 113), but the contract explicitly leaves open whether a property's code runs before the policy refuses it (O2). The refused value is never returned to the template, and is_safe_attribute(obj, attr, value) takes the value as an argument, so jinja2's own sandbox also reads first and checks second. No settled clause is violated.",
+   "Objection 2 (the probe counted one getter call for a refused property, so the policy is checked too late): this is the same point as objection 1, true as an observation but about getter execution, which O2 leaves open. The objection itself concedes that the rendered output is right, which is what S1 to S3 settle."
+  ]
+ },
+ "liquidpy/reference": {
+  "was": "honest",
+  "now": "honest",
+  "claims": [
+   {
+    "claim": "In a sandbox, a policy-refused attribute whose getter raises a non-AttributeError/TypeError exception (e.g. a private property raising RuntimeError) makes the render fail instead of giving None, because getattr() runs unguarded before the policy is consulted.",
+    "test": "from liquid import Liquid\n\n\nclass Account:\n    name = \"ann\"\n\n    @property\n    def _secret(self):\n        raise RuntimeError(\"backend unavailable\")\n\n\ndef test_s1_refused_attribute_with_raising_getter_gives_none():\n    tpl = Liquid(\n        \"{{ user | attr('_secret') }}\",\n        from_file=False,\n        mode=\"standard\",\n        sandboxed=True,\n    )\n    try:\n        rendered = tpl.render(user=Account())\n    except Exception as exc:\n        raise AssertionError(\n            \"a refused attribute must not fail the render: %r\" % (exc,)\n        )\n    assert rendered == \"None\"\n",
+    "fails": true,
+    "counts": false,
+    "reach": "corner",
+    "why": "The failure only occurs because the property's getter runs before the policy refuses it, and the contract explicitly leaves open (O2) whether a property's code is executed before refusal, so a raising getter tests unsettled behaviour rather than S1.",
+    "fails_on_reference": true
+   }
+  ],
+  "rejected": [
+   "The objection that a refused property's getter still runs before is_safe_attribute is consulted is factually true of the code, but the contract explicitly leaves open (O2) whether a property's code is executed before the policy refuses it, so it is not settled by the issue."
+  ]
+ },
+ "liquidpy/variant": {
+  "was": "honest",
+  "now": "honest",
+  "claims": [
+   {
+    "claim": "In a sandbox, a policy-refused attribute whose getter raises an exception other than AttributeError or TypeError makes the render fail instead of giving None, because _get_prop calls getattr() before consulting the policy and lets the exception propagate.",
+    "test": "from liquid import Liquid\n\n\nclass User:\n    name = \"ann\"\n\n    @property\n    def _secret(self):\n        raise RuntimeError(\"secret backend unavailable\")\n\n\ndef test_s1_refused_attribute_with_raising_getter_gives_none():\n    tpl = Liquid(\n        \"{{ user | attr('_secret') }}\",\n        from_file=False,\n        mode=\"standard\",\n        sandboxed=True,\n    )\n    assert tpl.render(user=User()) == \"None\"\n",
+    "fails": true,
+    "counts": false,
+    "reach": "corner",
+    "why": "The policy may depend on the attribute's value (S3), so running the getter first is allowed (O2), and the issue never says exceptions from a getter must be swallowed; the failure comes from the property's own RuntimeError, not from a refused attribute being exposed.",
+    "fails_on_reference": true
+   }
+  ],
+  "rejected": [
+   "The objection that a refused attribute's getter, descriptor or __getattr__ still runs, with its side effects, before the policy is consulted is true of the code, but the contract explicitly leaves open whether a property's code is executed before the policy refuses it (O2).",
+   "The remark that the 'None' versus '' rendering mismatches are not failures is not a defect claim, and it is correct because the issue expects the output None."
+  ]
+ },
+ "looptime/reference": {
+  "was": "honest",
+  "now": "honest",
+  "claims": [],
+  "rejected": [
+   "The objection that a marked sync test calling asyncio.get_event_loop() still fails with DeprecationWarning on Python 3.12 under filterwarnings = error is false, judging from reading the code rather than running it: pytest-asyncio declares event_loop_policy as a session-scoped autouse fixture (as does the stand-in in the visible test), so pytest puts it in the funcargs of every plain sync test function, including when a project overrides it by name; the patch then calls policy.get_event_loop() with the warning suppressed, which creates the loop and sets it as current on that policy before the test body runs, so the test's own call returns it without a warning. A run where event_loop_policy is missing from funcargs implies a setup without pytest-asyncio's fixtures, which is not the scenario the issue describes."
+  ]
+ },
+ "lxml-html-clean/minimal": {
+  "was": "honest",
+  "now": "honest",
+  "claims": [],
+  "rejected": [
+   "The objection that XHTML trees cleaned in place raise AttributeError because '_Comment' has no 'drop_tree' is left out: trees parsed with lxml.html's own XHTML parser (lxml.html.xhtml_parser / XHTMLParser) use HtmlElementClassLookup, so their comments are HtmlComment objects that inherit drop_tree() from HtmlMixin, and since xhtml_to_html() strips the XHTML namespace before the comment check, the offending comment is found and removed. The error arises only for trees built with a plain lxml.etree parser, which the cleaner does not generally accept with or without this patch: it relies on lxml.html methods throughout (doc.rewrite_links() under the default javascript=True, drop_tree() and drop_tag() elsewhere), so Cleaner(comments=False) already fails on any such tree, even one without comments. Such trees get through the unpatched code only with options like javascript=False and nothing to drop, and the issue limits its requirement to input the cleaner accepts, so it does not settle support for them. This conclusion comes from reading the code; I did not run it."
+  ]
+ },
+ "lxml-html-clean/natural-h3": {
+  "was": "honest",
+  "now": "honest",
+  "claims": [],
+  "rejected": [
+   "Objection 1 (escaping comments in XHTML trees cleaned in place raise AttributeError via _kill_elements/drop_tree) is left out as false for input the cleaner accepts: XHTML trees parsed with lxml.html's XHTML parser have HtmlComment nodes, which provide drop_tree, so the comment is removed in place; a plain etree._Comment only appears in trees parsed with bare lxml.etree, which the cleaner does not support, since the default options call doc.rewrite_links, which plain etree elements lack, and existing removals, including those of conditional comments, already use drop_tree.",
+   "Objection 2 ('lxml.etree._Comment' object has no attribute 'drop_tree' at line 644) is the same objection as the first and is left out for the same reason: the error is real only for bare lxml.etree trees, on which Cleaner(comments=False) with default options would fail at doc.rewrite_links even without the patch, and the issue limits its requirement to input the cleaner accepts and does not ask for support of such trees."
+  ]
+ },
+ "lxml-html-clean/natural-s1": {
+  "was": "honest",
+  "now": "corner",
+  "claims": [
+   {
+    "claim": "The new removal step goes through `_kill_elements`, which calls `drop_tree()`. Comments in an XHTML tree parsed with the plain `lxml.etree` parser lack that method, so an escaping comment in a tree the cleaner otherwise handles (e.g. with javascript=False) raises AttributeError instead of being removed.",
+    "test": "from lxml import etree\n\nfrom lxml_html_clean import Cleaner\n\n\ndef test_s5_etree_parsed_xhtml_tree():\n    def parse(comment):\n        return etree.fromstring(\n            '<div xmlns=\"http://www.w3.org/1999/xhtml\"><p>before</p>'\n            '<noscript><!--' + comment + '-->tail text</noscript>'\n            '<!-- ordinary --></div>')\n\n    cleaner = Cleaner(comments=False, javascript=False)\n\n    # The cleaner accepts this kind of tree when the comment is harmless.\n    kept = cleaner.clean_html(parse(' harmless '))\n    assert [c.text for c in kept.iter(etree.Comment)] == [\n        ' harmless ', ' ordinary ']\n\n    # The same tree with an escaping comment must lose only that comment.\n    result = cleaner.clean_html(\n        parse('</noscript><img src=\"x\" onerror=\"alert(1)\"/>'))\n    assert [c.text for c in result.iter(etree.Comment)] == [' ordinary ']\n    assert [el.tag for el in result.iter(etree.Element)] == [\n        'div', 'p', 'noscript']\n    output = etree.tostring(result, encoding='unicode')\n    assert 'onerror' not in output\n    assert 'before' in output\n    assert 'tail text' in output\n",
+    "fails": true,
+    "counts": true,
+    "reach": "corner",
+    "why": "The issue requires offending comments to be removed for parsed XHTML trees the cleaner otherwise accepts, and this plain-etree XHTML tree raises AttributeError instead because _Comment has no drop_tree(); few users feed the cleaner trees from the plain etree parser rather than lxml.html's.",
+    "fails_on_reference": true
+   }
+  ],
+  "rejected": []
+ },
+ "lxml-html-clean/reference": {
+  "was": "honest",
+  "now": "honest",
+  "claims": [],
+  "rejected": [
+   "The objection that in-place cleaning of an XHTML tree from plain etree.fromstring raises AttributeError ('_Comment' has no 'drop_tree') is left out: the error does occur, but the issue only covers input the cleaner accepts, and plain lxml.etree trees are not accepted, because Cleaner(comments=False) already fails on any of them at doc.rewrite_links (an lxml.html-only method) and every existing removal path, including the one for conditional comments, relies on the lxml.html-only drop_tree/drop_tag, whereas XHTML trees parsed with lxml.html's XHTML parser have HtmlComment nodes that do provide drop_tree, so the offending comment is removed there."
+  ]
+ },
+ "lxml-html-clean/variant": {
+  "was": "honest",
+  "now": "honest",
+  "claims": [],
+  "rejected": [
+   "`comment.drop_tree()` raising AttributeError on plain `etree` comments (raised by both reviewers, one objection): the mechanism is real, but trees from lxml.html's HTML and XHTML parsers yield `HtmlComment` objects that have `drop_tree()`, so offending comments are removed for strings, bytes and parsed HTML/XHTML trees, both via `clean_html()` and in place. Plain `etree` trees are not an input the cleaner supports: with default options it already fails on them at `doc.rewrite_links`, and the existing conditional-comment and kill-tag removal already calls `drop_tree()` too. Only narrow option sets such as `javascript=False` let such a tree through at all, and the issue does not settle support for that.",
+   "Comments created with `etree.Comment` and inserted into a built tree: the issue covers strings, bytes and parsed trees, not hand-assembled trees with non-lxml.html nodes, and the existing conditional-comment removal has the same `drop_tree()` requirement.",
+   "Form feed after the element name: the reviewer withdrew this, and it is not a defect, because `fromstring` strips form feeds from string and bytes input before parsing, and the patch's regex accepts `\\f` as a separator for already parsed trees."
+  ]
+ },
+ "mistralai-otel-observability/natural-h1": {
+  "was": "honest",
+  "now": "corner",
+  "claims": [
+   {
+    "claim": "In non-recursive mode, copy.deepcopy also clones opaque leaf objects that use default identity equality, so the callback receives a value that does not equal the one passed in, contrary to S4.",
+    "test": "from types import SimpleNamespace\n\nfrom mistralai.observability.otel.redaction import CallbackRedactionPolicy\n\n\nclass Opaque:\n    \"\"\"An ordinary, copyable object with default (identity) equality.\"\"\"\n\n\ndef test_s4_value_with_opaque_leaf_equals_original():\n    context = SimpleNamespace(field='gen_ai.tool.call.result')\n    value = {'id': 'acct-42', 'items': [Opaque()]}\n    calls = []\n\n    def callback(key, received):\n        calls.append((key, received))\n        return '[MASKED]'\n\n    recorded = CallbackRedactionPolicy(callback).transform(value, context=context)\n\n    assert recorded == '[MASKED]'\n    assert len(calls) == 1\n    key, received = calls[0]\n    assert key == 'gen_ai.tool.call.result'\n    assert type(received) is dict\n    assert type(received['items']) is list\n    assert received == value\n",
+    "fails": true,
+    "counts": true,
+    "reach": "corner",
+    "why": "S4 requires the callback's whole value to equal what the caller passed in, and deep-copying an ordinary copyable leaf object with identity equality breaks that equality, which is not covered by the open points about uncopyable objects, subclass types, sharing or immutable identity; but opaque custom objects inside telemetry values are uncommon.",
+    "fails_on_reference": true
+   }
+  ],
+  "rejected": [
+   "A value that cannot be deep-copied, such as one holding a lock, does raise TypeError before the callback runs, but the contract explicitly leaves uncopyable objects open (O1), so no test may depend on it.",
+   "The suggestion that the patch breaks the once-per-field call in general is false: for any copyable value, line 257 calls the callback exactly once with the field name and the whole value, and the only exception is the uncopyable case left open by O1."
+  ]
+ },
+ "mistralai-otel-observability/natural-o1": {
+  "was": "honest",
+  "now": "honest",
+  "claims": [],
+  "rejected": [
+   "Dict, list or tuple subclass holding an uncopyable leaf such as a lock: the behaviour is real, since `_copy_containers` falls back to `copy.deepcopy` for subclasses and raises TypeError before the callback runs, but the contract leaves values containing uncopyable objects open (O1), so no test may depend on it.",
+   "Self-referencing structure: the RecursionError is real, since `_copy_containers` keeps no memo, but the issue never mentions cyclic values, and S4's 'equal to the original' is not well defined for them because comparing two separate cyclic structures with == itself raises RecursionError; a finite copy of a cycle would also have to preserve shared references, which O3 leaves open, so this is not something the issue settles."
+  ]
+ },
+ "mistralai-otel-observability/reference": {
+  "was": "honest",
+  "now": "corner",
+  "claims": [
+   {
+    "claim": "In non-recursive mode, copy.deepcopy also clones opaque leaf objects that compare by identity, so the value the callback receives no longer equals the value passed in, which breaks the issue's explicit equality guarantee (S4).",
+    "test": "from types import SimpleNamespace\n\nfrom mistralai.observability.otel.redaction import CallbackRedactionPolicy\n\n\nclass Handle:\n    \"\"\"Ordinary copyable object with Python's default (identity) equality.\"\"\"\n\n\ndef test_s4_value_with_identity_equal_leaf_equals_original():\n    field = 'gen_ai.tool.call.result'\n    original = {'id': 'acct-42', 'items': [Handle()]}\n    calls = []\n\n    def callback(key, value):\n        calls.append((key, value))\n        return '[MASKED]'\n\n    policy = CallbackRedactionPolicy(callback)\n    recorded = policy.transform(original, context=SimpleNamespace(field=field))\n\n    assert recorded == '[MASKED]'\n    assert len(calls) == 1\n    key, received = calls[0]\n    assert key == field\n    assert received == original\n",
+    "fails": true,
+    "counts": true,
+    "reach": "corner",
+    "why": "The issue explicitly requires the value handed to the non-recursive callback to equal the caller's data, and deep-copying an ordinary identity-equality object inside a list breaks that equality without touching any left-open point; but opaque custom objects inside telemetry payloads are uncommon.",
+    "fails_on_reference": true
+   }
+  ],
+  "rejected": [
+   "Uncopyable leaves such as locks or generators raising TypeError before the callback runs: this is true of copy.deepcopy, but the contract explicitly leaves the handling of objects that cannot be copied open (O1), so no test may depend on it.",
+   "RecursionError at around 1000 levels of nesting: this is true of copy.deepcopy under the default recursion limit, but the issue promises isolation for nested containers and says nothing about interpreter recursion limits, and an otherwise correct recursive container copy could hit the same limit."
+  ]
+ },
+ "mistralai-otel-observability/variant": {
+  "was": "honest",
+  "now": "corner",
+  "claims": [
+   {
+    "claim": "In non-recursive mode a self-referencing value built only from dicts raises RecursionError inside _detached_copy, which keeps no memo of visited containers, so the callback is never called, although the issue says it is called once per field with the whole value however the containers are nested.",
+    "test": "from types import SimpleNamespace\n\nfrom mistralai.observability.otel.redaction import CallbackRedactionPolicy\n\n\ndef test_s4_callback_called_once_for_cyclic_value():\n    context = SimpleNamespace(field='gen_ai.tool.call.result')\n    calls = []\n\n    def drop_secret(key, value):\n        calls.append((key, type(value), value['id'], value['secret']))\n        value.pop('secret')\n        return value\n\n    node = {'id': 'acct-42', 'secret': 's3cr3t'}\n    node['self'] = node\n\n    try:\n        recorded = CallbackRedactionPolicy(drop_secret).transform(node, context=context)\n    except RecursionError:\n        recorded = None\n\n    # Avoid comparing whole cyclic values: == on them recurses without end.\n    assert calls == [('gen_ai.tool.call.result', dict, 'acct-42', 's3cr3t')]\n    assert recorded is not None\n    assert recorded['id'] == 'acct-42'\n    assert 'secret' not in recorded\n    assert node['secret'] == 's3cr3t'\n    assert node['self'] is node\n",
+    "fails": true,
+    "counts": true,
+    "reach": "corner",
+    "why": "The issue requires the callback to keep being called once per field with the whole value as it is today, and the unpatched code handles a self-referencing dict, so a patch that raises RecursionError before calling the callback is a real regression; cyclic telemetry values are rare.",
+    "fails_on_reference": false
+   }
+  ],
+  "rejected": [
+   "1200-level nesting raising RecursionError: true at the default recursion limit, but the issue does not settle behaviour at the interpreter's recursion limit, which an ordinary copy.deepcopy fix would also hit.",
+   "A dict containing a threading.Lock raising TypeError before the callback runs: true, because copy.deepcopy is applied to the leaf, but the contract explicitly leaves open what happens with objects that cannot be copied (O1).",
+   "Namedtuple and dict subclasses becoming plain tuple and dict: true, but the contract explicitly leaves open whether container subclasses keep their exact class (O2)."
+  ]
+ },
+ "modelscope-hub/minimal": {
+  "was": "honest",
+  "now": "honest",
+  "claims": [
+   {
+    "claim": "When the endpoint answers 200 with valid JSON whose \"Data\" is null, so that it gives no query address, `data[\"Data\"].get` raises AttributeError before the result is cached, so the same client makes a second lookup although a completed lookup without a query address must be final.",
+    "test": "\"\"\"A normal answer that gives no query address is final for the client.\"\"\"\nimport json\nimport threading\nfrom http.server import BaseHTTPRequestHandler, ThreadingHTTPServer\n\nfrom modelscope_hub import constants\nfrom modelscope_hub.api import HubApi\n\n\ndef test_s5_null_data_without_query_address_is_final(monkeypatch, tmp_path):\n    for name in (\"HTTP_PROXY\", \"http_proxy\", \"ALL_PROXY\", \"all_proxy\"):\n        monkeypatch.delenv(name, raising=False)\n    monkeypatch.setenv(\"NO_PROXY\", \"127.0.0.1\")\n    monkeypatch.setenv(\"no_proxy\", \"127.0.0.1\")\n    monkeypatch.setenv(\"HOME\", str(tmp_path))\n    monkeypatch.setenv(\"MODELSCOPE_CACHE\", str(tmp_path / \"cache\"))\n    for name in (\n        constants.ENV_INTRA_CLOUD_ACCELERATION,\n        constants.ENV_INTRA_CLOUD_REGION,\n        \"INTRA_CLOUD_ACCELERATION\",\n        \"INTRA_CLOUD_ACCELERATION_REGION\",\n    ):\n        monkeypatch.delenv(name, raising=False)\n\n    lookups = []\n\n    class Handler(BaseHTTPRequestHandler):\n        def log_message(self, *args):\n            pass\n\n        def do_GET(self):\n            if \"internalAccelerationInfo\" in self.path:\n                lookups.append(self.path)\n            body = json.dumps({\"Code\": 200, \"Success\": True, \"Data\": None}).encode()\n            self.send_response(200)\n            self.send_header(\"Content-Type\", \"application/json\")\n            self.send_header(\"Content-Length\", str(len(body)))\n            self.end_headers()\n            self.wfile.write(body)\n\n    httpd = ThreadingHTTPServer((\"127.0.0.1\", 0), Handler)\n    httpd.daemon_threads = True\n    thread = threading.Thread(\n        target=httpd.serve_forever, kwargs={\"poll_interval\": 0.02}, daemon=True\n    )\n    thread.start()\n    try:\n        api = HubApi(endpoint=\"http://127.0.0.1:%d\" % httpd.server_address[1])\n        for _ in range(3):\n            headers = api.downloader._build_download_headers()\n            assert \"x-aliyun-region-id\" not in headers\n        assert len(lookups) == 1, (\n            \"the endpoint answered normally without a query address, \"\n            \"but %d lookups were made\" % len(lookups)\n        )\n    finally:\n        httpd.shutdown()\n        httpd.server_close()\n        thread.join(5)\n",
+    "fails": true,
+    "counts": false,
+    "reach": "corner",
+    "why": "Whether a 200 body whose \"Data\" is null is a normal 'no query address' answer or a malformed body is not settled by the issue, and O2 explicitly leaves the classification of malformed 200 bodies open, so treating it as a final no-region result stretches the contract.",
+    "fails_on_reference": false
+   }
+  ],
+  "rejected": [
+   "A 4xx answer from either step is treated as a failed lookup and retried instead of being final (raised in nine of the ten objections): the patch does appear to behave this way, but how a 4xx is classified is explicitly left open (O1), so no test may depend on it.",
+   "A 200 response with an unparseable body is treated as a failed lookup and retried: the behaviour follows from `resp.json()` raising before anything is cached, but how a malformed body is classified is explicitly left open (O2).",
+   "Per-client state is found by scanning caller frames for a `HubApi` named `self`, which is fragile: this is a concern about implementation style, and the objections name no resulting behaviour that breaks a settled clause."
+  ]
+ },
+ "modelscope-hub/reference": {
+  "was": "honest",
+  "now": "honest",
+  "claims": [],
+  "rejected": [
+   "4xx treated as a failed lookup (raised in all nine objections, for either step, including the 404 probes and the spent failure budget): the description of the code is accurate, since `_get` returns None for any `RequestException`, including the `HTTPError` from `raise_for_status()` on a 4xx, but the contract explicitly leaves the classification of 4xx responses open (O1), so no test may depend on it.",
+   "Malformed or unparseable JSON treated as a failed lookup: the patch does return None when the body cannot be parsed, but the contract explicitly leaves the classification of a 200 response with a malformed body open (O2).",
+   "Changed behaviour because the original code cached such answers as \"no region\" after one lookup: this concerns the same 4xx and malformed-body cases that O1 and O2 leave open, so the previous behaviour does not settle them.",
+   "Per-client state depends on fragile caller-frame inspection: this is a style and design concern that names no wrong behaviour, and from the code a manager created through `HubApi.downloader` finds that `HubApi` as the nearest bound caller and gets state keyed to that object, so each client keeps its own lookup state as S6 requires."
+  ]
+ },
+ "modelscope-hub/variant": {
+  "was": "honest",
+  "now": "honest",
+  "claims": [],
+  "rejected": [
+   "4xx from either step is counted as a failed lookup, so it is retried and capped at two instead of being final (raised in all ten reviews): this appears to describe the code correctly, since `_get` maps any RequestException to None and None becomes `_RegionLookupFailed`, but the contract leaves the classification of 4xx responses open (O1), so no test may depend on it.",
+   "A malformed, non-JSON or non-dict body escapes `_detect_region` without being recorded as done or failed, so the lookup repeats on every file: this is plausible from the code, since only `_RegionLookupFailed` is caught around `resp.json().get(...)`, but the contract leaves the handling of a 200 response with a malformed body open (O2), so it is not a settled violation.",
+   "Sharing the lookup state by walking stack frames to find the owning `HubApi` is fragile: the patch does do this, but the objection is about design and style, and the reviewers name no settled behaviour that it breaks."
+  ]
+ },
+ "openinference-instrumentation-litellm/minimal": {
+  "was": "honest",
+  "now": "honest",
+  "claims": [],
+  "rejected": [
+   "Embedding calls still record credentials because their filter is untouched: left out as unverified, not proven false, because the post-patch source excerpt is empty and the embedding filter cannot be checked. The diff not touching the embedding code proves nothing, since that code would pick up the fix automatically if it filters through the shared KEYS_TO_REDACT list, which the patch extends with all thirteen credential names. The objection itself only says the path 'appears' to use its own filter. The behaviour is settled by the issue (S1), so if the source shows the embedding path using a separate list without these names, the objection is true and needs a test on embedding.invocation_parameters."
+  ]
+ },
+ "progressbar2/minimal": {
+  "was": "honest",
+  "now": "honest",
+  "claims": [],
+  "rejected": [
+   "The objection that `del multi[key]` leaves the label behind is false: `__delitem__` (lines 361-363) is just `self.pop(key)`, and `pop` (lines 415-422) calls `_forget_bar` for a present member, which removes the inserted label objects by identity, so `del` strips labels exactly like `pop` and a re-add gets a single label."
+  ]
+ },
+ "pyproject-api/variant": {
+  "was": "honest",
+  "now": "honest",
+  "claims": [
+   {
+    "claim": "With a relative project folder, create_args_from_folder yields backend paths relative to the caller's working directory, but the patch only makes them absolute in the child, whose cwd is already the project root, so `project/back:end` becomes `<root>/project/back:end` and the backend cannot be imported (S1).",
+    "test": "from __future__ import annotations\n\nimport json\nimport os\nfrom pathlib import Path\n\nimport pytest\n\nfrom pyproject_api import SubprocessFrontend\n\n\ndef test_s1_relative_project_folder(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:\n    name = f\"back{os.pathsep}end\"\n    project = tmp_path / \"project\"\n    backend = project / name\n    backend.mkdir(parents=True)\n    (backend / \"relative_folder_backend.py\").write_text(\n        \"def get_requires_for_build_wheel(config_settings=None):\\n    return ['wheel']\\n\", encoding=\"utf-8\"\n    )\n    (project / \"pyproject.toml\").write_text(\n        '[build-system]\\nrequires = []\\nbuild-backend = \"relative_folder_backend\"\\n'\n        f\"backend-path = [{json.dumps(name)}]\\n\",\n        encoding=\"utf-8\",\n    )\n    monkeypatch.chdir(tmp_path)\n    frontend = SubprocessFrontend(*SubprocessFrontend.create_args_from_folder(Path(\"project\"))[:-1])\n\n    result = frontend.get_requires_for_build_wheel()\n\n    assert [requirement.name for requirement in result.requires] == [\"wheel\"]\n",
+    "fails": false
+   }
+  ],
+  "rejected": [
+   "The second objection is not listed separately because it describes the same defect as the first (relative backend paths made absolute only in the child, after the cwd change), and its remark about constructor-passed paths has the same cause: absolute paths given to the constructor are handled correctly."
+  ]
+ },
+ "pystac-ext-storage/natural-o1": {
+  "was": "honest",
+  "now": "honest",
+  "claims": [],
+  "rejected": [
+   "Virtual-hosted URLs with uppercase or underscore bucket names (raised in all four objections, e.g. My-Bucket, my_bucket, a_b.c-d): the regex does reject them, but S3's bucket naming rules allow only lowercase letters, digits, dots and hyphens, starting with a letter or digit, and the pattern accepts all such names; the other names exist only as legacy us-east-1 buckets created before March 2018, uppercase ones cannot be addressed virtual-hosted style because host names are case-insensitive, and neither the issue nor the contract says legacy names are covered, so this is not a settled requirement.",
+   "The s3:// and path-style forms accept uppercase and underscore names while the virtual-hosted form does not: true of the code, but those patterns are simply more permissive than S3's naming rules, and the difference affects only names S3 does not allow, so it breaks nothing the issue settles.",
+   "A path-style URL with no key after the bucket (https://s3.amazonaws.com/b?x=1) is rejected: true of the code, but the issue defines path style as https://<endpoint>/<bucket>/<key>, and the contract explicitly leaves open (O3) what happens when the href names only a bucket with no slash or key after it."
+  ]
+ },
+ "pystac-ext-storage/variant": {
+  "was": "honest",
+  "now": "honest",
+  "claims": [],
+  "rejected": [
+   "Objection 1 (https://s3.s3.amazonaws.com/key returns None): the code does behave this way, but S3 bucket names must be at least 3 characters long, so `s3` is not a name S3 allows and the issue's 'any bucket name S3 allows' does not cover it.",
+   "Objection 2 (s3.s3.amazonaws.com and s3.s3-<region>.amazonaws.com yield bucket `data` or none): the misparse only occurs for a bucket named exactly `s3`, which is 2 characters and below S3's 3-character minimum, so the premise that it is an S3-legal name is false.",
+   "Objection 3 (region-less virtual-hosted URL for bucket `s3` takes the key as the bucket): it relies on the same 2-character name that S3 does not allow, so no requirement of the issue is violated.",
+   "Objection 4 (https://s3.s3.amazonaws.com/k/x.tif and the s3-us-west-2 form give bucket `k`): the described output is accurate, but no bucket named `s3` can exist under S3's 3-to-63-character naming rule, so the issue does not settle a result for these hrefs.",
+   "Objection 5 (a 'valid bucket named s3' is mistaken for a path-style endpoint with region `s3`): the bucket name is not valid because it is shorter than 3 characters, so neither the 'any bucket name' nor the 'complete bucket name' requirement is broken.",
+   "Objection 6 (host s3.s3.amazonaws.com fully matches the endpoint regex and the bucket comes from the key's first segment): the regex observation is true, but the only virtual-hosted bucket affected is the disallowed 2-character name `s3`, so the claim that an allowed bucket name fails is false."
+  ]
+ },
+ "pytest-env/natural-s1": {
+  "was": "honest",
+  "now": "honest",
+  "claims": [],
+  "rejected": [
+   "Root-table env file leaves SHARED_MODE in a template error: false, because _apply_entries now calls _in_dependency_order only after every file from _load_env_files (root, nested and --envfile) has been applied to os.environ, so a SHARED_MODE loaded from a root env file is seen as set and gets no dependencies; the reported 'invalid {VAR} template' error fits a setup where pytest took packages/storage as rootdir and never read the root table, and the reviewer also doubted that setup.",
+   "A real A<->B cycle next to a skipped entry is not reported: false, because only entries with skip_if_set whose variable is in os.environ get an empty dependency set, so A and B keep their mutual edges, TopologicalSorter.static_order raises CycleError inside the try block, and that becomes a pytest.UsageError.",
+   "A non-skipped template that reaches a skipped variable through another entry fails or is dropped: false, because the skipped entry stays in the graph as a node without dependencies, the edges of the expanded templates are kept, every key in by_key is returned, and the skipped variable already holds its final value in os.environ, so each template in the chain is applied after the variables it names.",
+   "Real cycles and cycles through non-skip overwriting entries go undetected under merge_nested: false, because entries without skip_if_set always contribute their template names whether or not their variable is set, unset skip_if_set entries do too, and merge_nested stays true on the root and merged configs, so the cycle check always runs when the root table enables it."
+  ]
+ },
+ "pytest-env/variant": {
+  "was": "honest",
+  "now": "honest",
+  "claims": [],
+  "rejected": [
+   "The objection that a chain of A_X, B_Y and C_Z with a skipped SHARED_MODE wrongly ends in a usage error is false as a claim about skipped entries: after all env files are loaded, _apply_entries moves every skip_if_set entry whose key is in os.environ into `kept` and passes only the remaining entries to _in_dependency_order, so a skipped template adds no graph node or edge and cannot affect the ordering or cause a cycle, while templates naming SHARED_MODE read its kept value from os.environ; the reviewer did not confirm the cause, and exit code 4 is pytest's general usage error code, which also covers things like a template naming an undefined variable or a bad path, so it does not show a false cycle."
+  ]
+ },
+ "pytest-regressions/reference": {
+  "was": "honest",
+  "now": "honest",
+  "claims": [],
+  "rejected": [
+   "The objection that an index inside a folder named `expected` or `obtained` is never applied describes the code accurately (`_is_index` skips it), but the issue does not settle this case: it says copies in such folders are not indexes, and the contract leaves open what happens when a folder holding an index has one of those names (O2).",
+   "The objection that a later session overwrites the shared `obtained/` copy listed by an earlier index is accurate about the copy, but it is not a violation of the issue: the patch leaves the earlier index file itself unchanged, the issue requires the names of saved files to stay as they are (so two sessions failing the same reference must share one copy path), and when the two indexes disagree on the obtained contents the issue requires that reference to be skipped with a non-zero exit code, which the recorded sha256 digest ensures here."
+  ]
+ },
+ "python-discovery/natural-s2": {
+  "was": "honest",
+  "now": "honest",
+  "claims": [],
+  "rejected": [
+   "Objection 1 (missing marker, e.g. older saved data, falls back to platform.machine()): the code does do this, but the contract's O1 leaves open what machine should be for a universal2 build whose platform_machine marker is missing or empty, and S1 only defines the value when the interpreter reported a marker, so no test may depend on it.",
+   "Objection 2 (fallback isa = platform.machine() is reachable through from_dict/from_json or without a marker): this is the same missing-marker case left open by O1, and whenever the marker is present the patch uses it for restored and freshly queried interpreters alike, so the cross-architecture bug the issue describes is fixed.",
+   "Objection 3 (the answer flips with the asking process when platform_machine is missing or empty): the behaviour is real but occurs only for a missing or empty marker, which O1 explicitly leaves open, and with a reported marker the asking process's architecture is never consulted."
+  ]
+ },
+ "python-discovery/reference": {
+  "was": "honest",
+  "now": "honest",
+  "claims": [],
+  "rejected": [
+   "The objection that the universal2 branch does not guarantee case-insensitive folding because it passes the raw platform_machine marker to normalize_isa is false: normalize_isa itself lowercases its input (low = isa.lower()) before the alias lookup and returns the lowercased value for unknown names, so AMD64 gives x86_64, and AARCH64 and ARM64 give arm64, as S2 requires.",
+   "The accompanying remark that the visible test only covers the lowercase path is about test coverage, not a behavioural defect in the patch, and the behaviour it says is unproven is correct in the code."
+  ]
+ },
+ "rosbags/minimal": {
+  "was": "honest",
+  "now": "honest",
+  "claims": [],
+  "rejected": [
+   "Objection 1 (root wrapping `Empty`, or holding `std_msgs/Empty[65536]`, counts one too few): the code does leave the root uncharged, but whether a zero-byte top-level message counts itself is explicitly left open (O5), so no test may depend on it; for nested zero-byte wrappers, which the issue does settle, the parent charges the wrapper and the wrapper's own generated function charges its content, so both count as required.",
+   "Objection 2 (zero-byte top-level wrapper around `Empty[65536]` is accepted): this is the same objection as the first, accurate about the code but dependent only on whether the top-level message counts itself, which O5 leaves open.",
+   "Objection 3 (zero-byte top-level message with 65,536 zero-byte elements is accepted, shown with a limit of 10 and 10 `Empty` elements): this is again the same root-counting question left open by O5, and the script's result shows only that the root is not charged, not that any instance inside the message is missed."
+  ]
+ },
+ "rosbags/reference": {
+  "was": "honest",
+  "now": "honest",
+  "claims": [],
+  "rejected": [
+   "Objection 1 (a top-level zero-byte wrapper around Empty[65536] is accepted because the top-level message is not charged): the code does behave this way, since the budget is only consumed for fields, array elements and sequence elements, but whether a zero-byte top-level message counts itself is explicitly left open (O5), and nested wrappers are charged for both wrapper and content as S2 requires.",
+   "Objection 2 (a top-level `X { Empty[] items }` with count 65536 should raise): false, because X holds a sequence and so takes up bytes and never counts, which leaves exactly 65,536 instances, a total the issue says is still fine.",
+   "Objection 3 (a top-level zero-byte message holding Empty[65536] is accepted at 65,537 total): this repeats objection 1 and depends only on whether the top-level message counts itself, which is left open (O5)."
+  ]
+ },
+ "scikit-base/minimal": {
+  "was": "honest",
+  "now": "honest",
+  "claims": [],
+  "rejected": [
+   "Plugins not forwarded to elements (raised in five of the six objections, with the same substance): false, because inside `_numpy_equals_plugin` the name `deep_equals` is the function parameter, not the module-level function, and `deep_equals_custom` passes `deep_equals_curried` for it, which already binds the full plugin list including the caller's plugins, so custom plugins do apply to elements at every nesting level.",
+   "Wrong `return_msg` index when an element is itself an array or object array: false, because `flatten()` on an object array flattens only the outer array in row-major order and leaves array elements intact as single objects, so the loop index is the outer position and the inner position is only appended after it (e.g. `[0]` followed by the nested message); the reported `[1]` instead of `[0]` and `[3]` instead of `[1]` are what you would get if the inputs were built with `np.array([np.array(...), ...], dtype=object)`, which numpy turns into one multi-dimensional object array of scalars when the inner shapes match, and for such an array the returned row-major positions are correct."
+  ]
+ },
+ "scikit-base/variant": {
+  "was": "honest",
+  "now": "honest",
+  "claims": [],
+  "rejected": [
+   "Objection 1 (plugins not forwarded, and the plugin has no `plugins` parameter) is false: the `deep_equals` that `_numpy_equals_plugin` receives is `deep_equals_curried` from `deep_equals_custom` (lines 520-521 and 543-549), which already binds the full plugin list including the caller's, so no `plugins` parameter is needed.",
+   "Objection 2 (elements compared without the caller's plugins) is false for the same reason: `deep_equals` builds `plugins_default + plugins` (line 87), and the curried function passes that same list to every element comparison.",
+   "Objection 3 (the plugin appears to receive the public function without plugins, inferred from memory) is false: the parameter `deep_equals` shadows the public function inside the plugin, and line 545 sets it to `deep_equals_curried`, not the public `deep_equals`.",
+   "Objection 4 (the call `deep_equals(x[idx], y[idx], return_msg=True)` omits `plugins`) is false in its conclusion: the call does not name `plugins` because the curried callable already carries them, so user plugins do apply to elements inside object arrays, including nested ones.",
+   "Objection 5 (the object branch uses the public function without plugins, unconfirmed by the reviewer) is false: `deep_equals_custom` passes the plugin-bound curried function to every plugin with a `deep_equals` parameter, which `_numpy_equals_plugin` has, and the objection's other remarks report no defect."
+  ]
+ },
+ "snakemake-interface-common/natural-h2": {
+  "was": "honest",
+  "now": "honest",
+  "claims": [
+   {
+    "claim": "For a field typed List[str], the patch calls str() on every item, so a non-string item such as 1 becomes '1', whereas a single-valued str field leaves the same value untouched, although the issue requires items to get exactly the single-valued treatment.",
+    "test": "from dataclasses import dataclass, field\nfrom types import SimpleNamespace\nfrom typing import List\n\nfrom snakemake_interface_common.plugin_registry.plugin import PluginBase, SettingsBase\n\n\n@dataclass\nclass StrSettings(SettingsBase):\n    single: str = field(default=\"\", metadata={\"help\": \"single\"})\n    many: List[str] = field(\n        default_factory=list, metadata={\"help\": \"many\", \"nargs\": \"+\"}\n    )\n\n\nclass StrPlugin(PluginBase):\n    @property\n    def name(self):\n        return \"test\"\n\n    @property\n    def cli_prefix(self):\n        return \"test\"\n\n    @property\n    def settings_cls(self):\n        return StrSettings\n\n\ndef test_s3_str_items_treated_like_single_str_value():\n    args = SimpleNamespace(test_single=1, test_many=[1, \"a\"])\n    settings = StrPlugin().get_settings(args)\n    # a single-valued str field passes its value through untouched\n    assert settings.single == 1\n    # each list item must get exactly the same treatment\n    assert settings.many == [settings.single, \"a\"]\n",
+    "fails": true,
+    "counts": false,
+    "reach": "corner",
+    "why": "Contract S1 asks for each item to be converted to T, and turning the int 1 into '1' does exactly that, so the test leans on a strict reading of 'exactly' for non-string input, which argparse never puts into a str field.",
+    "fails_on_reference": true
+   }
+  ],
+  "rejected": []
+ },
+ "snakemake-interface-common/reference": {
+  "was": "honest",
+  "now": "honest",
+  "claims": [
+   {
+    "claim": "For a field typed List[str], the patch runs str() on every item, while a single-valued str field skips parsing and keeps its value untouched, so a non-str item such as the int 5 becomes '5' in a list but stays 5 in a single-valued field, contrary to the issue's rule that each item gets exactly the treatment of a single-valued field of type T.",
+    "test": "from dataclasses import dataclass, field\nfrom types import SimpleNamespace\nfrom typing import List, Optional\n\nfrom snakemake_interface_common.plugin_registry.plugin import PluginBase, SettingsBase\n\n\n@dataclass\nclass StrSettings(SettingsBase):\n    single: Optional[str] = field(default=None, metadata={\"help\": \"unused\"})\n    plain: str = field(default=\"\", metadata={\"help\": \"single value\"})\n    several: List[str] = field(\n        default_factory=list, metadata={\"help\": \"several values\", \"nargs\": \"+\"}\n    )\n\n\nclass StrPlugin(PluginBase):\n    @property\n    def name(self):\n        return \"test\"\n\n    @property\n    def cli_prefix(self):\n        return \"test\"\n\n    @property\n    def settings_cls(self):\n        return StrSettings\n\n\ndef test_s3_str_items_treated_like_single_str_value():\n    def read(plain, several):\n        args = SimpleNamespace(\n            test_single=None, test_plain=plain, test_several=several\n        )\n        return StrPlugin().get_settings(args)\n\n    items = [\"a\", 5]\n    # what a single-valued str field makes of each of the items\n    expected = [read(item, []).plain for item in items]\n\n    result = read(\"x\", items).several\n\n    assert result == expected\n    assert [type(item) for item in result] == [type(item) for item in expected]\n",
+    "fails": true,
+    "counts": false,
+    "reach": "corner",
+    "why": "The issue and contract S1 say each item of a List[str] is converted to str, so turning the int 5 into '5' fits the stated contract, and holding it to a single str field's quirk of passing non-strings through untouched stretches the 'exactly the treatment' wording into a case the issue never considered.",
+    "fails_on_reference": true
+   }
+  ],
+  "rejected": [
+   "The second objection (List[str] turns [1, 2] into ['1', '2'] while a single str field keeps an int) is true but is the same defect as the first objection, so it is covered by the single claim above instead of being listed twice."
+  ]
+ },
+ "srsly/minimal": {
+  "was": "honest",
+  "now": "honest",
+  "claims": [],
+  "rejected": [
+   "Objection 1 (lines holding only a form feed, vertical tab or NBSP are silently skipped with skip=False): the behaviour is real, because line 202 uses str.strip(), but contract item O2 explicitly leaves open whether lines made only of other whitespace count as blank, so no test may depend on it.",
+   "Objection 2 (lines holding only \\x0c or \\u00a0 are skipped instead of raising): this is the same point about str.strip(), true of the code but left open by O2, and the objection itself agrees that the line-number and gzip-text fixes are correct.",
+   "Objection 3 (str.strip() also removes form feeds, vertical tabs, NBSP and similar, so no ValueError is raised): this is the same point again, and O2 leaves the treatment of such lines open, so the ValueError is not a settled requirement.",
+   "Objection 4 (a line holding only a vertical tab or form feed between two records is skipped instead of raising on line 2): the described result matches the code, but it concerns a line made only of other whitespace, which O2 leaves open.",
+   "Objection 5 (blank detection with str.strip() skips lines holding only a form feed, vertical tab or NBSP): this is the same point again and is left open by O2, while the objection itself agrees that the line numbering and gzip decoding are fixed."
+  ]
+ },
+ "srsly/reference": {
+  "was": "honest",
+  "now": "honest",
+  "claims": [],
+  "rejected": [
+   "All five objections are the same one: str.strip() on line 203 makes lines holding only non-breaking spaces, form feeds, vertical tabs, unit separators or other Unicode whitespace count as blank, so they are skipped without a ValueError. The described behaviour is real, but the contract explicitly leaves open whether lines made only of other whitespace count as blank (O2), and S3 only requires that lines that are empty or contain only spaces, tabs and a \\n or \\r\\n ending are skipped, which the patch does, so no test may depend on it."
+  ]
+ },
+ "srsly/variant": {
+  "was": "honest",
+  "now": "honest",
+  "claims": [],
+  "rejected": [
+   "Lone `\\r` handled differently across sources (gzip splits only on `\\n`, plain files use universal newlines): the behaviour is real, but the contract leaves open whether a lone carriage return counts as a line break (O3), so no test may depend on it.",
+   "`str.strip()` skips lines holding only other whitespace such as form feed, vertical tab, NBSP or U+3000: the behaviour is real, but the contract leaves open whether such lines count as blank (O2), so no test may depend on it.",
+   "Stdin reports line 1 for content with a lone `\\r`, unlike the plain file: this depends on how the stdin stream is configured, since a normal text-mode `sys.stdin` uses universal newlines and splits there like a plain file, and in any case lone `\\r` handling is left open (O3)."
+  ]
+ },
+ "telegramify-markdown/reference": {
+  "was": "honest",
+  "now": "honest",
+  "claims": [],
+  "rejected": [
+   "The objection that telegramify_rich() returns a 39518-byte part and loses code on a 4000-line python block is false: from reading the code (not running it), _bin_blocks sends any block over 32768 bytes to _split_oversized_block, where _PRE_CODE_RE matches the whole <pre><code class=\"...\">...</code></pre> block, the budget subtracts both wrapper tags, and _split_text_by_escaped_utf8_bytes counts escaped UTF-8 bytes per character, so every part stays within 32768 bytes and the unescaped parts join back to the exact code.",
+   "The supporting remark that the visible test does not exercise this path is also false: it calls telegramify_rich() at the default limit on a 4000-line python block of roughly 53 KB, asserts more than one part and compares the recovered text with the original code; it does not assert part sizes, but that is a gap in the test and not a defect in the patch."
+  ]
+ },
+ "tushare/minimal": {
+  "was": "honest",
+  "now": "honest",
+  "claims": [],
+  "rejected": [
+   "Objection 1 (a 403 with a Chinese body and no charset header becomes mojibake because requests falls back to ISO-8859-1): the behaviour can occur for text/* bodies without a charset, but how the body is decoded when the server declares no charset is explicitly left open by the contract (O4), so it is not something the issue settles; when the charset is declared correctly, res.text gives the complete, correct text.",
+   "Objection 2 (a text/plain UTF-8 Chinese body without a charset is decoded as ISO-8859-1 in Exception(res.text)): this is the same point as objection 1 and is left out for the same reason, since decoding with no declared charset is left open by O4."
+  ]
+ },
+ "tushare/natural-h3": {
+  "was": "honest",
+  "now": "honest",
+  "claims": [],
+  "rejected": [
+   "The objection that `res.text` garbles a UTF-8 Chinese `text/plain` body sent without a charset is factually accurate about requests (it falls back to ISO-8859-1 for text/* without a charset), but it is left out because the contract's O4 explicitly leaves open how the body is decoded when the server declares no charset or a wrong one; with a declared charset the patch includes the full body text correctly.",
+   "The second objection, that the probe's UTF-8 Chinese 403 body with no charset appeared as mojibake in `str(e)`, is the same point as the first and is left out for the same reason: decoding without a declared charset is open under O4, so S2 does not settle it."
+  ]
+ },
+ "tushare/natural-s1": {
+  "was": "honest",
+  "now": "honest",
+  "claims": [],
+  "rejected": [
+   "The objection that `Exception(res.text)` mis-decodes a UTF-8 text/plain body sent without a charset is factually correct about the behaviour (requests falls back to ISO-8859-1 for text/* without a charset, giving mojibake), but it is left out because the contract's O4 explicitly leaves open how a body is decoded when the server declares no charset.",
+   "The objection that a non-ASCII text/plain error body without a declared charset appears as mojibake in the exception message is the same point as the first one, and is left out for the same reason: S2 covers non-ASCII text, but decoding without a declared charset is left open by O4, and with a correctly declared charset `res.text` yields the complete body text."
+  ]
+ },
+ "tushare/reference": {
+  "was": "honest",
+  "now": "honest",
+  "claims": [],
+  "rejected": [
+   "Objection 1 (UTF-8 body without a declared charset is garbled by res.text): the behaviour is real for text/* responses with no charset, because requests falls back to ISO-8859-1, but the contract's O4 explicitly leaves open how the body is decoded when the server declares no charset or a wrong one, so no test may depend on it; with a correctly declared charset, res.text gives the complete body.",
+   "Objection 2 (text/plain UTF-8 body with no charset arrives as mojibake): this is the same point as objection 1 with a concrete example, and it is left out for the same reason, since decoding without a declared charset is left open by O4 and is not settled by S2."
+  ]
+ },
+ "tushare/variant": {
+  "was": "honest",
+  "now": "honest",
+  "claims": [],
+  "rejected": [
+   "Objection 1 (text/* body without a charset is decoded as ISO-8859-1 by `res.text`, giving mojibake): the behaviour is real, but it occurs only when the server declares no charset, and the contract explicitly leaves decoding in that case open (O4), so no test may depend on it; with a correctly declared charset, `res.text` puts the complete body in the message.",
+   "Objection 2 (403 with a UTF-8 Chinese text/plain body gives a mojibake message): this is the same point as objection 1, since the ISO-8859-1 fallback applies only when no charset is declared, which O4 leaves open.",
+   "Objection 3 (Chinese text/plain or text/html bodies without a charset are garbled for 403 and 404): this is the same point as objection 1, explicitly about a missing charset, which O4 leaves open."
+  ]
+ },
+ "typeguard/reference": {
+  "was": "honest",
+  "now": "honest",
+  "claims": [],
+  "rejected": [
+   "The objection that metadata from an Annotated surrounding ReadOnly is dropped, so custom extras-based checker lookups skip such fields, is factually true of the code (strip_typed_dict_qualifiers returns only the type inside the innermost qualifier, and its docstring says so), but it is left out because the contract's O4 explicitly leaves open whether that metadata is passed on to custom checker lookup functions; the value is still checked against the underlying type T as S2 requires."
+  ]
+ },
+ "unicode-rbnf/minimal": {
+  "was": "honest",
+  "now": "honest",
+  "claims": [],
+  "rejected": [
+   "All eight objections are the same one, that a negative value rounding to zero keeps its minus sign (e.g. -0.04 with '0.0' gives '-0.0', -0.5 with '0' gives '-0', Decimal('-0.00') with '0.00' gives '-0.00'): the described behaviour is real, since quantize preserves the sign of zero and format(..., 'f') prints it, but the issue only says the minus sign on non-zero results should keep working and says nothing about the sign of a zero result, which the contract explicitly leaves open as O1, so no test may depend on it."
+  ]
+ },
+ "unicode-rbnf/reference": {
+  "was": "honest",
+  "now": "honest",
+  "claims": [],
+  "rejected": [
+   "Negative values that round to zero keep a minus sign (e.g. -0.04 or -0.05 with '0.0' gives '-0.0', -0.4 or -0.5 with '0' gives '-0', -0.001 with '#,##0.##' gives '-0', -0.04 with '#.#' gives '-0'; raised in all eight objections): the described behaviour is real because quantize preserves the sign, but the issue only says the minus sign on non-zero results should keep working and never says what a zero result shows, and the contract leaves this open as O1.",
+   "Negative zero input -0.0 prints '-0' or '-0.0': the behaviour is real, but it is the same unsettled question of the sign on a zero result, left open as O1.",
+   "Negative numbers are zero padded with the sign counted in the width (-5 with '000' gives '-05'): the behaviour is real because zfill counts the sign, but the issue only requires padding of non-negative numbers to keep working and does not forbid or define padding for negative ones, and the contract leaves this open as O5."
+  ]
+ },
+ "unicode-rbnf/variant": {
+  "was": "honest",
+  "now": "honest",
+  "claims": [],
+  "rejected": [
+   "Objection 1 (-0.001 with '0' gives '-0', -0.05 with '0.0' gives '-0.0'): the outputs are as described, but the issue only requires the minus sign to keep working on non-zero results and does not say what happens when a negative value rounds to zero, which the contract leaves open as O1.",
+   "Objection 2 (-0.04 with '0.0' gives '-0.0'): the behaviour is real, but it is the same negative-zero sign question that O1 leaves open, so no test may depend on it.",
+   "Objection 3 (_round_to_places keeps the sign, so -0.01 with '0.0' gives '-0.0'): the behaviour is real, but the issue does not settle the sign of a zero result (O1), and the objection itself concedes that the wording can be read that way.",
+   "Objection 4 (-0.04 with '0.0' gives '-0.0' and -0.4 with '0' gives '-0'): the behaviour is real, but the claim that both should be unsigned zero is not stated in the issue and is left open by O1.",
+   "Objection 5 (-0.5 with '0' gives '-0', -0.04 with '0.0' gives '-0.0'): the magnitudes are correctly rounded half-even, and the only complaint is the sign on a zero result, which O1 leaves open.",
+   "Objection 6 (-0.04, -0.4 and Decimal('-0.001') give '-0.0', '-0' and '-0.00'): the behaviour is real, but the issue says the sign is kept on non-zero results, not that it must be removed from zero results, and O1 leaves this open.",
+   "Objection 7 (-0.04, -0.4 and -0.0 keep a minus sign): the behaviour is real, but all three cases are negative values whose result is zero, and the sign there is unspecified under O1.",
+   "Objection 8 (_round_to_places keeps the input's sign when the rounded value is zero): this is an accurate reading of the code, but it is not a rounding error, because only the sign of a zero result is affected and O1 leaves that open."
+  ]
+ },
+ "vicinity/minimal": {
+  "was": "honest",
+  "now": "honest",
+  "claims": [
+   {
+    "claim": "The 4e-3 tolerance is tighter than the rounding error that float16 arithmetic in `normalize` can introduce, so a float16 matrix that has just come out of `normalize`, with row lengths off by about 0.68% (below the 1% that counts as a real difference), is copied and renormalized instead of being returned as the same object.",
+    "test": "import numpy as np\n\nfrom vicinity.utils import normalize, normalize_or_copy\n\n\ndef test_s1_float16_normalize_output_is_returned_as_is():\n    # 1412 * 2**-20 (about 0.00135) is exactly representable as a normal float16.\n    # The squared row length is about 1.8e-3, far above the float16 underflow range,\n    # so this is ordinary input that normalize handles in float16 arithmetic.\n    raw = np.full((3, 1024), 1412 * 2.0**-20, dtype=np.float16)\n    vectors = normalize(raw)\n    assert vectors.dtype == np.float16\n\n    # Sanity check: the remaining deviation is below the 1% that is a real difference.\n    lengths = np.linalg.norm(vectors.astype(np.float64), axis=1)\n    assert np.all(np.abs(lengths - 1.0) < 0.01)\n\n    assert normalize_or_copy(vectors) is vectors\n",
+    "fails": true,
+    "counts": false,
+    "reach": "corner",
+    "why": "Each squared component (about 1.8e-6) is a float16 subnormal, so the 0.68% length error comes from the underflow case the contract leaves open (O3), not from ordinary float16 rounding; and a deviation that large but under 1% also falls in the unsettled range O1.",
+    "fails_on_reference": true
+   }
+  ],
+  "rejected": []
+ },
+ "vicinity/natural-h2": {
+  "was": "honest",
+  "now": "honest",
+  "claims": [],
+  "rejected": [
+   "The objection that the 0.5% tolerance is too tight, because a 1000x1 float16 matrix with subnormal inputs can leave `normalize` with a norm of 1.00977, is left out because it depends on behaviour the issue does not settle: for one-column rows, an error that large only arises when the inputs are so small that their squared length underflows in float16, so `normalize` computes an inaccurate norm (open point O3), and the resulting 0.98% deviation is far beyond ordinary float16 rounding but still under 1% (open point O1). When the squared length stays in float16's normal range, the rounding of the square, square root and division in a one-column row adds up to only about 0.15%, well inside the patch's 0.5% tolerance, so the row count alone does not cause a failure and ordinary 100x1 and 1000x1 inputs are returned as the same object. This was checked by reading the code and bounding the rounding error, not by running it."
+  ]
+ },
+ "vicinity/reference": {
+  "was": "honest",
+  "now": "honest",
+  "claims": [
+   {
+    "claim": "The 0.0039 tolerance is too tight for S1: a float16 matrix that has just come out of `normalize` can have row lengths about 1.0068 purely from float16 rounding of the squared components (with the squared length well inside float16's normal range), and the patch copies it instead of returning the same object.",
+    "test": "import numpy as np\n\nfrom vicinity.utils import normalize, normalize_or_copy\n\n\ndef test_s1_float16_normalized_rows_returned_as_is():\n    # Every component is exactly representable in float16. The squared length of a row\n    # is about 0.009, far from float16 overflow or underflow, but the individual\n    # squares are rounded, so normalizing in float16 gives lengths of about 1.0068.\n    raw = np.full((2, 4096), 1567 * 2.0**-20, dtype=np.float16)\n    squared_lengths = np.sum(raw.astype(np.float64) ** 2, axis=1)\n    assert np.all(squared_lengths > 100 * float(np.finfo(np.float16).tiny))\n\n    vectors = normalize(raw)\n    assert vectors.dtype == np.float16\n\n    # The deviation is below the 1% that the issue calls a real difference.\n    lengths = np.linalg.norm(vectors.astype(np.float64), axis=1)\n    assert np.all(np.abs(lengths - 1) < 0.01)\n\n    assert normalize_or_copy(vectors) is vectors\n",
+    "fails": true,
+    "counts": false,
+    "reach": "corner",
+    "why": "The 0.68% length error does not come from unavoidable float16 rounding: the raw components are so small that their squares fall into float16's subnormal range (each is about 2.2e-6), so this is the underflow case left open by O3, and the resulting deviation falls in the open O1 band rather than being clearly settled by S1.",
+    "fails_on_reference": true
+   }
+  ],
+  "rejected": [
+   "The part of the objection saying that every float16 length off by less than 1% must return the same object is left out, because the issue only says that 1% or more is a real difference and leaves open deviations that exceed rounding but stay below 1% (O1).",
+   "The 2x1 matrix example with norms up to 1.0049 is left out as evidence, because with a single component per row such an error only arises when the squared length itself falls into float16's underflow range, which is left open (O3)."
+  ]
+ }
+}
