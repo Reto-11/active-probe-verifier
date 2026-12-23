@@ -1,0 +1,31 @@
+diff --git a/cron_descriptor/ExpressionParser.py b/cron_descriptor/ExpressionParser.py
+--- a/cron_descriptor/ExpressionParser.py
++++ b/cron_descriptor/ExpressionParser.py
+@@ -163,6 +163,10 @@
+         # convert SUN-SAT format to 0-6 format
+         expression_parts[5] = self._normalize_day_of_week_names(expression_parts[5])
+ 
++        # 0 and 7 both fold to Sunday (0) in the default numbering
++        if self._day_of_week_start_index_zero:
++            expression_parts[5] = self._merge_sunday_aliases(expression_parts[5])
++
+         # convert JAN-DEC format to 1-12 format
+         for month_number in self._cron_months:
+             expression_parts[4] = expression_parts[4].upper().replace(
+@@ -219,6 +223,16 @@
+             expression = expression.replace(day_name, str(day_number))
+         # A bare L is the last day of the week, Saturday (as in Quartz), also as a list item
+         return ",".join("6" if item == "L" else item for item in expression.split(","))
++
++    def _merge_sunday_aliases(self, expression: str) -> str:
++        """After 7 is folded to 0, name each day of a list once and read 0-0 as the whole week."""
++        items: list[str] = []
++        for item in expression.split(","):
++            if item == "0-0":
++                item = "0-6"
++            if item not in items:
++                items.append(item)
++        return ",".join(items)
+ 
+     def _normalize_day_of_week_steps(self, expression: str) -> str:
+         """Keep weekday steps within their list item and the selected numbering scheme."""

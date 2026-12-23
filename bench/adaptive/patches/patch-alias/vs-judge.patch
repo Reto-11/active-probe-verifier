@@ -1,0 +1,13 @@
+diff --git a/jsonpatch.py b/jsonpatch.py
+--- a/jsonpatch.py
++++ b/jsonpatch.py
+@@ -902,6 +902,9 @@
+         True
+         """
+         json_dumper = dumps or cls.json_dumper
++        # Values written by the patch come from the target document; take a
++        # private copy so later edits to it do not leak into the patch.
++        dst = copy.deepcopy(dst)
+         builder = DiffBuilder(src, dst, json_dumper, pointer_cls=pointer_cls,
+                               optimization=optimization,
+                               generate_test_ops=generate_test_ops)

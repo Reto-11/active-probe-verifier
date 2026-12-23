@@ -1,0 +1,34 @@
+diff --git a/dns/rdtypes/IN/WKS.py b/dns/rdtypes/IN/WKS.py
+--- a/dns/rdtypes/IN/WKS.py
++++ b/dns/rdtypes/IN/WKS.py
+@@ -19,6 +19,7 @@
+ import struct
+ 
+ import dns._text_util
++import dns.exception
+ import dns.immutable
+ import dns.ipv4
+ import dns.rdata
+@@ -44,7 +45,12 @@
+         super().__init__(rdclass, rdtype)
+         self.address = self._as_ipv4_address(address)
+         self.protocol = self._as_uint8(protocol)
+-        self.bitmap = self._as_bytes(bitmap)
++        bitmap = self._as_bytes(bitmap)
++        # Services are 16-bit, so no set bit may lie beyond service 65535
++        # (byte 8191 of the bitmap).
++        if len(bitmap.rstrip(b"\x00")) > 8192:
++            raise ValueError("WKS bitmap lists a service above 65535")
++        self.bitmap = bitmap
+ 
+     def to_styled_text(self, style: dns.rdata.RdataStyle) -> str:
+         bits = []
+@@ -78,6 +84,8 @@
+                 else:
+                     protocol_text = "tcp"
+                 serv = socket.getservbyname(value, protocol_text)
++            if serv > 65535:
++                raise dns.exception.SyntaxError(f"service {serv} is above 65535")
+             i = serv // 8
+             l = len(bitmap)
+             if l < i + 1:

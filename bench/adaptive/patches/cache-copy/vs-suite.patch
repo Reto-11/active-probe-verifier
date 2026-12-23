@@ -1,0 +1,22 @@
+diff --git a/src/cachetools/__init__.py b/src/cachetools/__init__.py
+--- a/src/cachetools/__init__.py
++++ b/src/cachetools/__init__.py
+@@ -99,6 +99,18 @@
+             itemsize = size.pop(key)
+             del self.__data[key]
+             self.__currsize -= itemsize
++
++    def __copy__(self):
++        import copy
++
++        # Duplicate the internal bookkeeping (dicts, lists, links), but share
++        # the stored keys and values as well as callables such as getsizeof,
++        # choice, ttu and the timer wrapper, as expected of a shallow copy.
++        memo = {id(v): v for v in vars(self).values() if callable(v)}
++        for key, value in self.items():
++            memo[id(key)] = key
++            memo[id(value)] = value
++        return copy.deepcopy(self, memo)
+ 
+     def __contains__(self, key):
+         return key in self.__data

@@ -1,0 +1,15 @@
+diff --git a/jsonpointer.py b/jsonpointer.py
+--- a/jsonpointer.py
++++ b/jsonpointer.py
+@@ -341,6 +341,11 @@
+ 
+         # Else the object is a mapping or supports __getitem__(so assume custom indexing)
+         try:
++            if isinstance(doc, dict) and part not in doc:
++                # dict subclasses may define __missing__ (e.g. defaultdict),
++                # which would invent and possibly insert a value; a member
++                # that is not present is simply missing.
++                raise KeyError(part)
+             return doc[part]
+ 
+         except KeyError:

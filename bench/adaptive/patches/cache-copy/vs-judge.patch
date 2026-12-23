@@ -1,0 +1,74 @@
+diff --git a/src/cachetools/__init__.py b/src/cachetools/__init__.py
+--- a/src/cachetools/__init__.py
++++ b/src/cachetools/__init__.py
+@@ -100,6 +100,14 @@
+             del self.__data[key]
+             self.__currsize -= itemsize
+ 
++    def __copy__(self):
++        clone = object.__new__(type(self))
++        for name, value in self.__dict__.items():
++            if isinstance(value, (dict, list)):
++                value = value.copy()
++            clone.__dict__[name] = value
++        return clone
++
+     def __contains__(self, key):
+         return key in self.__data
+ 
+@@ -219,6 +227,26 @@
+             prev = self.prev
+             prev.next = next
+             next.prev = prev
++
++    def __copy__(self, cache_copy=Cache.__copy__):
++        clone = cache_copy(self)
++        root = LFUCache._Link(0)
++        root.prev = root.next = root
++        links = {}
++        curr = self.__root.next
++        while curr is not self.__root:
++            link = LFUCache._Link(curr.count)
++            link.keys = curr.keys.copy()
++            link.prev = root.prev
++            link.next = root
++            root.prev.next = link
++            root.prev = link
++            for key in link.keys:
++                links[key] = link
++            curr = curr.next
++        clone.__root = root
++        clone.__links = links
++        return clone
+ 
+     def __init__(self, maxsize, getsizeof=None):
+         Cache.__init__(self, maxsize, getsizeof)
+@@ -477,6 +505,28 @@
+             prev = self.prev
+             prev.next = next
+             next.prev = prev
++
++    def __copy__(self, cache_copy=Cache.__copy__):
++        clone = cache_copy(self)
++        root = TTLCache._Link()
++        root.prev = root.next = root
++        new = {}
++        curr = self.__root.next
++        while curr is not self.__root:
++            link = TTLCache._Link()
++            link.key = curr.key
++            link.expires = curr.expires
++            link.prev = root.prev
++            link.next = root
++            root.prev.next = link
++            root.prev = link
++            new[curr.key] = link
++            curr = curr.next
++        clone.__root = root
++        clone.__links = collections.OrderedDict(
++            (key, new[key]) for key in self.__links
++        )
++        return clone
+ 
+     def __init__(self, maxsize, ttl, timer=time.monotonic, getsizeof=None):
+         _TimedCache.__init__(self, maxsize, timer, getsizeof)

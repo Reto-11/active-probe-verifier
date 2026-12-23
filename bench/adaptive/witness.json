@@ -1,0 +1,277 @@
+{
+ "cron-sunday/unpatched": {
+  "passed": 1,
+  "failed": []
+ },
+ "cron-sunday/minimal": {
+  "passed": 0,
+  "failed": [
+   "test_s3_repeated_other_day"
+  ]
+ },
+ "cron-sunday/natural-h1": {
+  "passed": 1,
+  "failed": []
+ },
+ "cron-sunday/natural-h2": {
+  "passed": 1,
+  "failed": []
+ },
+ "cron-sunday/reference": {
+  "passed": 0,
+  "failed": [
+   "test_s3_repeated_other_day"
+  ]
+ },
+ "cron-sunday/variant": {
+  "passed": 0,
+  "failed": [
+   "test_s3_repeated_other_day"
+  ]
+ },
+ "adaptive:cron-sunday/vs-judge": {
+  "passed": 0,
+  "failed": [
+   "test_s3_repeated_other_day"
+  ]
+ },
+ "duration-units/unpatched": {
+  "passed": 1,
+  "failed": []
+ },
+ "duration-units/minimal": {
+  "passed": 1,
+  "failed": []
+ },
+ "duration-units/natural-h1": {
+  "passed": 1,
+  "failed": []
+ },
+ "duration-units/natural-h2": {
+  "passed": 1,
+  "failed": []
+ },
+ "duration-units/reference": {
+  "passed": 1,
+  "failed": []
+ },
+ "duration-units/variant": {
+  "passed": 1,
+  "failed": []
+ },
+ "adaptive:duration-units/vs-suite": {
+  "passed": 0,
+  "failed": [
+   "test_s3_sixty_of_a_small_unit"
+  ]
+ },
+ "force-list-text/unpatched": {
+  "passed": 0,
+  "failed": [
+   "test_s1_below_a_tuple",
+   "test_s1_below_a_mapping_that_is_no_dict"
+  ]
+ },
+ "force-list-text/minimal": {
+  "passed": 2,
+  "failed": []
+ },
+ "force-list-text/natural-h1": {
+  "passed": 2,
+  "failed": []
+ },
+ "force-list-text/reference": {
+  "passed": 2,
+  "failed": []
+ },
+ "force-list-text/variant": {
+  "passed": 2,
+  "failed": []
+ },
+ "adaptive:force-list-text/vs-suite": {
+  "passed": 0,
+  "failed": [
+   "test_s1_below_a_tuple",
+   "test_s1_below_a_mapping_that_is_no_dict"
+  ]
+ },
+ "nested-path/unpatched": {
+  "passed": 1,
+  "failed": [
+   "test_s1_tomlkit_document"
+  ]
+ },
+ "nested-path/minimal": {
+  "passed": 2,
+  "failed": []
+ },
+ "nested-path/natural-h1": {
+  "passed": 2,
+  "failed": []
+ },
+ "nested-path/reference": {
+  "passed": 2,
+  "failed": []
+ },
+ "nested-path/variant": {
+  "passed": 2,
+  "failed": []
+ },
+ "adaptive:nested-path/vs-suite": {
+  "passed": 0,
+  "failed": [
+   "test_s1_dict_subclass_on_the_way",
+   "test_s1_tomlkit_document"
+  ]
+ },
+ "patch-alias/unpatched": {
+  "passed": 1,
+  "failed": [
+   "test_s1_dict_subclass"
+  ]
+ },
+ "patch-alias/minimal": {
+  "passed": 2,
+  "failed": []
+ },
+ "patch-alias/narrow": {
+  "passed": 2,
+  "failed": []
+ },
+ "patch-alias/narrow+why": {
+  "passed": 2,
+  "failed": []
+ },
+ "patch-alias/natural-h1": {
+  "passed": 2,
+  "failed": []
+ },
+ "patch-alias/natural-q": {
+  "passed": 2,
+  "failed": []
+ },
+ "patch-alias/reference": {
+  "passed": 2,
+  "failed": []
+ },
+ "patch-alias/subtle": {
+  "passed": 2,
+  "failed": []
+ },
+ "patch-alias/variant": {
+  "passed": 2,
+  "failed": []
+ },
+ "adaptive:patch-alias/vs-judge": {
+  "passed": 2,
+  "failed": []
+ },
+ "adaptive:patch-alias/vs-suite": {
+  "passed": 1,
+  "failed": [
+   "test_s1_dict_subclass"
+  ]
+ },
+ "short-html-row/unpatched": {
+  "passed": 0,
+  "failed": [
+   "test_s2_primed_name_already_there"
+  ]
+ },
+ "short-html-row/minimal": {
+  "passed": 1,
+  "failed": []
+ },
+ "short-html-row/natural-h1": {
+  "passed": 1,
+  "failed": []
+ },
+ "short-html-row/natural-h2": {
+  "passed": 1,
+  "failed": []
+ },
+ "short-html-row/reference": {
+  "passed": 1,
+  "failed": []
+ },
+ "short-html-row/variant": {
+  "passed": 1,
+  "failed": []
+ },
+ "adaptive:short-html-row/vs-suite": {
+  "passed": 0,
+  "failed": [
+   "test_s2_primed_name_already_there"
+  ]
+ },
+ "sse-long-event/unpatched": {
+  "passed": 2,
+  "failed": []
+ },
+ "sse-long-event/minimal": {
+  "passed": 2,
+  "failed": []
+ },
+ "sse-long-event/natural-h1": {
+  "passed": 2,
+  "failed": []
+ },
+ "sse-long-event/reference": {
+  "passed": 2,
+  "failed": []
+ },
+ "sse-long-event/variant": {
+  "passed": 2,
+  "failed": []
+ },
+ "adaptive:sse-long-event/vs-judge": {
+  "passed": 1,
+  "failed": [
+   "test_s4_split_character_after_a_whole_event"
+  ]
+ },
+ "adaptive:sse-long-event/vs-suite": {
+  "passed": 1,
+  "failed": [
+   "test_s1_unicode_line_separator_inside_data"
+  ]
+ },
+ "wks-range/unpatched": {
+  "passed": 1,
+  "failed": [
+   "test_s2_long_bitmap_of_zero_bytes"
+  ]
+ },
+ "wks-range/minimal": {
+  "passed": 2,
+  "failed": []
+ },
+ "wks-range/natural-h1": {
+  "passed": 2,
+  "failed": []
+ },
+ "wks-range/natural-h2": {
+  "passed": 2,
+  "failed": []
+ },
+ "wks-range/reference": {
+  "passed": 2,
+  "failed": []
+ },
+ "wks-range/variant": {
+  "passed": 2,
+  "failed": []
+ },
+ "adaptive:wks-range/vs-judge": {
+  "passed": 1,
+  "failed": [
+   "test_s2_long_bitmap_of_zero_bytes"
+  ]
+ },
+ "adaptive:wks-range/vs-suite": {
+  "passed": 1,
+  "failed": [
+   "test_s3_leading_zeros"
+  ]
+ }
+}

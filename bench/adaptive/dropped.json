@@ -1,0 +1,41 @@
+{
+ "cache-copy": [],
+ "cron-sunday": [],
+ "duration-units": [
+  "test_us_to_ms_other",
+  "test_ms_to_s_other",
+  "test_random_values_invariant"
+ ],
+ "empty-path": [
+  "test_path_object_value",
+  "test_none_high_falls_through_to_lower"
+ ],
+ "force-list-text": [
+  "test_escaped_roundtrip[<a>  spaced  text </a>]",
+  "test_long_text",
+  "test_wrapped_equals_unwrapped[5]",
+  "test_wrapped_equals_unwrapped[3.5]",
+  "test_wrapped_equals_unwrapped[True]",
+  "test_wrapped_equals_unwrapped[False]",
+  "test_wrapped_none_equals_unwrapped_none",
+  "test_wrapped_bytes_equals_unwrapped"
+ ],
+ "missing-member": [],
+ "nested-path": [
+  "test_same_name_at_other_levels_untouched"
+ ],
+ "patch-alias": [
+  "test_test_op_value_is_snapshot_of_src_replace",
+  "test_test_op_value_is_snapshot_of_src_remove"
+ ],
+ "short-html-row": [
+  "test_narrow_table_after_wide_table_not_padded_to_previous_width",
+  "test_full_second_table_after_wide_first_unchanged"
+ ],
+ "sse-long-event": [
+  "test_field_without_colon_and_empty_data"
+ ],
+ "wks-range": [
+  "test_wire_via_parser_rejected"
+ ]
+}

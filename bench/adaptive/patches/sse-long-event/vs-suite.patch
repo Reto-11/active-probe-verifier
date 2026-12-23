@@ -1,0 +1,75 @@
+diff --git a/aiohttp_sse_client/client.py b/aiohttp_sse_client/client.py
+--- a/aiohttp_sse_client/client.py
++++ b/aiohttp_sse_client/client.py
+@@ -1,7 +1,9 @@
+ # -*- coding: utf-8 -*-
+ """Main module."""
+ import asyncio
++import codecs
+ import logging
++from collections import deque
+ from datetime import timedelta
+ from typing import Optional, Dict, Any
+ 
+@@ -110,6 +112,7 @@
+ 
+         self._origin = None
+         self._response = None
++        self._reset_line_buffer()
+ 
+         self._method = 'GET' if option is None else option.get('method', 'GET')
+ 
+@@ -152,10 +155,11 @@
+         if not self._response:
+             raise ValueError
+ 
+-        # async for ... in StreamReader only split line by \n
+         while self._response.status != 204:
+-            async for line_in_bytes in self._response.content:
+-                line = line_in_bytes.decode('utf8')  # type: str
++            while True:
++                line = await self._read_line()
++                if line is None:
++                    break
+                 line = line.rstrip('\n').rstrip('\r')
+ 
+                 if line == '':
+@@ -264,6 +268,38 @@
+ 
+         self._response = response
+         self._origin = str(response.real_url.origin())
++        self._reset_line_buffer()
++
++    def _reset_line_buffer(self):
++        """Reset the decoder and buffered lines for a new response."""
++        self._decoder = codecs.getincrementaldecoder('utf8')()
++        self._pending = []
++        self._lines = deque()
++
++    async def _read_line(self):
++        """Return the next complete line, or None at end of stream.
++
++        Lines may be of any length: data is read in whatever chunks the
++        transport delivers and decoded incrementally, so multi-byte
++        characters split across chunks are handled.
++        """
++        while not self._lines:
++            chunk = await self._response.content.readany()
++            if not chunk:
++                self._decoder.decode(b'', final=True)
++                self._pending = []
++                return None
++            text = self._decoder.decode(chunk)
++            self._pending.append(text)
++            if '\n' not in text:
++                continue
++            lines = ''.join(self._pending).splitlines(keepends=True)
++            if lines[-1].endswith('\n'):
++                self._pending = []
++            else:
++                self._pending = [lines.pop()]
++            self._lines.extend(lines)
++        return self._lines.popleft()
+ 
+     async def close(self):
+         """Close connection."""

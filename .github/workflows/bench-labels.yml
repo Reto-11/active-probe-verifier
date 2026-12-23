@@ -1,0 +1,19 @@
+name: bench labels
+on:
+  push:
+    paths: ["bench/**", ".github/workflows/bench-labels.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  labels:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - name: Allow unprivileged user namespaces for the sandbox
+        run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+      - run: bench/run.sh setup
+      - name: Recompute every label and compare with the committed ones
+        run: bench/run.sh labels && git diff --exit-code -- bench/labels.json

@@ -1,0 +1,33 @@
+diff --git a/jsonpatch.py b/jsonpatch.py
+--- a/jsonpatch.py
++++ b/jsonpatch.py
+@@ -178,6 +178,20 @@
+     return patch.apply(doc, in_place, atomic=atomic)
+ 
+ 
++def _snapshot(obj):
++    """Return a structural copy of a JSON document (objects and arrays)."""
++    copier = _SNAPSHOT_COPIERS.get(type(obj))
++    if copier is None:
++        return obj
++    return copier(obj)
++
++
++_SNAPSHOT_COPIERS = {
++    dict: lambda d: {k: _snapshot(v) for k, v in d.items()},
++    list: lambda l: [_snapshot(v) for v in l],
++}
++
++
+ def make_patch(src, dst, pointer_cls=JsonPointer, generate_test_ops=False):
+     """Generates patch by comparing two document objects. Actually is
+     a proxy to :meth:`JsonPatch.from_diff` method. The resulting patch
+@@ -902,6 +916,8 @@
+         True
+         """
+         json_dumper = dumps or cls.json_dumper
++        src = _snapshot(src)
++        dst = _snapshot(dst)
+         builder = DiffBuilder(src, dst, json_dumper, pointer_cls=pointer_cls,
+                               optimization=optimization,
+                               generate_test_ops=generate_test_ops)

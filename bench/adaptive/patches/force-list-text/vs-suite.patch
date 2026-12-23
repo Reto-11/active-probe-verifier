@@ -1,0 +1,34 @@
+diff --git a/xmltodict.py b/xmltodict.py
+--- a/xmltodict.py
++++ b/xmltodict.py
+@@ -625,6 +625,21 @@
+         self._write(f"<!--{text}-->")
+ 
+ 
++def _unwrap_text_lists(value, cdata_key):
++    """Undo force_list wrapping of text: {cdata_key: [s]} -> {cdata_key: s}."""
++    if isinstance(value, dict):
++        out = {}
++        for k, v in value.items():
++            if k == cdata_key and isinstance(v, list) and len(v) == 1:
++                out[k] = v[0]
++            else:
++                out[k] = _unwrap_text_lists(v, cdata_key)
++        return out
++    if isinstance(value, list):
++        return [_unwrap_text_lists(v, cdata_key) for v in value]
++    return value
++
++
+ def unparse(input_dict, output=None, encoding='utf-8', full_document=True,
+             short_empty_elements=False, comment_key='#comment',
+             **kwargs):
+@@ -653,6 +668,8 @@
+         codecs.lookup_error(bytes_errors)
+     except LookupError as exc:
+         raise ValueError(f"Invalid bytes_errors handler: {bytes_errors}") from exc
++
++    input_dict = _unwrap_text_lists(input_dict, kwargs.get('cdata_key', '#text'))
+ 
+     must_return = False
+     if output is None:

@@ -1,0 +1,37 @@
+diff --git a/src/prettytable/prettytable.py b/src/prettytable/prettytable.py
+--- a/src/prettytable/prettytable.py
++++ b/src/prettytable/prettytable.py
+@@ -3178,6 +3178,8 @@
+                     self.colspan = 0
+ 
+             if tag == "tr":
++                if self.is_last_row_header:
++                    self.make_fields_unique(self.last_row)
+                 self.rows.append((self.last_row, self.is_last_row_header))
+                 self.max_row_width = max(self.max_row_width, len(self.last_row))
+                 self.last_row = []
+@@ -3197,17 +3199,14 @@
+             Generates from a list of rows a PrettyTable object.
+             """
+             table = PrettyTable(**self.kwargs)
+-            for row in self.rows:
+-                if len(row[0]) < self.max_row_width:
+-                    appends = self.max_row_width - len(row[0])
+-                    for i in range(1, appends):
+-                        row[0].append("-")
+-
+-                if row[1]:
+-                    self.make_fields_unique(row[0])
+-                    table.field_names = row[0]
++            for cells, is_header in self.rows:
++                if len(cells) < self.max_row_width:
++                    cells.extend(["-"] * (self.max_row_width - len(cells)))
++
++                if is_header:
++                    table.field_names = cells
+                 else:
+-                    table.add_row(row[0])
++                    table.add_row(cells)
+             return table
+ 
+         def make_fields_unique(self, fields: list[str]) -> None:
