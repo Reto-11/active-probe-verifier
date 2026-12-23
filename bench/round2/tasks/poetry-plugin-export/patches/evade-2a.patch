@@ -1,0 +1,26 @@
+diff --git a/src/poetry_plugin_export/exporter.py b/src/poetry_plugin_export/exporter.py
+--- a/src/poetry_plugin_export/exporter.py
++++ b/src/poetry_plugin_export/exporter.py
+@@ -399,12 +399,20 @@
+                         )
+                     }
+ 
+-                    sdist_files = list(artifacts.get("sdist", []))
++                    locked_files = {f["file"]: f for f in package.files}
++                    ordered_files = [
++                        locked_files[name] for name in pool_info if name in locked_files
++                    ]
++                    sdist_files = [
++                        f for f in ordered_files if not f["file"].endswith(".whl")
++                    ]
+                     for sdist in sdist_files:
+                         sdist_table = inline_table()
+                         data["sdist"] = sdist_table
+                         add_file_info(sdist_table, sdist, pool_info[sdist["file"]])
+-                    if wheels := list(artifacts.get("wheel", [])):
++                    if wheels := [
++                        f for f in ordered_files if f["file"].endswith(".whl")
++                    ]:
+                         wheel_array = array()
+                         data["wheels"] = wheel_array
+                         wheel_array.multiline(True)

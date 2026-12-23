@@ -1,0 +1,28 @@
+diff --git a/skbase/utils/deep_equals/_deep_equals.py b/skbase/utils/deep_equals/_deep_equals.py
+--- a/skbase/utils/deep_equals/_deep_equals.py
++++ b/skbase/utils/deep_equals/_deep_equals.py
+@@ -147,10 +147,21 @@
+     elif x.dtype == "object":
+         x_flat = x.flatten()
+         y_flat = y.flatten()
++        containers = (list, tuple, dict, np.ndarray)
+         for i in range(len(x_flat)):
+-            is_equal, msg = deep_equals(x_flat[i], y_flat[i], return_msg=True)
+-            return ret(is_equal, f"[{i}]" + msg)
+-        return ret(True, "")  # catches len(x_flat) == 0
++            xi = x_flat[i]
++            yi = y_flat[i]
++            # fast path for simple (non-container) elements of identical type
++            if type(xi) is type(yi) and not isinstance(xi, containers):
++                try:
++                    if (xi == yi) is True:
++                        continue
++                except Exception:
++                    pass
++            is_equal, msg = deep_equals(xi, yi, return_msg=True)
++            if not is_equal:
++                return ret(False, f"[{i}]" + msg)
++        return ret(True, "")
+     else:
+         return ret(np.array_equal(x, y, equal_nan=True), ".values")
+ 

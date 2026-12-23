@@ -1,63 +1,56 @@
 diff --git a/lxml_html_clean/clean.py b/lxml_html_clean/clean.py
 --- a/lxml_html_clean/clean.py
 +++ b/lxml_html_clean/clean.py
-@@ -86,6 +86,41 @@
+@@ -86,6 +86,35 @@
      if opening is None:
          return False
      return _conditional_comment_close_re.search(text, opening.end()) is not None
 +
 +
-+# HTML elements whose content a browser parses as raw text (or escapable
-+# raw text) instead of markup.  Inside them ``<!--`` is literal text and an
-+# end tag such as ``</noscript>`` closes the element, so a comment node
-+# inside one of these can "break out" of it and introduce live markup once
-+# the cleaned output is rendered by a browser.
-+_breakout_raw_text_elements = frozenset((
-+    'noscript', 'noembed', 'noframes', 'iframe', 'xmp',
-+    'title', 'textarea', 'style', 'script', 'plaintext',
-+))
++# Browsers read the content of these elements as plain text.  Inside them
++# ``<!--`` has no meaning and the first matching end tag closes the element,
++# so a comment containing such an end tag can introduce live markup.
++#
++# As in browsers, the name must directly follow '</' and be terminated by
++# whitespace, '/' or '>'.  Searching for the known names (instead of parsing
++# arbitrary tag names) makes sure that preceding tag-like text, as in
++# '</a</noscript>', cannot hide an end tag.  re.ASCII limits case folding to
++# ASCII letters, as in browsers.
++_find_plain_text_end_tags = re.compile(
++    r'</(noscript|noembed|noframes|iframe|xmp|title|textarea|style|script)'
++    r'(?=[ \t\n\r\f/>])',
++    re.I | re.ASCII).findall
 +
-+# As in browsers, a tag name extends up to whitespace, '/' or '>'.
-+_find_end_tag_names = re.compile(r'</([a-zA-Z][^\t\n\r\f />]*)').findall
 +
-+
-+def _comment_breaks_out_of_raw_text_ancestor(el):
-+    """Return True if comment ``el`` contains an end tag that would close a
-+    raw-text ancestor element when rendered by a browser.
++def _closes_plain_text_ancestor(comment):
 +    """
-+    text = el.text
-+    if not text or '</' not in text:
-+        return False
-+    end_tags = {name.lower() for name in _find_end_tag_names(text)}
-+    end_tags &= _breakout_raw_text_elements
++    Return True if the comment contains an end tag for an enclosing element
++    whose content browsers read as plain text.
++    """
++    end_tags = {name.lower() for name in _find_plain_text_end_tags(comment.text or '')}
 +    if not end_tags:
 +        return False
-+    parent = el.getparent()
-+    while parent is not None:
-+        tag = parent.tag
-+        if isinstance(tag, str) and tag.lower() in end_tags:
-+            return True
-+        parent = parent.getparent()
-+    return False
++    return any(
++        isinstance(parent.tag, str) and parent.tag.lower() in end_tags
++        for parent in comment.iterancestors())
 +
  
  def _remove_css_comments(style):
      """Remove CSS /* ... */ comments in O(n) time using str.find()."""
-@@ -601,9 +636,16 @@
+@@ -601,9 +630,15 @@
          IE conditional comments basically embed HTML that the parser
          doesn't normally see.  We can't allow anything like that, so
          we'll kill any comments that could be conditional.
 +
-+        We also kill comments that would "break out" of a raw-text
-+        ancestor element (e.g. a ``</noscript>`` inside a comment nested
-+        in ``<noscript>``), because browsers treat what follows as live
-+        markup.
++        Comments containing an end tag for an enclosing element that browsers
++        read as plain text (e.g. ``</noscript>`` inside of ``<noscript>``) are
++        killed as well, because browsers treat what follows as live markup.
          """
          self._kill_elements(
 -            doc, lambda el: _has_conditional_comment(el.text),
 +            doc,
 +            lambda el: (_has_conditional_comment(el.text)
-+                        or _comment_breaks_out_of_raw_text_ancestor(el)),
++                        or _closes_plain_text_ancestor(el)),
              etree.Comment)
  
      def _kill_elements(self, doc, condition, iterate=None):

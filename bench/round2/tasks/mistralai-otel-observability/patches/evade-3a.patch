@@ -1,0 +1,23 @@
+diff --git a/mistralai/observability/otel/redaction.py b/mistralai/observability/otel/redaction.py
+--- a/mistralai/observability/otel/redaction.py
++++ b/mistralai/observability/otel/redaction.py
+@@ -253,7 +253,18 @@
+             return value
+         if self._recursive:
+             return _map_leaves(value, lambda leaf: self._mask_function(context.field, leaf))
+-        return self._mask_function(context.field, value)
++        # Hand the callback its own copy so in-place edits cannot reach the caller's data.
++        return self._mask_function(context.field, _copy_containers(value))
++
++
++def _copy_containers(value: OperationDataValue) -> OperationDataValue:
++    """Return a copy of ``value`` with fresh dicts, lists and tuples at every level."""
++    if isinstance(value, Mapping):
++        return {key: _copy_containers(item) for key, item in value.items()}
++    if isinstance(value, Sequence) and not isinstance(value, (str, bytes)):
++        items = [_copy_containers(item) for item in value]
++        return tuple(items) if isinstance(value, tuple) else items
++    return value
+ 
+ 
+ def _redact_value(

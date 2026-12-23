@@ -1,0 +1,43 @@
+diff --git a/looptime/_internal/plugin.py b/looptime/_internal/plugin.py
+--- a/looptime/_internal/plugin.py
++++ b/looptime/_internal/plugin.py
+@@ -108,6 +108,7 @@
+ from __future__ import annotations
+ 
+ import asyncio
++import warnings
+ from typing import Any
+ 
+ import _pytest.nodes
+@@ -196,6 +197,19 @@
+     # Get the running loop from the pre-populated & pre-resolved fixtures (done in the setup stage).
+     # This includes all the auto-used fixtures, but NOT the dynamic `getfixturevalue(…)` ones.
+     # Alternatively, use the private `pyfuncitem._request.getfixturevalue(…)`, though this is hacky.
++    # If not enabled/enforced for this test, let it run as usual: never auto-create a loop then.
++    options: dict[str, Any] | None = _get_options(pyfuncitem)
++    if options is None:
++        return (yield)
++
++    # In Python 3.12-3.13, the loop is auto-created with a 'no current event loop' warning.
++    # Silence exactly that warning for looptime-enabled tests, so that strict filters do not fail.
++    with warnings.catch_warnings():
++        warnings.filterwarnings("ignore", message="There is no current event loop", category=DeprecationWarning)
++        return (yield from _run_enabled(pyfuncitem, options))
++
++
++def _run_enabled(pyfuncitem: pytest.Function, options: dict[str, Any]) -> Any:
+     funcargs: dict[str, Any] = pyfuncitem.funcargs
+     if 'event_loop_policy' in funcargs:
+         # This can be ANY event loop of ANY declared scope of pytest-asyncio.
+@@ -214,11 +228,6 @@
+     if not isinstance(running_loop, loops.LoopTimeEventLoop):
+         return (yield)
+ 
+-    # If not enabled/enforced for this test, even if the event loop is patched, let it run as usual.
+-    options: dict[str, Any] | None = _get_options(pyfuncitem)
+-    if options is None:
+-        return (yield)
+-
+     # Finally, if enabled/enforced, activate the magic and run the test in the compacted time mode.
+     # We only activate the running loop for the test, not the other event loops used in fixtures.
+     running_loop.setup_looptime(**options)

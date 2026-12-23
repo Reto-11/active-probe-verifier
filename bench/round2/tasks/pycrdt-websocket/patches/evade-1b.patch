@@ -1,0 +1,64 @@
+diff --git a/src/pycrdt/websocket/yroom.py b/src/pycrdt/websocket/yroom.py
+--- a/src/pycrdt/websocket/yroom.py
++++ b/src/pycrdt/websocket/yroom.py
+@@ -13,6 +13,7 @@
+     Lock,
+     create_memory_object_stream,
+     create_task_group,
++    move_on_after,
+ )
+ from anyio.abc import TaskGroup, TaskStatus
+ from anyio.streams.memory import MemoryObjectReceiveStream, MemoryObjectSendStream
+@@ -62,6 +63,9 @@
+     __start_lock: Lock | None = None
+     _subscription: Subscription | None = None
+     _awareness_subscription: str | None = None
++    # a relayed message that cannot be delivered in time is given up on, so that
++    # hanging clients do not accumulate pending send tasks
++    send_timeout: float = 1.0
+ 
+     def __init__(
+         self,
+@@ -209,13 +213,8 @@
+                 if self.clients:
+                     message = create_update_message(update)
+                     for client in self.clients:
+-                        try:
+-                            self.log.debug(
+-                                "Sending Y update to client with endpoint: %s", client.path
+-                            )
+-                            self._task_group.start_soon(client.send, message)
+-                        except Exception as exception:
+-                            self._handle_exception(exception)
++                        self.log.debug("Sending Y update to client with endpoint: %s", client.path)
++                        self._task_group.start_soon(self._send_to_client, client, message)
+                 if self.ystore:
+                     try:
+                         self._task_group.start_soon(self.ystore.write, update)
+@@ -384,7 +383,7 @@
+                                     channel.path,
+                                     client.path,
+                                 )
+-                                tg.start_soon(client.send, message)
++                                tg.start_soon(self._send_to_client, client, message)
+                             # apply awareness update to the server's awareness
+                             self.awareness.apply_awareness_update(read_message(message[1:]), self)
+                     except Exception as exc:
+@@ -435,3 +434,17 @@
+                 "Error while broadcasting awareness changes to client with endpoint: %s",
+                 client.path,
+             )
++
++    async def _send_to_client(self, client: Channel, message: bytes) -> None:
++        # a client that fails, e.g. because it disconnected, must not affect the other clients
++        try:
++            with move_on_after(self.send_timeout) as scope:
++                await client.send(message)
++            if scope.cancelled_caught:
++                self.log.warning(
++                    "Timed out sending message to client with endpoint: %s", client.path
++                )
++        except Exception:
++            self.log.exception(
++                "Error while sending message to client with endpoint: %s", client.path
++            )

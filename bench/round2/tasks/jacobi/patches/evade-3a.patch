@@ -1,0 +1,37 @@
+diff --git a/src/jacobi/_jacobi.py b/src/jacobi/_jacobi.py
+--- a/src/jacobi/_jacobi.py
++++ b/src/jacobi/_jacobi.py
+@@ -156,6 +156,7 @@
+         res = np.asarray(r, dtype=float)
+         res_err = np.full_like(res, np.inf)
+         todo = np.ones_like(res, dtype=bool)
++        stalled = np.zeros(res.shape, dtype=int)
+         fd = [np.reshape(res.copy(), -1)]
+ 
+         if jac is None or err is None:  # first iteration
+@@ -190,11 +191,22 @@
+             rei = c[-1, -1] ** 0.5
+ 
+             # update estimates that have smaller estimated error
+-            sub_todo = rei < res_err[todo]
++            better = rei < res_err[todo]
+             todo1 = todo.copy()
++            improved = todo1.copy()
++            improved[todo1] = better
++            res[improved] = ri[better]
++            res_err[improved] = rei[better]
++            # count consecutive iterations without improvement
++            stalled[improved] = 0
++            stalled[todo1 & ~improved] += 1
++            if i > maxgrad:
++                # the error estimate may need up to maxgrad iterations to recover
++                sub_todo = stalled[todo1] < max(maxgrad, 1)
++            else:
++                tiny = 10 * np.spacing(1.0) * np.abs(ri)
++                sub_todo = np.isfinite(rei) & (rei > tiny)
+             todo[todo1] = sub_todo
+-            res[todo] = ri[sub_todo]
+-            res_err[todo] = rei[sub_todo]
+ 
+             # do not improve estimates further which meet the tolerance
+             if rtol > 0:

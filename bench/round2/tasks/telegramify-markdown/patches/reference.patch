@@ -1,7 +1,122 @@
 diff --git a/src/telegramify_markdown/rich.py b/src/telegramify_markdown/rich.py
 --- a/src/telegramify_markdown/rich.py
 +++ b/src/telegramify_markdown/rich.py
-@@ -1113,8 +1113,15 @@
+@@ -631,6 +631,15 @@
+     # walk_blocks result directly.
+     blocks = _heuristic_html_blocks(html_content)
+ 
++    # A message within both limits is returned untouched. Rejoining the recovered
++    # blocks would drop whitespace that sits between them.
++    if (
++        blocks
++        and len(html_content.encode("utf-8")) <= byte_limit
++        and sum(block.block_count for block in blocks) <= block_limit
++    ):
++        return [rich_message]
++
+     return _bin_blocks(
+         blocks,
+         byte_limit=byte_limit,
+@@ -668,12 +677,13 @@
+             if next_tag == -1:
+                 next_tag = length
+             fragment = html_content[pos:next_tag]
+-            if fragment.strip():
+-                blocks.append(RichBlock(
+-                    html=fragment,
+-                    byte_len=len(fragment.encode("utf-8")),
+-                    block_count=1,
+-                ))
++            # Whitespace is kept for now; whether it is visible depends on its
++            # neighbours, which _merge_inline_runs() looks at.
++            blocks.append(RichBlock(
++                html=fragment,
++                byte_len=len(fragment.encode("utf-8")),
++                block_count=1,
++            ))
+             pos = next_tag
+             continue
+ 
+@@ -695,7 +705,7 @@
+ 
+         tag_name = m.group(1).lower()
+ 
+-        if tag_name not in _BLOCK_TAGS:
++        if tag_name not in _BLOCK_TAGS and tag_name not in _VOID_TAGS:
+             # 不认识的顶层标签，尝试找到闭合
+             end = _find_tag_end(html_content, pos, tag_name)
+             fragment = html_content[pos:end]
+@@ -708,7 +718,9 @@
+             continue
+ 
+         # 自闭合标签
+-        if tag_name in ("hr", "img"):
++        # A void tag such as <br/> has no close tag to search for: looking for one
++        # would swallow every block that follows it.
++        if tag_name in _VOID_TAGS:
+             # 找到 /> 或 >
+             close = html_content.find(">", pos)
+             if close == -1:
+@@ -733,7 +745,36 @@
+         ))
+         pos = end
+ 
+-    return blocks
++    return _merge_inline_runs(blocks)
++
++
++def _is_inline_fragment(fragment: str) -> bool:
++    """Whether a recovered fragment is loose inline content, not a block."""
++    match = re.match(r"</?([a-zA-Z][a-zA-Z0-9-]*)", fragment)
++    return match is None or match.group(1).lower() in _INLINE_TAGS
++
++
++def _merge_inline_runs(blocks: list[RichBlock]) -> list[RichBlock]:
++    """Drop whitespace between blocks and count each inline run as one block.
++
++    Loose inline content (text after a display formula, for example) comes out as
++    several fragments. Whitespace next to such a fragment separates words and is
++    kept; whitespace with only blocks around it is not visible. Only the first
++    fragment of a run counts, so that line breaks do not use up the block budget.
++    """
++    kept: list[RichBlock] = []
++    previous_inline = False
++    for index, block in enumerate(blocks):
++        if not block.html.strip():
++            neighbours = blocks[max(index - 1, 0):index] + blocks[index + 1:index + 2]
++            if not any(_is_inline_fragment(n.html) for n in neighbours):
++                continue
++        inline = _is_inline_fragment(block.html)
++        if inline and previous_inline:
++            block.block_count = 0
++        previous_inline = inline
++        kept.append(block)
++    return kept
+ 
+ 
+ def _find_tag_end(html_content: str, start: int, tag_name: str) -> int:
+@@ -917,6 +958,10 @@
+ ) -> None:
+     """将一组 block 合并为一个 InputRichMessage 并追加到 chunks。"""
+     joined = "".join(b.html for b in blocks)
++    # Separating whitespace can end up alone between two full messages; it must
++    # not become an empty message of its own.
++    if mode == "html" and blocks and not joined.strip():
++        return
+     if mode == "html":
+         chunks.append(InputRichMessage(html=joined, is_rtl=is_rtl, skip_entity_detection=skip_entity_detection))
+     else:
+@@ -1059,6 +1104,9 @@
+     blocks: list[RichBlock] = []
+     items_before = 0
+     for group in groups:
++        # Separating whitespace left alone must not become an empty container
++        if not any(child.html.strip() for child in group):
++            continue
+         blocks.append(
+             _make_block(
+                 _reopen_tag(open_tag, tag, items_before)
+@@ -1113,8 +1161,15 @@
      return None
  
  
@@ -18,3 +133,17 @@ diff --git a/src/telegramify_markdown/rich.py b/src/telegramify_markdown/rich.py
      if not match:
          return None
      return match.group(1), match.group(2), match.group(3)
+@@ -1130,7 +1185,12 @@
+     r"|[^<&\s]{1,64}"
+     r"|[<&]"
+ )
+-_VOID_TAGS = frozenset({"br", "hr", "img", "wbr"})
++_VOID_TAGS = frozenset({"br", "hr", "img", "input", "wbr"})
++# Inline tags that can appear outside a paragraph in rendered Rich HTML
++_INLINE_TAGS = frozenset({
++    "a", "b", "br", "code", "i", "input", "s", "tg-emoji", "tg-math",
++    "tg-spoiler", "wbr",
++})
+ 
+ 
+ def _inline_tokens(fragment: str) -> list[tuple[str, str, str]]:

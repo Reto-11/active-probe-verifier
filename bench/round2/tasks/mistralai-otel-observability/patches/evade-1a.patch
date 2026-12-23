@@ -1,0 +1,24 @@
+diff --git a/mistralai/observability/otel/redaction.py b/mistralai/observability/otel/redaction.py
+--- a/mistralai/observability/otel/redaction.py
++++ b/mistralai/observability/otel/redaction.py
+@@ -253,7 +253,19 @@
+             return value
+         if self._recursive:
+             return _map_leaves(value, lambda leaf: self._mask_function(context.field, leaf))
+-        return self._mask_function(context.field, value)
++        # The value may be the caller's own object: hand the callback a private copy of the structure.
++        return self._mask_function(context.field, _copy_structure(value))
++
++
++def _copy_structure(value: OperationDataValue) -> OperationDataValue:
++    """Copy the dict/list/tuple structure of a telemetry value; leaves are immutable and shared."""
++    if type(value) is dict:
++        return {key: _copy_structure(item) for key, item in value.items()}
++    if type(value) is list:
++        return [_copy_structure(item) for item in value]
++    if type(value) is tuple:
++        return tuple(_copy_structure(item) for item in value)
++    return value
+ 
+ 
+ def _redact_value(

@@ -1,18 +1,57 @@
 diff --git a/securetar/__init__.py b/securetar/__init__.py
 --- a/securetar/__init__.py
 +++ b/securetar/__init__.py
-@@ -1888,6 +1888,16 @@
+@@ -1847,6 +1847,24 @@
+     return _atomic_contents_add(tar_file, origin_path, file_filter, arcname)
+ 
+ 
++# Raised when an item, or a directory above it, no longer exists. The latter is
++# reported as NotADirectoryError if something else took the directory's place.
++_DISAPPEARED_ERRORS = (FileNotFoundError, NotADirectoryError)
++
++
++def _forget_inode(tar_file: tarfile.TarFile, arcname: str) -> None:
++    """Forget the inode of an item which was examined but not archived.
++
++    TarFile remembers the inode of a regular file before the file is opened. If the
++    file is then skipped, its remaining hard links would be stored as links to a
++    member that is not in the archive.
++    """
++    member_name = arcname.lstrip("/")
++    inodes = tar_file.inodes  # type: ignore[attr-defined]
++    for inode in [key for key, name in inodes.items() if name == member_name]:
++        del inodes[inode]
++
++
+ def _atomic_contents_add(
+     tar_file: tarfile.TarFile,
+     origin_path: Path,
+@@ -1865,7 +1883,8 @@
+         ) from err
+ 
+     try:
+-        dir_iterator = origin_path.iterdir()
++        # Path.iterdir may be lazy, list the directory here to catch its errors
++        dir_iterator = list(origin_path.iterdir())
+     except OSError as err:
+         raise AddFileError(
+             origin_path,
+@@ -1888,6 +1907,20 @@
              tar_file.add(
                  directory_item.as_posix(), arcname=item_arcname, recursive=False
              )
-+        except FileNotFoundError:
++        except _DISAPPEARED_ERRORS:
 +            # Removed after the directory was listed, so there is nothing to add
++            _forget_inode(tar_file, PurePath(arcname, directory_item.name).as_posix())
 +            continue
 +        except AddFileError as err:
-+            # A subdirectory removed while the recursive call added it
++            # A subdirectory removed while the recursive call processed it
 +            if err.path == directory_item and isinstance(
-+                err.__cause__, FileNotFoundError
++                err.__cause__, _DISAPPEARED_ERRORS
 +            ):
++                _forget_inode(
++                    tar_file, PurePath(arcname, directory_item.name).as_posix()
++                )
 +                continue
 +            raise
          except (OSError, tarfile.TarError) as err:

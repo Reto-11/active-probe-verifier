@@ -1,0 +1,17 @@
+diff --git a/pdfplumber/utils/exceptions.py b/pdfplumber/utils/exceptions.py
+--- a/pdfplumber/utils/exceptions.py
++++ b/pdfplumber/utils/exceptions.py
+@@ -3,4 +3,12 @@
+ 
+ 
+ class PdfminerException(Exception):
+-    pass
++    def __str__(self) -> str:
++        msg = super().__str__()
++        if msg.strip():
++            return msg
++        if len(self.args) == 1 and isinstance(self.args[0], BaseException):
++            # The wrapped error has no message; fall back to its repr,
++            # which identifies the exception type (e.g. PDFPasswordIncorrect()).
++            return repr(self.args[0])
++        return msg

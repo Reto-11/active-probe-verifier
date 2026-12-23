@@ -1,0 +1,22 @@
+diff --git a/src/appier/exceptions.py b/src/appier/exceptions.py
+--- a/src/appier/exceptions.py
++++ b/src/appier/exceptions.py
+@@ -398,9 +398,16 @@
+ 
+     def read_json(self, error=None):
+         error = error or self.error
+-        data = self.read(error=error)
++        try:
++            data = self.read(error=error)
++        except Exception:
++            return None
+         if legacy.is_bytes(data):
+-            data = data.decode("utf-8")
++            # decodes leniently and treats any replacement character as
++            # a sign that the body was not valid UTF-8
++            data = data.decode("utf-8", "replace")
++            if u"\ufffd" in data:
++                return None
+         try:
+             data_j = json.loads(data)
+         except Exception:

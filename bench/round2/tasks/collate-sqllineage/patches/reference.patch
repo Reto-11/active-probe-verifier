@@ -8,10 +8,21 @@ diff --git a/collate_sqllineage/core/holders.py b/collate_sqllineage/core/holder
  
  import networkx as nx
  from networkx import DiGraph
-@@ -18,6 +18,26 @@
+@@ -18,6 +18,33 @@
  DATASET_CLASSES = (Location, Path, Table, DataFunction)
  
  
++def _tables_in(condensation: DiGraph, component: int) -> Set[Table]:
++    """
++    The tables whose columns are members of a component of a condensed column graph.
++    """
++    return {
++        member.parent
++        for member in condensation.nodes[component]["members"]
++        if isinstance(member.parent, Table)
++    }
++
++
 +def _tables_below(condensation: DiGraph) -> Dict[int, Set[Table]]:
 +    """
 +    Map each component of a condensed column graph to the tables whose columns lie below it.
@@ -19,63 +30,68 @@ diff --git a/collate_sqllineage/core/holders.py b/collate_sqllineage/core/holder
 +    :param condensation: condensation of a column graph, each node holding its members
 +    """
 +    tables_below: Dict[int, Set[Table]] = {}
-+    # Reversed, the condensation yields every component after the components below it
-+    for component in nx.topological_sort(condensation.reverse(copy=False)):
++    # In reversed order, every component comes after the components below it
++    for component in reversed(list(nx.topological_sort(condensation))):
 +        tables_below[component] = set()
 +        for successor in condensation.successors(component):
-+            tables_below[component].update(tables_below[successor])
-+            tables_below[component].update(
-+                member.parent
-+                for member in condensation.nodes[successor]["members"]
-+                if isinstance(member.parent, Table)
-+            )
++            tables_below[component] |= tables_below[successor]
++            tables_below[component] |= _tables_in(condensation, successor)
 +    return tables_below
 +
 +
  class ColumnLineageMixin:
      def get_column_lineage(self, exclude_subquery=True) -> Set[Tuple[Column, ...]]:
          self.graph: DiGraph  # For mypy attribute checking
-@@ -28,6 +48,14 @@
+@@ -28,6 +55,16 @@
              return set()
  
          column_graph = self.graph.subgraph(column_nodes)
 +        # A statement that reads the table it writes gives the target's columns out-edges: into a
 +        # cycle, t.a -> t.a or t.a -> cte.a -> t.a, or into a dead end when t.a is read back only
-+        # to join on or filter by. Counting degrees on the condensation, where each cycle is one
-+        # node, and letting a table's column end a path when no other table's column lies below
-+        # it, keeps such a column the target of the other tables the statement reads.
++        # to join on or filter by. So sources and targets are determined on the condensation, where
++        # each cycle is one node. A cycle through several tables means these are loaded from each
++        # other: each of its table columns is both a start and an end, unless other tables are
++        # involved above or below the cycle.
 +        condensation = nx.condensation(column_graph)
 +        component_of = condensation.graph["mapping"]
 +        tables_below = _tables_below(condensation)
++        tables_above = _tables_below(condensation.reverse(copy=False))
  
          # Find source and target columns more efficiently
          source_columns = set()
-@@ -35,8 +63,15 @@
+@@ -35,10 +72,20 @@
  
          # Process nodes only once to determine sources and targets
          for node in column_nodes:
 -            in_degree = column_graph.in_degree(node)
 -            out_degree = column_graph.out_degree(node)
+-
+-            if in_degree == 0:
 +            component = component_of[node]
 +            on_cycle = len(
 +                condensation.nodes[component]["members"]
 +            ) > 1 or column_graph.has_edge(node, node)
 +            if on_cycle and not isinstance(node.parent, Table):
-+                # Only a table's columns end a path through a cycle
++                # Only a table's columns start or end a path through a cycle
 +                continue
++            own_tables = _tables_in(condensation, component)
 +            in_degree = condensation.in_degree(component)
 +            out_degree = condensation.out_degree(component)
- 
-             if in_degree == 0:
++
++            if in_degree == 0 or (
++                len(own_tables) > 1 and tables_above[component] <= own_tables
++            ):
                  # Exclude SubQuery-qualified source columns when exclude_subquery=True
-@@ -47,9 +82,11 @@
+                 # EXCEPT for wildcard columns (*) which should always be included
+                 if (
+@@ -47,9 +94,11 @@
                      or node.raw_name == "*"
                  ):
                      source_columns.add(node)
 -            if out_degree == 0 and isinstance(node, Column):
 -                if not exclude_subquery or isinstance(node.parent, Table):
 +            if isinstance(node.parent, Table):
-+                if tables_below[component] <= {node.parent}:
++                if tables_below[component] <= own_tables:
                      target_columns.add(node)
 +            elif out_degree == 0 and not exclude_subquery:
 +                target_columns.add(node)

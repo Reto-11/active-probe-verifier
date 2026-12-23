@@ -1,0 +1,53 @@
+diff --git a/django_ses/views.py b/django_ses/views.py
+--- a/django_ses/views.py
++++ b/django_ses/views.py
+@@ -9,6 +9,7 @@
+ from zoneinfo import ZoneInfo
+ 
+ import boto3
++from django.conf import settings as django_settings
+ from django.core.cache import cache
+ from django.core.exceptions import PermissionDenied
+ from django.http import HttpResponse, HttpResponseBadRequest
+@@ -585,16 +586,32 @@
+             logger.debug("Received AWS SES setup notification, skipping...")
+             return
+ 
++        handler_path = getattr(django_settings, "AWS_SES_INBOUND_HANDLER", None)
++        if not handler_path:
++            logger.warning("Received an inbound email, but AWS_SES_INBOUND_HANDLER isn't set. Ignoring it.")
++            return
++
++        parts = handler_path.split(".")
++        if len(parts) < 2 or not all(parts):
++            logger.error(
++                "AWS_SES_INBOUND_HANDLER %r is not a full dotted path. Ignoring the received email.",
++                handler_path,
++            )
++            return
++
++        # Resolve the path piece by piece: use attributes when present, import submodules otherwise.
+         try:
+-            module, cls = settings.AWS_SES_INBOUND_HANDLER.rsplit(".", 1)
+-            module = importlib.import_module(module)
+-            if hasattr(module, cls):
+-                inbound_handler = getattr(module, cls)
+-            else:
+-                logger.error(f"Class {cls} not found in module {module}")
+-                return
+-        except ModuleNotFoundError:
+-            logger.error(f"Module {module} could not be imported")
++            inbound_handler = importlib.import_module(parts[0])
++            for index, part in enumerate(parts[1:], start=2):
++                if hasattr(inbound_handler, part):
++                    inbound_handler = getattr(inbound_handler, part)
++                else:
++                    inbound_handler = importlib.import_module(".".join(parts[:index]))
++        except ImportError:
++            logger.exception(
++                "Could not import AWS_SES_INBOUND_HANDLER %r. Ignoring the received email.",
++                handler_path,
++            )
+             return
+ 
+         try:

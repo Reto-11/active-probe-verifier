@@ -1,28 +1,30 @@
 diff --git a/srsly/_json_api.py b/srsly/_json_api.py
 --- a/srsly/_json_api.py
 +++ b/srsly/_json_api.py
-@@ -194,17 +194,19 @@
+@@ -73,7 +73,8 @@
+     skip (bool): Skip broken lines and don't raise ValueError.
+     YIELDS (JSONOutput): The unpacked, deserialized Python objects.
+     """
+-    with gzip.open(force_path(path), "r") as f:
++    # Read as text so that lines are handled exactly like those of a plain file
++    with gzip.open(force_path(path), "rt", encoding="utf8") as f:
+         for line in _yield_json_lines(f, skip=skip):
+             yield line
  
- 
+@@ -196,8 +197,9 @@
  def _yield_json_lines(
--    stream: Iterable[str], skip: bool = False
-+    stream: Iterable[Union[str, bytes]], skip: bool = False
+     stream: Iterable[str], skip: bool = False
  ) -> Iterable[JSONOutput]:
 -    line_no = 1
 -    for line in stream:
-+    # Count every physical line (including blank and skipped ones) so the
-+    # line number in error messages matches the line in the file.
++    # Count every line, including blank and skipped ones, so that the number in
++    # the error message matches the position in the input.
 +    for line_no, line in enumerate(stream, 1):
          line = line.strip()
--        if line == "":
-+        if not line:
+         if line == "":
              continue
-         try:
-             yield ujson.loads(line)
-         except ValueError:
+@@ -207,4 +209,3 @@
              if skip:
                  continue
-+            if isinstance(line, bytes):
-+                line = line.decode("utf8", errors="replace")
              raise ValueError(f"Invalid JSON on line {line_no}: {line}")
 -        line_no += 1

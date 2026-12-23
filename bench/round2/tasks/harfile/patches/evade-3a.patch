@@ -1,0 +1,51 @@
+diff --git a/src/harfile/__init__.py b/src/harfile/__init__.py
+--- a/src/harfile/__init__.py
++++ b/src/harfile/__init__.py
+@@ -118,7 +118,7 @@
+         value: BaseException | None,
+         traceback: TracebackType | None,
+     ) -> None:
+-        if type is None:
++        if type is None or self._has_preable:
+             self.close()
+         elif self._is_managed_fd:
+             self._fd.close()
+@@ -139,12 +139,12 @@
+         comment: str | None = None,
+     ) -> None:
+         """Add an HTTP request to the HAR file."""
+-        if not self._has_preable:
+-            self._write_preamble()
+-            self._has_preable = True
++        if self.closed:
++            raise ValueError("I/O operation on closed file.")
+         separator = "\n" if self._is_first_entry else ",\n"
+-        self._is_first_entry = False
+         dumps = _encode
++        # Encode the free-form comment up front so a bad one is rejected before anything is written.
++        comment_json = dumps(comment) if comment else None
+         # ISO 8601 output never needs escaping, so only user-supplied strings go through the encoder.
+         if isinstance(startedDateTime, datetime):
+             started_date_time = f'"{startedDateTime.isoformat()}"'
+@@ -162,14 +162,19 @@
+             f'\n                "timings": {dumps(timings.asdict())},'
+             f'\n                "cache": {cache_json}'
+         )
++        # The entry body is serialized, so it is now safe to start the document.
++        if not self._has_preable:
++            self._write_preamble()
++            self._has_preable = True
+         if serverIPAddress:
+             chunk += f',\n                "serverIPAddress": {dumps(serverIPAddress)}'
+         if connection:
+             chunk += f',\n                "connection": {dumps(connection)}'
+-        if comment:
+-            chunk += f',\n                "comment": {dumps(comment)}'
++        if comment_json is not None:
++            chunk += f',\n                "comment": {comment_json}'
+         chunk += "\n            }"
+         self._fd.write(chunk)
++        self._is_first_entry = False
+ 
+     def _write_preamble(self) -> None:
+         creator = f"""{{

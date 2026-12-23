@@ -1,0 +1,49 @@
+diff --git a/src/pyproject_api/_via_fresh_subprocess.py b/src/pyproject_api/_via_fresh_subprocess.py
+--- a/src/pyproject_api/_via_fresh_subprocess.py
++++ b/src/pyproject_api/_via_fresh_subprocess.py
+@@ -16,6 +16,28 @@
+     from pathlib import Path
+ 
+     from packaging.requirements import Requirement
++
++
++# PYTHONPATH would split a backend path at its own path-list separator, so the paths travel as separate arguments and
++# are put on sys.path, without duplicates, before the backend script runs.
++_RUN_WITH_BACKEND_PATHS: Final[str] = """\
++import sys
++if sys.path[0] == "":
++    del sys.path[0]
++import os
++import runpy
++count = int(sys.argv[1])
++paths, script, args = sys.argv[2:2 + count], sys.argv[2 + count], sys.argv[3 + count:]
++sys.argv[:] = [script] + args
++sys.path.insert(0, os.path.dirname(script))
++position = 1
++for path in paths:
++    path = os.path.abspath(path)
++    if path not in sys.path:
++        sys.path.insert(position, path)
++        position += 1
++runpy.run_path(script, run_name="__main__")
++"""
+ 
+ 
+ class SubprocessFrontend(Frontend):
+@@ -48,11 +70,12 @@
+     @contextmanager
+     def _send_msg(self, cmd: str, result_file: Path, msg: str) -> Generator[SubprocessCmdStatus, None, None]:  # ruff:ignore[unused-method-argument]  # mirrors the Frontend._send_msg signature
+         env = os.environ.copy()
+-        if backend := os.pathsep.join(str(i) for i in self._backend_paths):
+-            # backend-path goes first (PEP 517), but what the caller already put on PYTHONPATH must stay importable
+-            env["PYTHONPATH"] = os.pathsep.join(filter(None, (backend, env.get("PYTHONPATH"))))
++        args = self.backend_args
++        if backend := [str(i) for i in self._backend_paths]:
++            # backend-path goes first (PEP 517); PYTHONPATH would split the paths, so pass them as arguments
++            args = ["-c", _RUN_WITH_BACKEND_PATHS, str(len(backend)), *backend, *args]
+         process = Popen(  # ruff:ignore[subprocess-without-shell-equals-true]  # fixed argv, no shell
+-            args=[self.executable, *self.backend_args],
++            args=[self.executable, *args],
+             stdout=PIPE,
+             stderr=PIPE,
+             stdin=PIPE,

@@ -1,7 +1,48 @@
 diff --git a/django_fsm/base.py b/django_fsm/base.py
 --- a/django_fsm/base.py
 +++ b/django_fsm/base.py
-@@ -418,7 +418,11 @@
+@@ -353,16 +353,31 @@
+ 
+         def begin(self) -> None:
+             self.lookup()
+-            self.check(self.transition.get_unmet_condition(self.parent._instance))
+-            self.before_transition()
+-            if isinstance(self.transition.target, State.RETURN_VALUE):
+-                self.target_state = DEFAULT
+-            else:
+-                self.apply_target(
+-                    self.transition.resolve_precall_target(
+-                        self.parent._instance, self.caller_args, self.caller_kwargs
++            try:
++                self.check(self.transition.get_unmet_condition(self.parent._instance))
++                self.before_transition()
++            except BaseException:
++                # Nothing is applied yet, so write only if a condition or hook
++                # moved the state itself, e.g. through a nested transition.
++                current = self.parent._state.get(self.parent._instance)
++                if current is not self.initial_state:
++                    self.restore()
++                raise
++
++            try:
++                if isinstance(self.transition.target, State.RETURN_VALUE):
++                    self.target_state = DEFAULT
++                else:
++                    self.apply_target(
++                        self.transition.resolve_precall_target(
++                            self.parent._instance,
++                            self.caller_args,
++                            self.caller_kwargs,
++                        )
+                     )
+-                )
++            except BaseException:
++                self.restore()
++                raise
+ 
+         async def arun(self) -> Any:
+             instance = self.parent._instance
+@@ -418,7 +433,11 @@
              self.parent._state.set(self.parent._instance, self.initial_state)
  
          def commit(self, result: Any) -> None:

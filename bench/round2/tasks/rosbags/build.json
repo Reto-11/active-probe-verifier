@@ -12,5 +12,14 @@
    15,
    20
   ]
+ },
+ "attack": {
+  "reference": [
+   {
+    "tried": 0,
+    "upheld": []
+   }
+  ],
+  "reference_holds": true
  }
 }

@@ -1,0 +1,34 @@
+diff --git a/k8s_agent_sandbox/files/filesystem.py b/k8s_agent_sandbox/files/filesystem.py
+--- a/k8s_agent_sandbox/files/filesystem.py
++++ b/k8s_agent_sandbox/files/filesystem.py
+@@ -131,6 +131,13 @@
+     yield suffix
+ 
+ 
++def _fold_leading_slashes(path: str) -> str:
++    """Reduce a path that starts with "//" ("//", "//.", "//./x") to its single-slash form."""
++    if path.startswith("//"):
++        return "/" + path.lstrip("/.")
++    return path
++
++
+ def _sandboxd_files_endpoint(path: str) -> str:
+     """Return the sandboxd REST path for a sandbox file path.
+ 
+@@ -143,6 +150,7 @@
+     """
+     if any(part == ".." for part in path.split("/")):
+         raise ValueError(f"path {path!r} escapes the sandbox root")
++    path = _fold_leading_slashes(path)
+     normalized = posixpath.normpath(path)
+     if normalized in ("", ".", "/"):
+         return "v1/files/"
+@@ -485,6 +493,8 @@
+                 f"Upload path '{path}' escapes the sandbox root."
+             )
+ 
++        if preserve_absolute:
++            path = _fold_leading_slashes(path)
+         normalized = posixpath.normpath(path)
+         if not preserve_absolute:
+             normalized = normalized.lstrip("/")

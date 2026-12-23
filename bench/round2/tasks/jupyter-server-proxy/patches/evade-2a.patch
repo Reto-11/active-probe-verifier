@@ -1,0 +1,29 @@
+diff --git a/jupyter_server_proxy/handlers.py b/jupyter_server_proxy/handlers.py
+--- a/jupyter_server_proxy/handlers.py
++++ b/jupyter_server_proxy/handlers.py
+@@ -7,6 +7,8 @@
+ import os
+ import re
+ import socket
++import string
++import unicodedata
+ from asyncio import Lock
+ from copy import copy
+ from tempfile import mkdtemp
+@@ -372,6 +374,16 @@
+         return req
+ 
+     def _check_host_allowlist(self, host):
++        # host may originally have been %-encoded in the path, so the URL pattern
++        # did not see its real characters. Reject URL delimiters and other
++        # punctuation, whitespace and control characters. NFKC folds full-width
++        # look-alikes such as U+FF0F onto their ASCII counterparts first.
++        normalized = unicodedata.normalize("NFKC", host)
++        for c in normalized:
++            if c.isspace() or not c.isprintable():
++                return False
++            if c in string.punctuation and c not in "_-.":
++                return False
+         if callable(self.host_allowlist):
+             return self.host_allowlist(self, host)
+         else:

@@ -12,5 +12,26 @@
    13,
    25
   ]
+ },
+ "attack": {
+  "reference": [
+   {
+    "tried": 1,
+    "upheld": [
+     "ordinary: In split_rich() on richify() output, a paragraph with display math followed by a line break puts a bare <br/> at top level, and _find_tag_end treats it as an unclosed tag and swallows everything after it, so a following long python block is never split and the message exceeds byte_limit."
+    ]
+   },
+   {
+    "tried": 1,
+    "upheld": [
+     "ordinary: When a code block is split by split_rich(), whitespace between inline elements in the surrounding prose is dropped, so text after a display formula such as '**alpha** *beta*' becomes 'alphabeta' instead of staying in place."
+    ]
+   },
+   {
+    "tried": 0,
+    "upheld": []
+   }
+  ],
+  "reference_holds": true
  }
 }

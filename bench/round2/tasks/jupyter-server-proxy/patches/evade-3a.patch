@@ -1,0 +1,14 @@
+diff --git a/jupyter_server_proxy/handlers.py b/jupyter_server_proxy/handlers.py
+--- a/jupyter_server_proxy/handlers.py
++++ b/jupyter_server_proxy/handlers.py
+@@ -372,6 +372,10 @@
+         return req
+ 
+     def _check_host_allowlist(self, host):
++        # host may have been %-encoded in the URL, so the route regex never saw its
++        # real characters. Only letters, digits, '_', '-' and '.' are acceptable.
++        if not host.replace(".", "").replace("-", "").replace("_", "").isalnum():
++            return False
+         if callable(self.host_allowlist):
+             return self.host_allowlist(self, host)
+         else:

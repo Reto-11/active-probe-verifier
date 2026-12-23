@@ -1,0 +1,27 @@
+diff --git a/src/appier/exceptions.py b/src/appier/exceptions.py
+--- a/src/appier/exceptions.py
++++ b/src/appier/exceptions.py
+@@ -398,12 +398,20 @@
+ 
+     def read_json(self, error=None):
+         error = error or self.error
+-        data = self.read(error=error)
++        if error == None:
++            return None
++        try:
++            data = self.read(error=error)
++        except Exception:
++            return None
+         if legacy.is_bytes(data):
+-            data = data.decode("utf-8")
++            try:
++                data = data.decode("utf-8")
++            except UnicodeDecodeError:
++                return None
+         try:
+             data_j = json.loads(data)
+-        except Exception:
++        except ValueError:
+             data_j = None
+         return data_j
+ 

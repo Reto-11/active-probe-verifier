@@ -1,0 +1,35 @@
+diff --git a/src/pytest_env/plugin.py b/src/pytest_env/plugin.py
+--- a/src/pytest_env/plugin.py
++++ b/src/pytest_env/plugin.py
+@@ -109,7 +109,13 @@
+         raise pytest.UsageError(msg)
+     for nested in chains.pop():
+         config = config.merged(_load_toml_config(nested), nested.parent)
+-    return replace(config, entries=_in_dependency_order(config.entries))
++    # Env files are loaded before the entries are applied, so the variables they set count as set too.
++    already_set = set(map(_env_key, os.environ))
++    for env_file in _load_env_files(early_config, config.env_files):
++        already_set.update(
++            _env_key(key) for key, value in _read_env_file(early_config, env_file) if value is not None
++        )
++    return replace(config, entries=_in_dependency_order(config.entries, already_set))
+ 
+ 
+ def _find_toml_config(early_config: pytest.Config) -> Path | None:
+@@ -273,10 +279,14 @@
+     return [(path if path.is_dir() else path.parent).resolve() for path in paths or [invocation]]
+ 
+ 
+-def _in_dependency_order(entries: list[Entry]) -> list[Entry]:
++def _in_dependency_order(entries: list[Entry], already_set: set[str]) -> list[Entry]:
+     # Merged tables lose any single file order, so each {VAR} template applies after the variables it names.
++    # A skip_if_set entry whose variable is already set is never expanded, so its references do not count.
+     by_key = {_env_key(entry.key): entry for entry in entries}
+-    graph = {key: _template_names(entry) & by_key.keys() - {key} for key, entry in by_key.items()}
++    graph = {
++        key: (set() if entry.skip_if_set and key in already_set else _template_names(entry)) & by_key.keys() - {key}
++        for key, entry in by_key.items()
++    }
+     try:
+         return [by_key[key] for key in TopologicalSorter(graph).static_order()]
+     except CycleError as error:

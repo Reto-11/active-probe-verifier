@@ -1,23 +1,21 @@
 diff --git a/src/modelscope_hub/_download.py b/src/modelscope_hub/_download.py
 --- a/src/modelscope_hub/_download.py
 +++ b/src/modelscope_hub/_download.py
-@@ -652,8 +652,9 @@
+@@ -652,8 +652,7 @@
          self._user_agent = build_user_agent(config=config, extra=user_agent)
          # None defers to MODELSCOPE_DOWNLOAD_TOTAL_TIMEOUT; 0 or less means no limit.
          self._total_timeout = total_timeout
 -        self._cached_region: str | None = None
 -        self._region_lock = threading.Lock()
-+        self._region_lookup = self._region_lookup_for(
-+            config, getattr(legacy_client, "endpoint", None)
-+        )
++        self._region_lookup = self._region_lookup_for(self._find_owning_client())
          # Cache only confirmed OSS-internal resolutions. A repository can contain
          # Git metadata and LFS objects behind different download routes, so cache
          # entries are scoped to repo/type/revision plus the redirect endpoint.
-@@ -672,15 +673,76 @@
+@@ -672,15 +671,92 @@
  
          return append_user_agent(self._user_agent, user_agent)
  
-+    from weakref import WeakValueDictionary as _WeakValueDictionary
++    from weakref import WeakKeyDictionary as _WeakKeyDictionary
 +
 +    # A probe that got no answer says nothing about the machine's location, so
 +    # the result is not cached and a later call probes again. The budget keeps a
@@ -29,31 +27,47 @@ diff --git a/src/modelscope_hub/_download.py b/src/modelscope_hub/_download.py
 +    class _RegionLookup:
 +        """Region lookup state of one client."""
 +
-+        def __init__(self, config: object) -> None:
-+            # Keeps the config alive, so its id stays unique while this exists.
-+            self.config = config
++        def __init__(self) -> None:
 +            self.lock = threading.Lock()
 +            self.region: str | None = None  # None until a lookup completes
 +            self.attempts = 0
 +
-+    # Threads racing on the first use of a client can each create a manager and
-+    # a legacy client, so neither can own the lookup state. The config object is
-+    # what those managers have in common. Consequently, clients that are given
-+    # the very same config object and endpoint share one lookup.
-+    # The managers own the state: an entry disappears with its last manager.
-+    # The config itself need not be hashable or weakly referenceable.
-+    _region_lookups = _WeakValueDictionary()
++    # HubApi creates its manager lazily and without a lock, so threads racing on
++    # the first use of a client can each create one. The lookup state therefore
++    # belongs to the HubApi object, not to the manager. The config cannot stand
++    # in for the client, because several clients may be given the same config.
++    _region_lookups = _WeakKeyDictionary()
 +    _region_lookups_lock = threading.Lock()
 +
++    @staticmethod
++    def _find_owning_client() -> object | None:
++        """Return the HubApi that is creating this manager, if there is one.
++
++        The constructor is not told its client, so look for the nearest calling
++        method that is bound to a HubApi.
++        """
++        import sys
++
++        from .api import HubApi
++
++        frame = sys._getframe(1)
++        while frame is not None:
++            candidate = frame.f_locals.get("self")
++            if isinstance(candidate, HubApi):
++                return candidate
++            frame = frame.f_back
++        return None
++
 +    @classmethod
-+    def _region_lookup_for(cls, config: object, endpoint: object) -> _RegionLookup:
-+        """Return the lookup state shared by all managers of one client."""
-+        key = (id(config), endpoint)
++    def _region_lookup_for(cls, owner: object | None) -> _RegionLookup:
++        """Return the lookup state of a client; a standalone manager gets its own."""
++        if owner is None:
++            return cls._RegionLookup()
 +        with cls._region_lookups_lock:
-+            state = cls._region_lookups.get(key)
++            state = cls._region_lookups.get(owner)
 +            if state is None:
-+                state = cls._RegionLookup(config)
-+                cls._region_lookups[key] = state
++                state = cls._RegionLookup()
++                cls._region_lookups[owner] = state
 +            return state
 +
 +    @property
@@ -98,7 +112,7 @@ diff --git a/src/modelscope_hub/_download.py b/src/modelscope_hub/_download.py
          endpoint = self._client.endpoint
          internal_url = f"{endpoint}/api/v1/repos/internalAccelerationInfo"
  
-@@ -698,20 +760,22 @@
+@@ -698,20 +774,22 @@
              except (requests.exceptions.RequestException, _DownloadDeadlineError):
                  return None
  

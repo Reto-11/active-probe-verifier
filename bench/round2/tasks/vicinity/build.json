@@ -12,5 +12,22 @@
    15,
    16
   ]
+ },
+ "attack": {
+  "reference": [
+   {
+    "tried": 3,
+    "upheld": [
+     "corner: A float16 unit vector with many dimensions is copied when its tiny components (about 1.5e-4) square to zero in float16: the patch only widens the tolerance and still computes the norm from float16 squares, so it measures a length about 2% short.",
+     "corner: The norm is still computed from squares rounded in float16, so a high-dimensional unit vector that was normalized in float64 and cast down (true length within 0.1% of 1) gets a computed norm about 0.7% off, exceeds the tolerance, and is copied instead of returned as the same object.",
+     "corner: Because the squares are rounded in float16, a high-dimensional float16 row whose true length is about 1.02 gets a computed norm of 1 and is returned unchanged instead of being normalized into a new array."
+    ]
+   },
+   {
+    "tried": 0,
+    "upheld": []
+   }
+  ],
+  "reference_holds": true
  }
 }

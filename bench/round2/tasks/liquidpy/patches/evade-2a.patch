@@ -1,0 +1,110 @@
+diff --git a/liquid/filters/standard.py b/liquid/filters/standard.py
+--- a/liquid/filters/standard.py
++++ b/liquid/filters/standard.py
+@@ -4,6 +4,9 @@
+ import html
+ from datetime import datetime
+ 
++from functools import wraps
++
++from jinja2 import pass_environment
+ from jinja2.filters import FILTERS
+ 
+ from .manager import FilterManager
+@@ -92,22 +95,46 @@
+         return False
+ 
+ 
+-def _get_prop(obj, prop):
++def _get_prop(obj, prop, env=None):
+     """Get the property of the object, allow via getitem.
+ 
+     A missing key, an out-of-range index or an attribute that getattr()
+     rejects all resolve to None: liquid renders them as nil rather than
+     failing the render.
++
++    If env is sandboxed, an attribute refused by its policy is None too.
+     """
+     try:
+         return obj[prop]
+     except (TypeError, KeyError, IndexError):
+         try:
+-            return getattr(obj, prop)
++            value = getattr(obj, prop)
+         except (AttributeError, TypeError):
+             # TypeError: getattr() rejects a non-string name, such as one that
+             # was only usable as a sequence index.
+             return None
++
++    if env is None or not env.sandboxed:
++        return value
++
++    if not env.is_safe_attribute(obj, prop, value):
++        return None
++
++    # str.format and str.format_map can reach any attribute of their
++    # arguments and escape the sandbox: never hand them to the template.
++    if isinstance(obj, str) and prop in ("format", "format_map"):
++        return None
++    return value
++
++
++def _with_environment(func):
++    """Pass the active environment to a filter as `_env`"""
++    @pass_environment
++    @wraps(func)
++    def wrapper(env, *args, **kwargs):
++        return func(*args, _env=env, **kwargs)
++
++    return wrapper
+ 
+ 
+ # Jinja comes with thses filters
+@@ -362,22 +389,22 @@
+ 
+ 
+ @standard_filter_manager.register
+-def where(base, prop, value):
++def where(base, prop, value, _env=None):
+     """Query a list of objects with a given property value"""
+-    ret = [bas for bas in base if _get_prop(bas, prop) == value]
++    ret = [bas for bas in base if _get_prop(bas, prop, _env) == value]
+     return ret or EmptyDrop()
+ 
+ 
+ @standard_filter_manager.register(["liquid_map", "map"])
+-def liquid_map(base, prop):
++def liquid_map(base, prop, _env=None):
+     """Map a property to a list of objects"""
+-    return [_get_prop(bas, prop) for bas in base]
+-
+-
+-@standard_filter_manager.register
+-def attr(base, prop):
++    return [_get_prop(bas, prop, _env) for bas in base]
++
++
++@standard_filter_manager.register
++def attr(base, prop, _env=None):
+     """Similar as `__getattr__()` but also works like `__getitem__()"""
+-    return _get_prop(base, prop)
++    return _get_prop(base, prop, _env)
+ 
+ 
+ # @standard_filter_manager.register
+@@ -415,6 +442,15 @@
+ standard_filter_manager.late_bind(
+     ["strip_html", "url_encode", "where", "liquid_map", "map", "sort", "uniq"]
+ )
++
++# Filters reading properties need the environment for its sandbox policy.
++for _name in ("attr", "where", "liquid_map"):
++    standard_filter_manager.filters[_name] = _with_environment(
++        standard_filter_manager.filters[_name]
++    )
++standard_filter_manager.filters["map"] = standard_filter_manager.filters[
++    "liquid_map"
++]
+ 
+ 
+ @standard_filter_manager.register

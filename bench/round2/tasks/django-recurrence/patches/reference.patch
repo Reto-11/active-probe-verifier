@@ -1,27 +1,77 @@
 diff --git a/recurrence/forms.py b/recurrence/forms.py
 --- a/recurrence/forms.py
 +++ b/recurrence/forms.py
-@@ -184,39 +184,52 @@
- 
- 
+@@ -1,3 +1,5 @@
++import functools
++
+ from django import forms, urls
+ from django.conf import settings
+ from django.views import i18n
+@@ -186,37 +188,66 @@
  _recurrence_javascript_catalog_url = None
-+_recurrence_javascript_catalog_view = None
  
  
++def _serves_recurrence(callback):
++    """
++    Whether `callback` is a `JavaScriptCatalog` view that serves the
++    translations of django-recurrence.
++    """
++    # Decorators based on `functools.wraps` keep these attributes.
++    view_class = getattr(callback, 'view_class', None)
++    if view_class is None or not issubclass(view_class, i18n.JavaScriptCatalog):
++        return False
++    # The output of a JSONCatalog is not a script.
++    if issubclass(view_class, i18n.JSONCatalog):
++        return False
++    initkwargs = getattr(callback, 'view_initkwargs', {})
++    packages = initkwargs.get('packages', view_class.packages)
++    # Without packages the view serves every installed application.
++    return not packages or 'recurrence' in packages
++
++
++@functools.lru_cache(maxsize=1)
++def _find_catalog_views(root):
++    """
++    Return a `(urlconf, callback)` pair for each suitable catalog view
++    below the resolver `root`.
++
++    Each urlconf contains only the path to that one view, without
++    namespaces and siblings. So exactly this view is reversed, even if it
++    has no name or shares its name with another pattern.
++    """
++    found = []
++
++    def scan(url_patterns, parents):
++        for pattern in url_patterns:
++            if hasattr(pattern, 'url_patterns'):
++                scan(pattern.url_patterns, parents + [pattern])
++            elif _serves_recurrence(pattern.callback):
++                entry = pattern
++                for parent in reversed(parents):
++                    entry = urls.URLResolver(parent.pattern, [entry])
++                # A tuple, as `reverse` needs a hashable urlconf.
++                found.append(((entry,), pattern.callback))
++
++    scan(root.url_patterns, [])
++    return tuple(found)
++
++
  def find_recurrence_i18n_js_catalog():
 -    # used cached version
 -    global _recurrence_javascript_catalog_url
 +    """
-+    Return the URL of a `JavaScriptCatalog` view in the URLconf that
++    Return the URL of a `JavaScriptCatalog` view in the root URLconf that
 +    serves the translations of django-recurrence, or `None`.
 +    """
-+    global _recurrence_javascript_catalog_view
      if _recurrence_javascript_catalog_url:
          return _recurrence_javascript_catalog_url
  
 -    # first try to use the dynamic form of the javascript_catalog view
 -    if hasattr(i18n, 'javascript_catalog'):
--        try:
++    # The views are looked up once per URLconf, but reversed on every call,
++    # as the URL can depend on the active language and the script prefix.
++    for urlconf, callback in _find_catalog_views(urls.get_resolver()):
+         try:
 -            return urls.reverse(
 -                i18n.javascript_catalog, kwargs={'packages': 'recurrence'})
 -        except urls.NoReverseMatch:
@@ -31,19 +81,7 @@ diff --git a/recurrence/forms.py b/recurrence/forms.py
 -    # that manually selects recurrence as one of the packages to include
 -    def check_urlpatterns(urlpatterns):
 -        for pattern in urlpatterns:
-+    def serves_recurrence(callback):
-+        view_class = getattr(callback, 'view_class', None)
-+        if view_class is None or not issubclass(view_class, i18n.JavaScriptCatalog):
-+            return False
-+        if issubclass(view_class, i18n.JSONCatalog):
-+            return False
-+        packages = callback.view_initkwargs.get('packages', view_class.packages)
-+        # without packages the view serves every installed application
-+        return not packages or 'recurrence' in packages
-+
-+    def find_view(parents):
-+        for pattern in parents[-1].url_patterns:
-             if hasattr(pattern, 'url_patterns'):
+-            if hasattr(pattern, 'url_patterns'):
 -                match = check_urlpatterns(pattern.url_patterns)
 -                if match:
 -                    return match
@@ -59,27 +97,9 @@ diff --git a/recurrence/forms.py b/recurrence/forms.py
 -    # cache it for subsequent use
 -    _recurrence_javascript_catalog_url = url
 -    return url
-+                view = find_view(parents + [pattern])
-+                if view:
-+                    return view
-+            elif serves_recurrence(pattern.callback):
-+                # Rebuild the path to this pattern without namespaces and
-+                # siblings, so that exactly this view is reversed, even if
-+                # it has no name or shares its name with another pattern.
-+                resolver = pattern
-+                for parent in reversed(parents):
-+                    resolver = urls.URLResolver(parent.pattern, [resolver])
-+                try:
-+                    resolver.reverse(pattern.callback)
-+                except urls.NoReverseMatch:
-+                    continue
-+                return resolver, pattern.callback
-+
-+    # The view is looked up once. Its URL is reversed on every call,
-+    # as it can depend on the active language.
-+    if _recurrence_javascript_catalog_view is None:
-+        _recurrence_javascript_catalog_view = find_view([urls.get_resolver()]) or False
-+    if _recurrence_javascript_catalog_view:
-+        resolver, callback = _recurrence_javascript_catalog_view
-+        return urls.get_script_prefix() + resolver.reverse(callback)
++            return urls.reverse(callback, urlconf=urlconf)
++        except (urls.NoReverseMatch, KeyError):
++            # The URL needs arguments. Django raises a KeyError if a
++            # captured argument also has a default in the extra dict.
++            continue
 +    return None

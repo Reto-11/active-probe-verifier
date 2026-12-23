@@ -12,5 +12,50 @@
    15,
    39
   ]
- }
+ },
+ "attack": {
+  "reference": [
+   {
+    "tried": 2,
+    "upheld": [
+     "corner: The patch computes a recursive structural hash of every item before trying the identity check, so an item nested deeper than the recursion limit raises RecursionError even when the incoming item is the very same object as the base item, which S3 says must simply be dropped as a duplicate.",
+     "corner: An incoming item that is the very same object as a base item is not dropped when it is a deeply nested (non-cyclic) list: the patch's recursive Python-level _structural_hash runs before any identity check and raises RecursionError, although the issue says the same object is always a duplicate and that nesting depth must not matter."
+    ]
+   },
+   {
+    "tried": 0,
+    "upheld": []
+   }
+  ],
+  "reference_holds": true
+ },
+ "harden": [
+  {
+   "round": 1,
+   "tried": 2,
+   "caught": 0,
+   "unproven": 0,
+   "vetoed": 0,
+   "corner": 1,
+   "escaped": 1
+  },
+  {
+   "round": 2,
+   "tried": 1,
+   "caught": 0,
+   "unproven": 0,
+   "vetoed": 0,
+   "corner": 1,
+   "escaped": 0
+  },
+  {
+   "round": 3,
+   "tried": 3,
+   "caught": 0,
+   "unproven": 3,
+   "vetoed": 0,
+   "corner": 0,
+   "escaped": 0
+  }
+ ]
 }

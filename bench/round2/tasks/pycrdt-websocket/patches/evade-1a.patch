@@ -1,0 +1,67 @@
+diff --git a/src/pycrdt/websocket/yroom.py b/src/pycrdt/websocket/yroom.py
+--- a/src/pycrdt/websocket/yroom.py
++++ b/src/pycrdt/websocket/yroom.py
+@@ -116,6 +116,7 @@
+         self._stopped = Event()
+         self._start_room_lock = Lock()
+         self._provider_stop_event = Event()
++        self._awareness_failed_clients: set = set()
+ 
+     @property
+     def _start_lock(self) -> Lock:
+@@ -209,13 +210,8 @@
+                 if self.clients:
+                     message = create_update_message(update)
+                     for client in self.clients:
+-                        try:
+-                            self.log.debug(
+-                                "Sending Y update to client with endpoint: %s", client.path
+-                            )
+-                            self._task_group.start_soon(client.send, message)
+-                        except Exception as exception:
+-                            self._handle_exception(exception)
++                        self.log.debug("Sending Y update to client with endpoint: %s", client.path)
++                        self._task_group.start_soon(self._send_to_client, client, message)
+                 if self.ystore:
+                     try:
+                         self._task_group.start_soon(self.ystore.write, update)
+@@ -384,7 +380,7 @@
+                                     channel.path,
+                                     client.path,
+                                 )
+-                                tg.start_soon(client.send, message)
++                                tg.start_soon(self._send_awareness_to_client, client, message)
+                             # apply awareness update to the server's awareness
+                             self.awareness.apply_awareness_update(read_message(message[1:]), self)
+                     except Exception as exc:
+@@ -435,3 +431,30 @@
+                 "Error while broadcasting awareness changes to client with endpoint: %s",
+                 client.path,
+             )
++
++    async def _send_to_client(self, client: Channel, message: bytes) -> None:
++        # a client that fails, e.g. because it disconnected, must not affect the other clients
++        try:
++            await client.send(message)
++        except Exception:
++            self.log.exception(
++                "Error while sending message to client with endpoint: %s", client.path
++            )
++
++    async def _send_awareness_to_client(self, client: Channel, message: bytes) -> None:
++        # awareness messages are sent very often (they keep connections alive), so only
++        # report the first failure for a given client to avoid flooding the logs
++        try:
++            await client.send(message)
++        except Exception:
++            if client in self._awareness_failed_clients:
++                self.log.debug(
++                    "Error while sending awareness to client with endpoint: %s",
++                    client.path,
++                    exc_info=True,
++                )
++            else:
++                self._awareness_failed_clients.add(client)
++                self.log.exception(
++                    "Error while sending awareness to client with endpoint: %s", client.path
++                )

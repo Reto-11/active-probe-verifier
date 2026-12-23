@@ -1,0 +1,90 @@
+diff --git a/langcodes/__init__.py b/langcodes/__init__.py
+--- a/langcodes/__init__.py
++++ b/langcodes/__init__.py
+@@ -30,6 +30,42 @@
+     VALIDITY,
+ )
+ 
++import weakref
++
++# The maximum number of entries in each of the class-level caches of Language.
++_MAX_CACHE_SIZE = 1024
++
++
++def _store_in_cache(cache: dict, key, value) -> None:
++    """
++    Add an entry to one of the class-level caches, dropping the oldest entry if
++    the cache is full.
++    """
++    if len(cache) >= _MAX_CACHE_SIZE:
++        oldest = next(iter(cache), None)
++        if oldest is not None:
++            cache.pop(oldest, None)
++    cache[key] = value
++
++
++class _WeakLanguageAttribute:
++    """
++    An attribute that remembers a derived Language without keeping it alive.
++    """
++
++    def __set_name__(self, owner, name):
++        self._key = name + '_ref'
++
++    def __get__(self, instance, owner=None):
++        if instance is None:
++            return self
++        ref = instance.__dict__.get(self._key)
++        return None if ref is None else ref()
++
++    def __set__(self, instance, value):
++        instance.__dict__[self._key] = None if value is None else weakref.ref(value)
++
++
+ # When we're getting natural language information *about* languages, it's in
+ # English if you don't specify the language.
+ DEFAULT_LANGUAGE = 'en'
+@@ -98,6 +134,13 @@
+     _INSTANCES: Dict[tuple, 'Language'] = {}
+     _PARSE_CACHE: Dict[Tuple[str, bool], 'Language'] = {}
+ 
++    # Derived Language objects, remembered only for as long as they are alive
++    _simplified = _WeakLanguageAttribute()
++    _searchable = _WeakLanguageAttribute()
++    _assumed = _WeakLanguageAttribute()
++    _filled = _WeakLanguageAttribute()
++    _macrolanguage = _WeakLanguageAttribute()
++
+     def __init__(
+         self,
+         language: Optional[str] = None,
+@@ -175,7 +218,7 @@
+             extensions=extensions,
+             private=private,
+         )
+-        cls._INSTANCES[values] = instance
++        _store_in_cache(cls._INSTANCES, values, instance)
+         return instance
+ 
+     @staticmethod
+@@ -287,8 +330,9 @@
+             # way that we've already solved.
+             tag = tag.to_tag()
+ 
+-        if (tag, normalize) in Language._PARSE_CACHE:
+-            return Language._PARSE_CACHE[tag, normalize]
++        cache_key = (tag, normalize)
++        if cache_key in Language._PARSE_CACHE:
++            return Language._PARSE_CACHE[cache_key]
+ 
+         data: Dict[str, Any] = {}
+ 
+@@ -342,7 +386,7 @@
+                 data[typ] = value
+ 
+         result = Language.make(**data)
+-        Language._PARSE_CACHE[tag, normalize] = result
++        _store_in_cache(Language._PARSE_CACHE, cache_key, result)
+         return result
+ 
+     def to_tag(self) -> str:

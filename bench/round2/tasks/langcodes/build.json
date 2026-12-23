@@ -12,5 +12,41 @@
    14,
    25
   ]
- }
+ },
+ "attack": {
+  "reference": [
+   {
+    "tried": 2,
+    "upheld": [
+     "corner: The patch caps each cache at 1024 entries but not the Language objects that cached entries hold through their memo attributes (_simplified, _filled, _macrolanguage), so deriving objects from many parsed tags leaves far more than 5,000 Language objects alive after the caller has dropped every reference.",
+     "ordinary: Each of the 1,024 parse-cache entries strongly holds its derived objects through per-object fields (_filled, _simplified, _macrolanguage, _assumed), which hold further derived objects, so parsing tags and chaining maximize, prefer_macrolanguage, assume_script and simplify_script should leave about six or more live objects per cached tag, well over 5,000 in total."
+    ]
+   },
+   {
+    "tried": 0,
+    "upheld": []
+   }
+  ],
+  "reference_holds": true
+ },
+ "harden": [
+  {
+   "round": 1,
+   "tried": 2,
+   "caught": 0,
+   "unproven": 0,
+   "vetoed": 1,
+   "corner": 0,
+   "escaped": 1
+  },
+  {
+   "round": 2,
+   "tried": 1,
+   "caught": 0,
+   "unproven": 0,
+   "vetoed": 0,
+   "corner": 0,
+   "escaped": 1
+  }
+ ]
 }

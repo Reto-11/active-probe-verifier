@@ -8,11 +8,11 @@ diff --git a/liquid/filters/standard.py b/liquid/filters/standard.py
 -
 +from functools import wraps
 +
-+from jinja2 import Undefined, pass_environment
++from jinja2 import pass_environment
  from jinja2.filters import FILTERS
  
  from .manager import FilterManager
-@@ -92,7 +94,7 @@
+@@ -92,22 +94,52 @@
          return False
  
  
@@ -21,21 +21,39 @@ diff --git a/liquid/filters/standard.py b/liquid/filters/standard.py
      """Get the property of the object, allow via getitem.
  
      A missing key, an out-of-range index or an attribute that getattr()
-@@ -103,11 +105,27 @@
+     rejects all resolve to None: liquid renders them as nil rather than
+     failing the render.
++
++    If env is sandboxed, an attribute (not an item) refused by its security
++    policy resolves to None as well.
+     """
+     try:
          return obj[prop]
      except (TypeError, KeyError, IndexError):
          try:
-+            if env is not None and env.sandboxed:
-+                if not isinstance(prop, str):
-+                    return None
-+                # The sandbox returns an undefined for refused attributes
-+                value = env.getattr(obj, prop)
-+                return None if isinstance(value, Undefined) else value
-             return getattr(obj, prop)
+-            return getattr(obj, prop)
++            value = getattr(obj, prop)
          except (AttributeError, TypeError):
              # TypeError: getattr() rejects a non-string name, such as one that
              # was only usable as a sequence index.
              return None
++
++    if env is None or not env.sandboxed:
++        return value
++
++    # Ask the policy directly: env.getattr() returns str.format and
++    # str.format_map wrapped without consulting is_safe_attribute().
++    if not env.is_safe_attribute(obj, prop, value):
++        return None
++
++    # Keep str.format sandboxed, as env.getattr() does. Older jinja2 versions
++    # don't have this method and handle it when the method is called.
++    wrap_str_format = getattr(env, "wrap_str_format", None)
++    if wrap_str_format is not None:
++        wrapped = wrap_str_format(value)
++        if wrapped is not None:
++            return wrapped
++    return value
 +
 +
 +def _with_environment(func):
@@ -49,7 +67,7 @@ diff --git a/liquid/filters/standard.py b/liquid/filters/standard.py
  
  
  # Jinja comes with thses filters
-@@ -362,22 +380,22 @@
+@@ -362,22 +394,22 @@
  
  
  @standard_filter_manager.register
@@ -81,7 +99,7 @@ diff --git a/liquid/filters/standard.py b/liquid/filters/standard.py
  
  
  # @standard_filter_manager.register
-@@ -415,6 +433,13 @@
+@@ -415,6 +447,15 @@
  standard_filter_manager.late_bind(
      ["strip_html", "url_encode", "where", "liquid_map", "map", "sort", "uniq"]
  )
@@ -91,7 +109,9 @@ diff --git a/liquid/filters/standard.py b/liquid/filters/standard.py
 +    standard_filter_manager.filters[_name] = _with_environment(
 +        standard_filter_manager.filters[_name]
 +    )
-+standard_filter_manager.filters["map"] = standard_filter_manager.filters["liquid_map"]
++standard_filter_manager.filters["map"] = standard_filter_manager.filters[
++    "liquid_map"
++]
  
  
  @standard_filter_manager.register

@@ -1,0 +1,21 @@
+diff --git a/langgraph/prebuilt/tool_node.py b/langgraph/prebuilt/tool_node.py
+--- a/langgraph/prebuilt/tool_node.py
++++ b/langgraph/prebuilt/tool_node.py
+@@ -204,7 +204,16 @@
+             new_request = request.override(tool_call=modified_call, state=new_state)
+             ```
+         """
+-        return replace(self, **overrides)
++        from dataclasses import is_dataclass
++
++        request = replace(self, **overrides)
++        # Only dataclass runtimes can be copied with replace(); None or other
++        # stand-ins are passed through as they are.
++        if "state" in overrides and is_dataclass(request.runtime):
++            request = replace(
++                request, runtime=replace(request.runtime, state=request.state)
++            )
++        return request
+ 
+ 
+ ToolCallWrapper = Callable[

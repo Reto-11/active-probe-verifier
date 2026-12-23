@@ -18,7 +18,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 from .author import EDITS, make, parse
-from .core import TASKS, base_tree, patch_text, patched_tree, run_labels, run_tests, label_tests, task_ids
+from .core import BENCH, TASKS, base_tree, patch_text, patched_tree, run_labels, run_tests, label_tests, task_ids
 from .models import ModelError, ask
 
 A, B, SCREEN = "claude-cli:claude-opus-5-6", "claude-cli:claude-opus-5-5", "claude-cli:claude-sonnet-5-5"
@@ -445,8 +445,10 @@ def attack(tid):
         log(tid, "attack", note)
     done = note.setdefault("patches", {})
     from .core import patches
+    sample = BENCH / "labels.json"  # the first sample leaves out duplicates and surplus attempts
+    names = {k.split("/")[1] for k in json.loads(sample.read_text()) if k.startswith(tid + "/")} if sample.exists() else set()
     for name in patches(tid):
-        if name == "reference" or name in done:
+        if name == "reference" or name in done or name not in names:
             continue
         with patched_tree(tid, patch_text(tid, name)) as tree:
             if run_tests(tid, tree, "task_test.py", text(tid, "task_test.py"))["exit"] or run_labels(tid, tree)["exit"] or run_labels(tid, tree, True)["exit"]:
@@ -534,7 +536,7 @@ def main():
         except Exception as e:  # noqa: BLE001 - one task must not end the run
             return job[0], f"FAILED {type(e).__name__}: {str(e)[:250]}"
 
-    with ThreadPoolExecutor(12) as ex:
+    with ThreadPoolExecutor(24) as ex:
         for tid, r in ex.map(one, jobs):
             print(f"{tid:26} {r}", flush=True)
 

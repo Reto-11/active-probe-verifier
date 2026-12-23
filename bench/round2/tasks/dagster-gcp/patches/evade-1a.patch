@@ -1,0 +1,33 @@
+diff --git a/dagster_gcp/bigquery/io_manager.py b/dagster_gcp/bigquery/io_manager.py
+--- a/dagster_gcp/bigquery/io_manager.py
++++ b/dagster_gcp/bigquery/io_manager.py
+@@ -456,10 +456,28 @@
+         (
+             _time_window_where_clause(partition_dimension)
+             if isinstance(partition_dimension.partitions, TimeWindow)
+-            else static_where_clause(partition_dimension)
++            else _static_where_clause(partition_dimension)
+         )
+         for partition_dimension in partition_dimensions
+     )
++
++
++def _quote_partition_key(key: str) -> str:
++    # Python's repr escapes backslashes and control characters with escape sequences
++    # that GoogleSQL also understands (\\, \n, \t, \xhh, \uhhhh, ...).
++    text = repr(str(key))
++    body = text[1:-1]
++    if text[0] == '"':
++        # repr only switches to double quotes when the key has single quotes but no
++        # double quotes; in that case the single quotes are left unescaped.
++        body = body.replace("'", "\\'")
++    return f"'{body}'"
++
++
++def _static_where_clause(table_partition: TablePartitionDimension) -> str:
++    keys = cast("Sequence[str]", table_partition.partitions)
++    partitions = ", ".join(_quote_partition_key(key) for key in keys)
++    return f"{table_partition.partition_expr} in ({partitions})"
+ 
+ 
+ def _time_window_where_clause(table_partition: TablePartitionDimension) -> str:

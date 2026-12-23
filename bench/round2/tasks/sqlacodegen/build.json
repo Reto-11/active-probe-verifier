@@ -4,5 +4,22 @@
   "attempts": 1,
   "release": "sqlacodegen-4.0.4-5.0.0",
   "bug": "For self-referential foreign keys, relationship remote_side was built from the referred table's primary key rather than the columns the foreign key actually references, so FKs targeting a composite unique constraint (non-PK columns) got the wrong remote_side."
+ },
+ "cross": {
+  "first_suite_vetoed": {},
+  "second_suite_vetoed": {},
+  "tests": [
+   14,
+   38
+  ]
+ },
+ "attack": {
+  "reference": [
+   {
+    "tried": 0,
+    "upheld": []
+   }
+  ],
+  "reference_holds": true
  }
 }

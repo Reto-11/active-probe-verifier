@@ -1,0 +1,88 @@
+diff --git a/awslabs/aws_documentation_mcp_server/util.py b/awslabs/aws_documentation_mcp_server/util.py
+--- a/awslabs/aws_documentation_mcp_server/util.py
++++ b/awslabs/aws_documentation_mcp_server/util.py
+@@ -298,6 +298,44 @@
+     return ' '.join(re.sub(r'[*`\\\u00b6]', '', text).split())  # markers, escapes, pilcrow
+ 
+ 
++# A fence can open after any mix of definition-list, blockquote and list markers
++_CODE_FENCE = re.compile(
++    r'^ *(?:>[ \t]*|(?::|[-*+]|\d{1,9}[.)])[ \t]+)*(`{3,}|~{3,})(.*)$'
++)
++# A closing fence carries no list or ':' marker; any indent is allowed
++_CODE_FENCE_CLOSE = re.compile(r'^[ \t]*((?:>[ \t]*)*)(`{3,}|~{3,})(.*)$')
++# Published Markdown can put the next element's anchor on the closing fence's line
++_FENCE_CLOSE_TAIL = re.compile(r'(?:<a name="[^"]*"></a>)?\s*')
++
++
++class _CodeFences:
++    """Follow fenced code blocks through a page, one line at a time."""
++
++    def __init__(self) -> None:
++        self._fence: Optional[str] = None
++        self._quote_depth = 0
++
++    def consume(self, line: str) -> bool:
++        """Consume a line and report whether it is a fence or code inside one."""
++        if self._fence is None:
++            match = _CODE_FENCE.match(line)
++            if match and not (match.group(1)[0] == '`' and '`' in match.group(2)):
++                self._fence = match.group(1)
++                self._quote_depth = line[: match.start(1)].count('>')
++                return True
++            return False
++        match = _CODE_FENCE_CLOSE.match(line)
++        if (
++            match
++            and match.group(1).count('>') == self._quote_depth
++            and match.group(2)[0] == self._fence[0]
++            and len(match.group(2)) >= len(self._fence)
++            and _FENCE_CLOSE_TAIL.fullmatch(match.group(3))
++        ):
++            self._fence = None
++        return True
++
++
+ @dataclass(frozen=True)
+ class _Heading:
+     line: int
+@@ -336,14 +374,11 @@
+ def _markdown_headings(lines: List[str]) -> List[_Heading]:
+     """List the page's headings. Only the first level-1 heading counts as the page title."""
+     headings = []
+-    in_code_block = False
++    fences = _CodeFences()
+     seen_title = False
+     for i, line in enumerate(lines):
+-        stripped = line.strip()
+-        # Track fenced code blocks — '#' lines inside them are not headings
+-        if stripped.startswith('```') or stripped.startswith('~~~'):
+-            in_code_block = not in_code_block
+-        heading = None if in_code_block else _MARKDOWN_HEADING.match(line)
++        # '#' lines inside fenced code blocks are not headings
++        heading = None if fences.consume(line) else _MARKDOWN_HEADING.match(line)
+         if not heading:
+             continue
+         level = len(heading.group(1))
+@@ -463,18 +498,12 @@
+     lines = markdown.split('\n')
+     result = []
+     i = 0
+-    in_code_block = False
++    fences = _CodeFences()
+ 
+     while i < len(lines):
+         stripped = lines[i].strip()
+-        # Track fenced code blocks — never truncate inside them
+-        if stripped.startswith('```') or stripped.startswith('~~~'):
+-            in_code_block = not in_code_block
+-            result.append(lines[i])
+-            i += 1
+-            continue
+-
+-        if in_code_block:
++        # Never truncate inside fenced code blocks
++        if fences.consume(lines[i]):
+             result.append(lines[i])
+             i += 1
+             continue

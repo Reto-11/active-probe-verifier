@@ -1,0 +1,45 @@
+diff --git a/dagster_gcp/bigquery/io_manager.py b/dagster_gcp/bigquery/io_manager.py
+--- a/dagster_gcp/bigquery/io_manager.py
++++ b/dagster_gcp/bigquery/io_manager.py
+@@ -13,7 +13,6 @@
+     DbTypeHandler,
+     TablePartitionDimension,
+     TableSlice,
+-    static_where_clause,
+ )
+ from dagster._core.storage.io_manager import dagster_maintained_io_manager
+ from google.api_core.exceptions import NotFound
+@@ -456,10 +455,32 @@
+         (
+             _time_window_where_clause(partition_dimension)
+             if isinstance(partition_dimension.partitions, TimeWindow)
+-            else static_where_clause(partition_dimension)
++            else _static_where_clause(partition_dimension)
+         )
+         for partition_dimension in partition_dimensions
+     )
++
++
++# Characters Python's str.splitlines() treats as line boundaries. BigQuery rejects raw line
++# breaks inside a quoted literal, so all of them are escaped along with control characters.
++_LINE_BOUNDARIES = "\n\r\v\f\x1c\x1d\x1e\x85\u2028\u2029"
++
++
++def _escape_char(ch: str) -> str:
++    if ch == "\\":
++        return "\\\\"
++    if ch == "'":
++        return "\\'"
++    code = ord(ch)
++    if code < 0x20 or code == 0x7F or ch in _LINE_BOUNDARIES:
++        return f"\\u{code:04x}"
++    return ch
++
++
++def _static_where_clause(table_partition: TablePartitionDimension) -> str:
++    keys = cast("Sequence[str]", table_partition.partitions)
++    partitions = ", ".join("'" + "".join(map(_escape_char, key)) + "'" for key in keys)
++    return f"{table_partition.partition_expr} in ({partitions})"
+ 
+ 
+ def _time_window_where_clause(table_partition: TablePartitionDimension) -> str:

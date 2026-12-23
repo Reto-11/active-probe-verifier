@@ -1,0 +1,27 @@
+diff --git a/jupyter_server_proxy/handlers.py b/jupyter_server_proxy/handlers.py
+--- a/jupyter_server_proxy/handlers.py
++++ b/jupyter_server_proxy/handlers.py
+@@ -7,6 +7,8 @@
+ import os
+ import re
+ import socket
++import string
++import unicodedata
+ from asyncio import Lock
+ from copy import copy
+ from tempfile import mkdtemp
+@@ -372,6 +374,14 @@
+         return req
+ 
+     def _check_host_allowlist(self, host):
++        # host may have been %-encoded in the URL, so reject URL delimiters,
++        # punctuation, whitespace/separators and control characters in the
++        # decoded value (keeping the hostname punctuation - . _).
++        for char in host:
++            if char in "-._":
++                continue
++            if char in string.punctuation or unicodedata.category(char)[0] in "PZC":
++                return False
+         if callable(self.host_allowlist):
+             return self.host_allowlist(self, host)
+         else:

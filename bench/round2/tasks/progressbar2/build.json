@@ -21,5 +21,41 @@
    16,
    35
   ]
- }
+ },
+ "attack": {
+  "reference": [
+   {
+    "tried": 2,
+    "upheld": [
+     "corner: With label_format='{label}', str.format returns the key object itself, so if the user already removed the generated label by hand, leaving deletes the user's own widget that is the same string object, against S3.",
+     "corner: With label_format='{label}', str.format returns the key object itself, so the identity match cannot tell the generated label from the user's own equal-text widget: after the generated label is deleted by hand, leaving the MultiBar wrongly removes the user's widget."
+    ]
+   },
+   {
+    "tried": 0,
+    "upheld": []
+   }
+  ],
+  "reference_holds": true
+ },
+ "harden": [
+  {
+   "round": 1,
+   "tried": 2,
+   "caught": 0,
+   "unproven": 0,
+   "vetoed": 0,
+   "corner": 1,
+   "escaped": 1
+  },
+  {
+   "round": 2,
+   "tried": 2,
+   "caught": 0,
+   "unproven": 0,
+   "vetoed": 0,
+   "corner": 2,
+   "escaped": 0
+  }
+ ]
 }

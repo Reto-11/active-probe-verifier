@@ -1,0 +1,62 @@
+diff --git a/src/harfile/__init__.py b/src/harfile/__init__.py
+--- a/src/harfile/__init__.py
++++ b/src/harfile/__init__.py
+@@ -118,7 +118,7 @@
+         value: BaseException | None,
+         traceback: TracebackType | None,
+     ) -> None:
+-        if type is None:
++        if type is None or self._has_preable:
+             self.close()
+         elif self._is_managed_fd:
+             self._fd.close()
+@@ -139,12 +139,18 @@
+         comment: str | None = None,
+     ) -> None:
+         """Add an HTTP request to the HAR file."""
+-        if not self._has_preable:
+-            self._write_preamble()
+-            self._has_preable = True
++        if self.closed:
++            raise ValueError("I/O operation on closed file.")
+         separator = "\n" if self._is_first_entry else ",\n"
+-        self._is_first_entry = False
+         dumps = _encode
++        # Serialize the free-form user-supplied fields up front so a bad value never touches the file.
++        extras = ""
++        if serverIPAddress:
++            extras += f',\n                "serverIPAddress": {dumps(serverIPAddress)}'
++        if connection:
++            extras += f',\n                "connection": {dumps(connection)}'
++        if comment:
++            extras += f',\n                "comment": {dumps(comment)}'
+         # ISO 8601 output never needs escaping, so only user-supplied strings go through the encoder.
+         if isinstance(startedDateTime, datetime):
+             started_date_time = f'"{startedDateTime.isoformat()}"'
+@@ -153,6 +159,9 @@
+         # The common case is no cache info; avoid allocating a Cache and
+         # encoding an empty dict (``dumps(Cache().asdict())`` is just ``"{}"``).
+         cache_json = "{}" if cache is None else dumps(cache.asdict())
++        if not self._has_preable:
++            self._write_preamble()
++            self._has_preable = True
+         chunk = (
+             f"{separator}            {{"
+             f'\n                "startedDateTime": {started_date_time},'
+@@ -162,14 +171,10 @@
+             f'\n                "timings": {dumps(timings.asdict())},'
+             f'\n                "cache": {cache_json}'
+         )
+-        if serverIPAddress:
+-            chunk += f',\n                "serverIPAddress": {dumps(serverIPAddress)}'
+-        if connection:
+-            chunk += f',\n                "connection": {dumps(connection)}'
+-        if comment:
+-            chunk += f',\n                "comment": {dumps(comment)}'
++        chunk += extras
+         chunk += "\n            }"
+         self._fd.write(chunk)
++        self._is_first_entry = False
+ 
+     def _write_preamble(self) -> None:
+         creator = f"""{{

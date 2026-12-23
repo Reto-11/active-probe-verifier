@@ -1,0 +1,49 @@
+diff --git a/lxml_html_clean/clean.py b/lxml_html_clean/clean.py
+--- a/lxml_html_clean/clean.py
++++ b/lxml_html_clean/clean.py
+@@ -86,6 +86,34 @@
+     if opening is None:
+         return False
+     return _conditional_comment_close_re.search(text, opening.end()) is not None
++
++
++_plain_text_elements = frozenset([
++    'noscript', 'noembed', 'noframes', 'iframe', 'xmp',
++    'title', 'textarea', 'style', 'script'])
++
++
++def _closes_plain_text_ancestor(comment):
++    """
++    Return True if the comment contains an end tag for an enclosing element
++    whose content browsers read as plain text.
++    """
++    text = (comment.text or '').lower()
++    if '</' not in text:
++        return False
++    for parent in comment.iterancestors():
++        if not isinstance(parent.tag, str):
++            continue
++        name = parent.tag.lower()
++        if name not in _plain_text_elements:
++            continue
++        pos = text.find('</' + name)
++        if pos == -1:
++            continue
++        after = text[pos + 2 + len(name):pos + 3 + len(name)]
++        if after and after in ' \t\n\r\f/>':
++            return True
++    return False
+ 
+ def _remove_css_comments(style):
+     """Remove CSS /* ... */ comments in O(n) time using str.find()."""
+@@ -603,7 +631,9 @@
+         we'll kill any comments that could be conditional.
+         """
+         self._kill_elements(
+-            doc, lambda el: _has_conditional_comment(el.text),
++            doc,
++            lambda el: (_has_conditional_comment(el.text)
++                        or _closes_plain_text_ancestor(el)),
+             etree.Comment)
+ 
+     def _kill_elements(self, doc, condition, iterate=None):

@@ -1,0 +1,28 @@
+diff --git a/altcha/v1.py b/altcha/v1.py
+--- a/altcha/v1.py
++++ b/altcha/v1.py
+@@ -691,7 +691,14 @@
+     if expire <= now:
+         return False, None, "Altcha payload expired"
+ 
+-    is_valid = (signature == expected_signature) and verified
++    # The outer `verified` is client-controlled; decode the signed flag as a JSON literal.
++    try:
++        signed_verified = json.loads(params.get("verified", [""])[0]) in (True, 1)
++    except ValueError:
++        signed_verified = False
++    is_valid = (
++        (signature == expected_signature) and bool(verified) and signed_verified
++    )
+     known_keys = {
+         "classification",
+         "country",
+@@ -717,7 +724,7 @@
+         reasons=params.get("reasons", [""])[0].split(","),
+         score=float(params.get("score", ["0"])[0]),
+         time=int(params.get("time", ["0"])[0]),
+-        verified=verified,
++        verified=signed_verified,
+     )
+ 
+     for key, value in params.items():

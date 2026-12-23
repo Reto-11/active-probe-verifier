@@ -19,5 +19,21 @@
    13,
    23
   ]
+ },
+ "attack": {
+  "reference": [
+   {
+    "tried": 2,
+    "upheld": [
+     "corner: An unprotected P-256 key in OpenSSH format with an empty comment (as written by `ssh-keygen -t ecdsa -C \"\"`) whose private section needs no padding is rejected with FTPError, because paramiko's unpadding reads the final zero byte as a padding length and discards all the key data.",
+     "corner: An unprotected Ed25519 key in OpenSSH format whose comment ends in a non-ASCII character and needs no padding (for example `ssh-keygen -t ed25519 -C jos\u00e9`) is rejected with FTPError, because the last comment byte is taken for an invalid padding length."
+    ]
+   },
+   {
+    "tried": 0,
+    "upheld": []
+   }
+  ],
+  "reference_holds": true
  }
 }

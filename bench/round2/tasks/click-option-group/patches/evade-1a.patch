@@ -1,0 +1,51 @@
+diff --git a/src/click_option_group/_core.py b/src/click_option_group/_core.py
+--- a/src/click_option_group/_core.py
++++ b/src/click_option_group/_core.py
+@@ -1,5 +1,6 @@
+ import collections
+ import inspect
++import os
+ import weakref
+ from typing import (
+     Any,
+@@ -27,6 +28,25 @@
+ FC = Union[Callable, click.Command]
+ 
+ 
++def _envvar_given(opt: click.Option, ctx: click.Context) -> bool:
++    """Return True if a usable (non-blank) environment variable is connected to the option."""
++    envvars = opt.envvar
++    if envvars is None:
++        names = []
++    elif isinstance(envvars, str):
++        names = [envvars]
++    else:
++        names = list(envvars)
++    for name in names:
++        if os.environ.get(name, "").strip():
++            return True
++    if opt.allow_from_autoenv and ctx.auto_envvar_prefix is not None and opt.name is not None:
++        auto_name = f"{ctx.auto_envvar_prefix}_{opt.name.upper()}"
++        if os.environ.get(auto_name, "").strip():
++            return True
++    return False
++
++
+ class GroupedOption(click.Option):
+     """Represents grouped (related) optional values
+ 
+@@ -419,9 +439,11 @@
+         return [*super().name_extra, "all_or_none"]
+ 
+     def handle_parse_result(self, option: GroupedOption, ctx: click.Context, opts: Mapping[str, Any]) -> None:
+-        option_names = set(self.get_options(ctx))
+-
+-        if not option_names.isdisjoint(opts) and option_names.intersection(opts) != option_names:
++        options = self.get_options(ctx)
++        option_names = set(options)
++        given_option_names = {name for name, opt in options.items() if name in opts or _envvar_given(opt, ctx)}
++
++        if given_option_names and given_option_names != option_names:
+             group_name = self._group_name_str()
+             option_info = self.get_error_hint(ctx)
+ 

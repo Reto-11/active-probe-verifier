@@ -1,0 +1,44 @@
+diff --git a/src/poetry_plugin_export/exporter.py b/src/poetry_plugin_export/exporter.py
+--- a/src/poetry_plugin_export/exporter.py
++++ b/src/poetry_plugin_export/exporter.py
+@@ -387,24 +387,26 @@
+                             package.source_reference or "PyPI",
+                         ).files
+                     }
+-                    artifacts = {
+-                        k: list(v)
+-                        for k, v in itertools.groupby(
+-                            package.files,
+-                            key=(
+-                                lambda x: (
+-                                    "wheel" if x["file"].endswith(".whl") else "sdist"
+-                                )
+-                            ),
+-                        )
+-                    }
+-
+-                    sdist_files = list(artifacts.get("sdist", []))
++                    files = list(package.files)
++                    sdist_index = next(
++                        (
++                            i
++                            for i, f in enumerate(files)
++                            if not f["file"].endswith(".whl")
++                        ),
++                        None,
++                    )
++                    if sdist_index is None:
++                        sdist_files = []
++                        wheel_files = files
++                    else:
++                        sdist_files = [files[sdist_index]]
++                        wheel_files = files[:sdist_index] + files[sdist_index + 1 :]
+                     for sdist in sdist_files:
+                         sdist_table = inline_table()
+                         data["sdist"] = sdist_table
+                         add_file_info(sdist_table, sdist, pool_info[sdist["file"]])
+-                    if wheels := list(artifacts.get("wheel", [])):
++                    if wheels := wheel_files:
+                         wheel_array = array()
+                         data["wheels"] = wheel_array
+                         wheel_array.multiline(True)

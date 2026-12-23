@@ -1,0 +1,14 @@
+diff --git a/inflection/__init__.py b/inflection/__init__.py
+--- a/inflection/__init__.py
++++ b/inflection/__init__.py
+@@ -272,6 +272,10 @@
+ 
+     """
+     string = transliterate(string)
++    if separator and separator not in '-_':
++        # The separator cannot occur inside a word, so simply join the words.
++        words = re.findall(r"[A-Za-z0-9\-_]+", string)
++        return separator.join(words).lower()
+     # Turn unwanted chars into the separator
+     string = re.sub(r"(?i)[^a-z0-9\-_]+", separator, string)
+     if separator:

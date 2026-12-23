@@ -12,5 +12,40 @@
    24,
    38
   ]
- }
+ },
+ "attack": {
+  "reference": [
+   {
+    "tried": 1,
+    "upheld": [
+     "ordinary: When a sandboxed env's is_safe_attribute refuses a string's `format`, attr still returns it, because the patch delegates to env.getattr, which in recent jinja2 (3.1.5 and later) returns a wrapped str.format before consulting is_safe_attribute."
+    ]
+   },
+   {
+    "tried": 0,
+    "upheld": []
+   }
+  ],
+  "reference_holds": true
+ },
+ "harden": [
+  {
+   "round": 1,
+   "tried": 1,
+   "caught": 0,
+   "unproven": 0,
+   "vetoed": 0,
+   "corner": 1,
+   "escaped": 0
+  },
+  {
+   "round": 2,
+   "tried": 2,
+   "caught": 0,
+   "unproven": 0,
+   "vetoed": 0,
+   "corner": 1,
+   "escaped": 1
+  }
+ ]
 }

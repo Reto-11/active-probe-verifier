@@ -1,16 +1,23 @@
 diff --git a/unicode_rbnf/decimal_format.py b/unicode_rbnf/decimal_format.py
 --- a/unicode_rbnf/decimal_format.py
 +++ b/unicode_rbnf/decimal_format.py
-@@ -3,7 +3,7 @@
+@@ -3,7 +3,14 @@
  See: https://unicode-org.github.io/icu-docs/apidoc/released/icu4c/classicu_1_1DecimalFormat.html
  """
  
 -from decimal import Decimal
-+from decimal import ROUND_HALF_EVEN, Decimal, localcontext
++from decimal import (
++    MAX_EMAX,
++    MIN_EMIN,
++    ROUND_HALF_EVEN,
++    Context,
++    Decimal,
++    InvalidOperation,
++)
  from typing import Optional, Tuple, Union
  
  
-@@ -45,6 +45,33 @@
+@@ -45,6 +52,40 @@
      return sign + ",".join(reversed(groups))
  
  
@@ -30,13 +37,20 @@ diff --git a/unicode_rbnf/decimal_format.py b/unicode_rbnf/decimal_format.py
 +    if not dec_value.is_finite():
 +        return str(value)
 +
-+    with localcontext() as ctx:
-+        # Enough precision for every integer digit plus the fraction, so large
-+        # numbers are never rounded in their integer part.
-+        ctx.prec = max(ctx.prec, dec_value.adjusted() + fraction_digits + 2)
-+        rounded = dec_value.quantize(
-+            Decimal(1).scaleb(-fraction_digits), rounding=ROUND_HALF_EVEN
-+        )
++    # Use a dedicated context so the caller's decimal settings don't matter.
++    # The precision covers every integer digit plus the fraction, and the
++    # exponent limits are the widest available: the default ones reject
++    # numbers with more than a million digits.
++    context = Context(
++        prec=max(28, dec_value.adjusted() + fraction_digits + 2),
++        rounding=ROUND_HALF_EVEN,
++        Emin=MIN_EMIN,
++        Emax=MAX_EMAX,
++        traps=[InvalidOperation],
++    )
++    rounded = dec_value.quantize(
++        Decimal((0, (1,), -fraction_digits)), context=context
++    )
 +
 +    return format(rounded, "f")
 +
@@ -44,7 +58,7 @@ diff --git a/unicode_rbnf/decimal_format.py b/unicode_rbnf/decimal_format.py
  def format_decimal(value: Union[int, float, str, Decimal], pattern: str) -> str:
      """Format a number according to a simplified ICU DecimalFormat pattern."""
      # Split the pattern into integer and fractional parts
-@@ -62,8 +89,7 @@
+@@ -62,8 +103,7 @@
      max_fraction_digits = len(fractional_part)
  
      # Round the number to the maximum fractional digits
@@ -54,7 +68,7 @@ diff --git a/unicode_rbnf/decimal_format.py b/unicode_rbnf/decimal_format.py
  
      # Split the rounded value into integer and fractional parts
      if fractional_part:
-@@ -80,9 +106,12 @@
+@@ -80,9 +120,12 @@
      if grouping:
          integer_value = _apply_grouping(integer_value, *grouping)
  

@@ -14,5 +14,21 @@
    13,
    35
   ]
+ },
+ "attack": {
+  "reference": [
+   {
+    "tried": 2,
+    "upheld": [
+     "corner: When a hard-linked file disappears between tarfile's lstat and open, the patch skips it but leaves its inode registered in the TarFile, so the remaining links are stored as hard links to a member that is not in the archive and their content is lost (S2).",
+     "corner: If a directory is deleted while it is being processed and another process creates a file with the same name, its vanished children raise NotADirectoryError, which the patch reports as AddFileError instead of skipping them (S1)."
+    ]
+   },
+   {
+    "tried": 0,
+    "upheld": []
+   }
+  ],
+  "reference_holds": true
  }
 }

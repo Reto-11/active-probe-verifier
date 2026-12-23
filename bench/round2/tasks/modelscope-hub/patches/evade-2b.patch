@@ -1,0 +1,166 @@
+diff --git a/src/modelscope_hub/_download.py b/src/modelscope_hub/_download.py
+--- a/src/modelscope_hub/_download.py
++++ b/src/modelscope_hub/_download.py
+@@ -652,8 +652,7 @@
+         self._user_agent = build_user_agent(config=config, extra=user_agent)
+         # None defers to MODELSCOPE_DOWNLOAD_TOTAL_TIMEOUT; 0 or less means no limit.
+         self._total_timeout = total_timeout
+-        self._cached_region: str | None = None
+-        self._region_lock = threading.Lock()
++        self._region_lookup = self._region_lookup_for(self._find_owning_client())
+         # Cache only confirmed OSS-internal resolutions. A repository can contain
+         # Git metadata and LFS objects behind different download routes, so cache
+         # entries are scoped to repo/type/revision plus the redirect endpoint.
+@@ -672,15 +671,101 @@
+ 
+         return append_user_agent(self._user_agent, user_agent)
+ 
++    from weakref import WeakKeyDictionary as _WeakKeyDictionary
++
++    # A lookup that got no answer says nothing about the machine's location, so
++    # it is not remembered and a later call looks up again. The budget keeps a
++    # broken route from costing a probe timeout on every file.
++    _REGION_PROBE_MAX_ATTEMPTS = 2
++    _REGION_PROBE_TIMEOUT_SECONDS = 1.0
++    # Marker for a lookup whose connection was refused outright.
++    _PROBE_REFUSED = object()
++
++    class _RegionLookup:
++        """Region lookup state of one client."""
++
++        def __init__(self) -> None:
++            self.lock = threading.Lock()
++            self.region: str | None = None  # None until a lookup completes
++            self.attempts = 0
++
++    # HubApi creates its manager lazily, so the lookup state belongs to the
++    # HubApi object rather than to the manager.
++    _region_lookups = _WeakKeyDictionary()
++    _region_lookups_lock = threading.Lock()
++
++    @staticmethod
++    def _find_owning_client() -> object | None:
++        """Return the HubApi that is creating this manager, if there is one."""
++        import sys
++
++        from .api import HubApi
++
++        frame = sys._getframe(1)
++        while frame is not None:
++            candidate = frame.f_locals.get("self")
++            if isinstance(candidate, HubApi):
++                return candidate
++            frame = frame.f_back
++        return None
++
++    @classmethod
++    def _region_lookup_for(cls, owner: object | None) -> _RegionLookup:
++        """Return the lookup state of a client; a standalone manager gets its own."""
++        if owner is None:
++            return cls._RegionLookup()
++        with cls._region_lookups_lock:
++            state = cls._region_lookups.get(owner)
++            if state is None:
++                state = cls._RegionLookup()
++                cls._region_lookups[owner] = state
++            return state
++
++    @staticmethod
++    def _is_connection_refused(exc: BaseException) -> bool:
++        """Whether the error chain shows the connection was refused."""
++        seen = set()
++        stack = [exc]
++        while stack:
++            err = stack.pop()
++            if err is None or id(err) in seen:
++                continue
++            seen.add(id(err))
++            if isinstance(err, ConnectionRefusedError):
++                return True
++            stack.extend([err.__cause__, err.__context__, getattr(err, "reason", None)])
++            stack.extend(a for a in getattr(err, "args", ()) if isinstance(a, BaseException))
++        return False
++
++    @property
++    def _cached_region(self) -> str | None:
++        return self._region_lookup.region
++
++    @_cached_region.setter
++    def _cached_region(self, region: str | None) -> None:
++        self._region_lookup.region = region
++
+     def _detect_region(self) -> str:
+-        """Probe the region only once per DownloadManager instance."""
+-        with self._region_lock:
+-            if self._cached_region is None:
+-                self._cached_region = ""
+-                self._cached_region = self._detect_region_uncached()
+-            return self._cached_region
+-
+-    def _detect_region_uncached(self) -> str:
++        """Return the region, looking it up until one lookup completes."""
++        state = self._region_lookup
++        with state.lock:
++            if state.region is not None:
++                return state.region
++            if state.attempts >= self._REGION_PROBE_MAX_ATTEMPTS:
++                return ""
++            state.attempts += 1
++            region = self._detect_region_uncached()
++            if region is self._PROBE_REFUSED:
++                # Nothing was listening: the probe failed instantly and cost no
++                # time, so it does not use up the budget.
++                state.attempts -= 1
++                return ""
++            if region is None:
++                return ""
++            state.region = region
++            return region
++
++    def _detect_region_uncached(self):
+         endpoint = self._client.endpoint
+         internal_url = f"{endpoint}/api/v1/repos/internalAccelerationInfo"
+ 
+@@ -695,23 +780,27 @@
+                             resp._content = b"".join(probe.chunks(resp, 8192))
+                             resp._content_consumed = True
+                         return resp
+-            except (requests.exceptions.RequestException, _DownloadDeadlineError):
++            except (requests.exceptions.RequestException, _DownloadDeadlineError) as exc:
++                if self._is_connection_refused(exc):
++                    refused[0] = True
+                 return None
+ 
+-        region_id = ""
+-        resp = _get(internal_url, 0.2)
+-        if resp is not None:
+-            data = resp.json()
+-            query_addr = ""
+-            if "Data" in data:
+-                query_addr = data["Data"].get("InternalRegionQueryAddress", "")
+-            if query_addr:
+-                domain_resp = _get(query_addr, 0.2)
+-                if domain_resp is not None:
+-                    region_id = domain_resp.text.strip()
+-
+-        self._cached_region = region_id
+-        return region_id
++        refused = [False]
++        timeout = self._REGION_PROBE_TIMEOUT_SECONDS
++        resp = _get(internal_url, timeout)
++        if resp is None:
++            return self._PROBE_REFUSED if refused[0] else None
++        try:
++            info = resp.json().get("Data") or {}
++            query_addr = info.get("InternalRegionQueryAddress")
++        except (ValueError, TypeError, AttributeError):
++            return None
++        if not query_addr:
++            return ""
++        domain_resp = _get(query_addr, timeout)
++        if domain_resp is None:
++            return self._PROBE_REFUSED if refused[0] else None
++        return domain_resp.text.strip()
+ 
+     # OSS internal endpoint hostname pattern:
+     #   <prefix>.oss<region>-internal.aliyuncs.com

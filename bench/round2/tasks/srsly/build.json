@@ -12,5 +12,31 @@
    8,
    14
   ]
- }
+ },
+ "attack": {
+  "reference": [
+   {
+    "tried": 1,
+    "upheld": [
+     "corner: For gzipped files the patch strips the raw bytes before decoding, so only ASCII whitespace is removed and a broken line ending in Unicode whitespace such as a non-breaking space keeps it in the error TEXT, unlike the same content in a plain file."
+    ]
+   },
+   {
+    "tried": 0,
+    "upheld": []
+   }
+  ],
+  "reference_holds": true
+ },
+ "harden": [
+  {
+   "round": 1,
+   "tried": 1,
+   "caught": 0,
+   "unproven": 0,
+   "vetoed": 0,
+   "corner": 0,
+   "escaped": 1
+  }
+ ]
 }

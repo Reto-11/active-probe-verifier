@@ -1,0 +1,122 @@
+diff --git a/fsrs/scheduler.py b/fsrs/scheduler.py
+--- a/fsrs/scheduler.py
++++ b/fsrs/scheduler.py
+@@ -313,8 +313,7 @@
+                     card.state = State.Review
+                     card.step = None
+ 
+-                    next_interval_days = self._next_interval(stability=card.stability)
+-                    next_interval = timedelta(days=next_interval_days)
++                    next_interval = self._next_review_interval(stability=card.stability)
+ 
+                 else:
+                     match rating:
+@@ -341,10 +340,9 @@
+                                 card.state = State.Review
+                                 card.step = None
+ 
+-                                next_interval_days = self._next_interval(
++                                next_interval = self._next_review_interval(
+                                     stability=card.stability
+                                 )
+-                                next_interval = timedelta(days=next_interval_days)
+ 
+                             else:
+                                 card.step += 1
+@@ -354,10 +352,9 @@
+                             card.state = State.Review
+                             card.step = None
+ 
+-                            next_interval_days = self._next_interval(
++                            next_interval = self._next_review_interval(
+                                 stability=card.stability
+                             )
+-                            next_interval = timedelta(days=next_interval_days)
+ 
+                         case _:
+                             raise ValueError(f"Unknown rating: {rating}")
+@@ -391,10 +388,9 @@
+                     case Rating.Again:
+                         # if there are no relearning steps (they were left blank)
+                         if len(self.relearning_steps) == 0:
+-                            next_interval_days = self._next_interval(
++                            next_interval = self._next_review_interval(
+                                 stability=card.stability
+                             )
+-                            next_interval = timedelta(days=next_interval_days)
+ 
+                         else:
+                             card.state = State.Relearning
+@@ -403,10 +399,9 @@
+                             next_interval = self.relearning_steps[card.step]
+ 
+                     case Rating.Hard | Rating.Good | Rating.Easy:
+-                        next_interval_days = self._next_interval(
++                        next_interval = self._next_review_interval(
+                             stability=card.stability
+                         )
+-                        next_interval = timedelta(days=next_interval_days)
+ 
+                     case _:
+                         raise ValueError(f"Unknown rating: {rating}")
+@@ -477,10 +472,9 @@
+                                 card.state = State.Review
+                                 card.step = None
+ 
+-                                next_interval_days = self._next_interval(
++                                next_interval = self._next_review_interval(
+                                     stability=card.stability
+                                 )
+-                                next_interval = timedelta(days=next_interval_days)
+ 
+                             else:
+                                 card.step += 1
+@@ -490,19 +484,15 @@
+                             card.state = State.Review
+                             card.step = None
+ 
+-                            next_interval_days = self._next_interval(
++                            next_interval = self._next_review_interval(
+                                 stability=card.stability
+                             )
+-                            next_interval = timedelta(days=next_interval_days)
+ 
+                         case _:
+                             raise ValueError(f"Unknown rating: {rating}")
+ 
+             case _:
+                 raise ValueError(f"Unknown card state: {card.state}")
+-
+-        if self.enable_fuzzing and card.state == State.Review:
+-            next_interval = self._get_fuzzed_interval(interval=next_interval)
+ 
+         card.due = review_datetime + next_interval
+         card.last_review = review_datetime
+@@ -694,6 +684,12 @@
+ 
+         return next_interval
+ 
++    def _next_review_interval(self, *, stability: float) -> timedelta:
++        next_interval = timedelta(days=self._next_interval(stability=stability))
++        if self.enable_fuzzing:
++            next_interval = self._get_fuzzed_interval(interval=next_interval)
++        return next_interval
++
+     def _short_term_stability(self, *, stability: float, rating: Rating) -> float:
+         short_term_stability_increase = (
+             math.e ** (self.parameters[17] * (rating - 3 + self.parameters[18]))
+@@ -844,11 +840,9 @@
+ 
+         min_ivl, max_ivl = _get_fuzz_range(interval_days=interval_days)
+ 
+-        fuzzed_interval_days = (
+-            random() * (max_ivl - min_ivl + 1)
+-        ) + min_ivl  # the next interval is a random value between min_ivl and max_ivl
+-
+-        fuzzed_interval_days = min(round(fuzzed_interval_days), self.maximum_interval)
++        fuzzed_interval_days = min_ivl + math.floor(random() * (max_ivl - min_ivl + 1))
++
++        fuzzed_interval_days = min(fuzzed_interval_days, self.maximum_interval)
+ 
+         fuzzed_interval = timedelta(days=fuzzed_interval_days)
+ 

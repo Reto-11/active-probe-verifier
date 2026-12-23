@@ -1,0 +1,27 @@
+diff --git a/src/jacobi/_jacobi.py b/src/jacobi/_jacobi.py
+--- a/src/jacobi/_jacobi.py
++++ b/src/jacobi/_jacobi.py
+@@ -190,11 +190,20 @@
+             rei = c[-1, -1] ** 0.5
+ 
+             # update estimates that have smaller estimated error
+-            sub_todo = rei < res_err[todo]
++            better = rei < res_err[todo]
+             todo1 = todo.copy()
++            improved = todo1.copy()
++            improved[todo1] = better
++            res[improved] = ri[better]
++            res_err[improved] = rei[better]
++            if i > maxgrad:
++                sub_todo = better
++            else:
++                # keep iterating until the polynomial reaches degree maxgrad,
++                # unless the estimate has already converged
++                converged = rei <= 1e-8 * np.abs(ri)
++                sub_todo = np.isfinite(rei) & ~converged
+             todo[todo1] = sub_todo
+-            res[todo] = ri[sub_todo]
+-            res_err[todo] = rei[sub_todo]
+ 
+             # do not improve estimates further which meet the tolerance
+             if rtol > 0:

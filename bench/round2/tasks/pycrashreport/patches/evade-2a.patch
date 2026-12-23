@@ -1,0 +1,51 @@
+diff --git a/pycrashreport/crash_report.py b/pycrashreport/crash_report.py
+--- a/pycrashreport/crash_report.py
++++ b/pycrashreport/crash_report.py
+@@ -30,6 +30,7 @@
+     KernelSymbolSource,
+     SymbolImage,
+     UserlandSymbolSource,
++    demangle,
+     find_device_support_symbols,
+     load_device_symbols,
+ )
+@@ -809,6 +810,8 @@
+                 named = self._symbolicate_json_frame(image, frame, innermost=not result)
+                 if named is not None:
+                     symbol, symbol_offset = named
++            else:
++                symbol = demangle(symbol)
+             result.append(
+                 Frame(
+                     image_name=image.get("path"),
+@@ -975,7 +978,7 @@
+                         Frame(
+                             image_name=splitted[1],
+                             image_base=None,
+-                            symbol=image_base,
++                            symbol=demangle(image_base),
+                             image_offset=None,
+                             symbol_offset=int(splitted[-1]),
+                         )
+@@ -2273,6 +2276,10 @@
+                         )
+                     )
+             self._name_frames(process, (frame for _depth, frame in process.walk()))
++            # names written in the report are demangled like the ones from symbols
++            for _depth, frame in process.walk():
++                if frame.symbol is not None:
++                    frame.symbol = demangle(frame.symbol)
+             result.append(process)
+         return result
+ 
+@@ -2301,6 +2308,10 @@
+             caller.children = [callee]
+         if self.target_process is not None:
+             self._name_frames(self.target_process, frames)
++            # names written in the report are demangled like the ones from symbols
++            for frame in frames:
++                if frame.symbol is not None:
++                    frame.symbol = demangle(frame.symbol)
+         for frame in frames:
+             frame.children = []
+         return frames

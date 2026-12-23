@@ -1,0 +1,22 @@
+diff --git a/agateexcel/table_xls.py b/agateexcel/table_xls.py
+--- a/agateexcel/table_xls.py
++++ b/agateexcel/table_xls.py
+@@ -104,6 +104,18 @@
+                         agate_type = agate.TimeDelta()
+                     if not with_time:
+                         agate_type = agate.Date()
++                elif xlrd.biffh.XL_CELL_DATE in types:
++                    if book.datemode:
++                        epoch = datetime.datetime(1904, 1, 1)
++                    else:
++                        epoch = datetime.datetime(1899, 12, 30)
++                    converted = []
++                    for v, t in zip(values, types):
++                        if t == xlrd.biffh.XL_CELL_DATE:
++                            moment = epoch + datetime.timedelta(seconds=round(v * 86400))
++                            v = moment.date() if moment.time() == datetime.time(0) else moment
++                        converted.append(v)
++                    values = converted
+ 
+                 if header:
+                     name = str(sheet.cell_value(skip_lines, i)) or None

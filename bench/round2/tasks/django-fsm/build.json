@@ -12,5 +12,50 @@
    14,
    24
   ]
- }
+ },
+ "attack": {
+  "reference": [
+   {
+    "tried": 2,
+    "upheld": [
+     "ordinary: When a custom setter writes the target state and then raises (e.g. its save fails), the synchronous call ends in that exception but the storage stays in the target state, because the target is applied in begin(), outside any rollback.",
+     "corner: When a GET_STATE target function runs a successful inner transition and then raises, the outer synchronous call fails but the state stays at the inner transition's target instead of the value from just before the outer call."
+    ]
+   },
+   {
+    "tried": 0,
+    "upheld": []
+   }
+  ],
+  "reference_holds": true
+ },
+ "harden": [
+  {
+   "round": 1,
+   "tried": 2,
+   "caught": 1,
+   "unproven": 0,
+   "vetoed": 0,
+   "corner": 0,
+   "escaped": 1
+  },
+  {
+   "round": 2,
+   "tried": 1,
+   "caught": 0,
+   "unproven": 0,
+   "vetoed": 0,
+   "corner": 0,
+   "escaped": 1
+  },
+  {
+   "round": 3,
+   "tried": 2,
+   "caught": 0,
+   "unproven": 0,
+   "vetoed": 0,
+   "corner": 2,
+   "escaped": 0
+  }
+ ]
 }

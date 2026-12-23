@@ -1,0 +1,58 @@
+diff --git a/src/isolate/logger.py b/src/isolate/logger.py
+--- a/src/isolate/logger.py
++++ b/src/isolate/logger.py
+@@ -6,12 +6,40 @@
+ 
+ from isolate.logs import LogLevel, LogSource
+ 
++_RESERVED_LABELS = frozenset(
++    {
++        "alloc_id",
++        "fal_job_id",
++        "fal_node_id",
++        "fal_user_id",
++        "fal_user_nickname",
++        "fal_worker_id",
++        "file",
++        "host",
++        "node",
++        "source_type",
++    }
++)
++
+ 
+ # NOTE: we probably should've created a proper `logging.getLogger` here,
+ # but it handling `source` would be not trivial, so we are better off
+ # just keeping it simple for now.
+ class IsolateLogger:
+-    extra_labels: Dict[str, str] = {}
++    _extra_labels: Dict[str, str] = {}
++
++    @property
++    def extra_labels(self) -> Dict[str, str]:
++        return self._extra_labels
++
++    @extra_labels.setter
++    def extra_labels(self, labels: Dict[str, str]) -> None:
++        # Sanitize once when the labels are set instead of on every log call.
++        self._extra_labels = {
++            key: value
++            for key, value in labels.items()
++            if key not in _RESERVED_LABELS
++        }
+ 
+     def __init__(self, log_labels: Dict[str, str]):
+         self.log_labels = log_labels
+@@ -32,7 +60,11 @@
+             "message": message,
+             **self.log_labels,
+             **self.extra_labels,
+-            **line_labels,
++            **{
++                key: value
++                for key, value in line_labels.items()
++                if key not in _RESERVED_LABELS
++            },
+         }
+         print(json.dumps(record))
+ 

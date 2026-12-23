@@ -1,0 +1,57 @@
+diff --git a/pystac/extensions/storage.py b/pystac/extensions/storage.py
+--- a/pystac/extensions/storage.py
++++ b/pystac/extensions/storage.py
+@@ -7,6 +7,7 @@
+ 
+ import re
+ import warnings
++from urllib.parse import urlparse
+ from typing import (
+     Any,
+     Generic,
+@@ -612,7 +613,33 @@
+     _UNSUPPORTED_PLATFORMS: set[str] = {"GCP", "IBM", "ALIBABA", "ORACLE", "OTHER"}
+ 
+     # Regex patterns for parsing cloud storage URLs
+-    _S3_URL_PATTERN = re.compile(r"^s3://([^/]+)/")
++    _S3_ENDPOINT_PATTERN = re.compile(r"^s3(?:[.-][a-z0-9-]+)?\.amazonaws\.com$")
++    _S3_VIRTUAL_HOST_PATTERN = re.compile(
++        r"^(.+)\.s3(?:[.-][a-z0-9-]+)?\.amazonaws\.com$"
++    )
++
++    @classmethod
++    def _parse_s3_bucket(cls, href: str) -> str | None:
++        """Return the bucket of an s3:// or S3 https href, or None."""
++        try:
++            parsed = urlparse(href)
++            host = parsed.hostname or ""
++        except ValueError:
++            return None
++        if not host or not parsed.path.startswith("/"):
++            return None
++        if parsed.scheme == "s3":
++            return host
++        if parsed.scheme != "https":
++            return None
++        if cls._S3_ENDPOINT_PATTERN.match(host):
++            parts = parsed.path.split("/")
++            if len(parts) >= 3 and parts[1]:
++                return parts[1]
++            return None
++        if m := cls._S3_VIRTUAL_HOST_PATTERN.match(host):
++            return m.group(1)
++        return None
+     _AZURE_BLOB_PATTERN = re.compile(r"^https://([^.]+)\.blob\.core\.windows\.net/")
+ 
+     def migrate(
+@@ -671,8 +698,8 @@
+ 
+                 # Parse bucket/account info from href
+                 if platform_upper == "AWS":
+-                    if s3_match := self._S3_URL_PATTERN.match(href):
+-                        scheme["bucket"] = s3_match.group(1)
++                    if bucket := self._parse_s3_bucket(href):
++                        scheme["bucket"] = bucket
+                     else:
+                         assets_failed_parsing.append(asset_key)
+                         continue

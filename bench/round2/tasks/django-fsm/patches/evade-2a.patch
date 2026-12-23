@@ -1,0 +1,58 @@
+diff --git a/django_fsm/base.py b/django_fsm/base.py
+--- a/django_fsm/base.py
++++ b/django_fsm/base.py
+@@ -353,16 +353,29 @@
+ 
+         def begin(self) -> None:
+             self.lookup()
+-            self.check(self.transition.get_unmet_condition(self.parent._instance))
+-            self.before_transition()
+-            if isinstance(self.transition.target, State.RETURN_VALUE):
+-                self.target_state = DEFAULT
+-            else:
+-                self.apply_target(
+-                    self.transition.resolve_precall_target(
+-                        self.parent._instance, self.caller_args, self.caller_kwargs
++            try:
++                self.check(self.transition.get_unmet_condition(self.parent._instance))
++                self.before_transition()
++            except BaseException:
++                current = self.parent._state.get(self.parent._instance)
++                if current is not self.initial_state:
++                    self.restore()
++                raise
++
++            try:
++                if isinstance(self.transition.target, State.RETURN_VALUE):
++                    self.target_state = DEFAULT
++                else:
++                    self.apply_target(
++                        self.transition.resolve_precall_target(
++                            self.parent._instance,
++                            self.caller_args,
++                            self.caller_kwargs,
++                        )
+                     )
+-                )
++            except BaseException:
++                self.restore()
++                raise
+ 
+         async def arun(self) -> Any:
+             instance = self.parent._instance
+@@ -418,7 +431,14 @@
+             self.parent._state.set(self.parent._instance, self.initial_state)
+ 
+         def commit(self, result: Any) -> None:
+-            _require_sync(self.finish(result), "an async transition")
++            try:
++                _require_sync(self.finish(result), "an async transition")
++            except BaseException:
++                # A transition declared without a target never moves the state,
++                # so there is nothing to put back (and no need to hit the setter).
++                if self.transition.target is not DEFAULT:
++                    self.restore()
++                raise
+ 
+         def finish(self, result: Any) -> Any:
+             if isinstance(self.transition.target, State.RETURN_VALUE):

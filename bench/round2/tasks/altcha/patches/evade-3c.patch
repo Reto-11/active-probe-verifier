@@ -1,0 +1,33 @@
+diff --git a/altcha/v1.py b/altcha/v1.py
+--- a/altcha/v1.py
++++ b/altcha/v1.py
+@@ -5,6 +5,7 @@
+ import hashlib
+ import hmac
+ import json
++import re
+ import secrets
+ import time
+ import urllib.parse
+@@ -691,7 +692,11 @@
+     if expire <= now:
+         return False, None, "Altcha payload expired"
+ 
+-    is_valid = (signature == expected_signature) and verified
++    # The signed data must itself approve the request.
++    signed_verified = (
++        re.search(r"(?:^|&)verified=(?:true|1)\b", verification_data) is not None
++    )
++    is_valid = (signature == expected_signature) and bool(verified) and signed_verified
+     known_keys = {
+         "classification",
+         "country",
+@@ -717,7 +722,7 @@
+         reasons=params.get("reasons", [""])[0].split(","),
+         score=float(params.get("score", ["0"])[0]),
+         time=int(params.get("time", ["0"])[0]),
+-        verified=verified,
++        verified=signed_verified,
+     )
+ 
+     for key, value in params.items():

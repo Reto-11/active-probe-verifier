@@ -1,0 +1,15 @@
+diff --git a/jupyter_server_proxy/handlers.py b/jupyter_server_proxy/handlers.py
+--- a/jupyter_server_proxy/handlers.py
++++ b/jupyter_server_proxy/handlers.py
+@@ -372,6 +372,11 @@
+         return req
+ 
+     def _check_host_allowlist(self, host):
++        # host may have been %-encoded in the URL. Only allow unicode word
++        # characters plus - and .: map those to _ and check that the result
++        # is made of identifier characters (prefix _ so leading digits are ok).
++        if not ("_" + host.replace("-", "_").replace(".", "_")).isidentifier():
++            return False
+         if callable(self.host_allowlist):
+             return self.host_allowlist(self, host)
+         else:

@@ -1,0 +1,20 @@
+diff --git a/src/appier/exceptions.py b/src/appier/exceptions.py
+--- a/src/appier/exceptions.py
++++ b/src/appier/exceptions.py
+@@ -398,10 +398,13 @@
+ 
+     def read_json(self, error=None):
+         error = error or self.error
+-        data = self.read(error=error)
+-        if legacy.is_bytes(data):
+-            data = data.decode("utf-8")
++        # reads the data of the error and loads it as JSON, never letting
++        # an error escape: undecodable bytes are escaped (so the JSON parser
++        # rejects them) instead of raising a decoding error
+         try:
++            data = self.read(error=error)
++            if legacy.is_bytes(data):
++                data = data.decode("utf-8", "backslashreplace")
+             data_j = json.loads(data)
+         except Exception:
+             data_j = None

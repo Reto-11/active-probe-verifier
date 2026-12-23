@@ -19,5 +19,20 @@
    6,
    30
   ]
+ },
+ "attack": {
+  "reference": [
+   {
+    "tried": 1,
+    "upheld": [
+     "corner: A numeric string with more than a million integer digits makes the patch raise decimal.InvalidOperation instead of formatting it. The patch raises the context precision but keeps the default Emax of 999999, so quantize rejects a result whose adjusted exponent is larger than that, even though S4 says any size is accepted and no digit may be lost."
+    ]
+   },
+   {
+    "tried": 1,
+    "upheld": []
+   }
+  ],
+  "reference_holds": true
  }
 }

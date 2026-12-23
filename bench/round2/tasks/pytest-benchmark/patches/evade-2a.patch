@@ -1,0 +1,27 @@
+diff --git a/src/pytest_benchmark/stats.py b/src/pytest_benchmark/stats.py
+--- a/src/pytest_benchmark/stats.py
++++ b/src/pytest_benchmark/stats.py
+@@ -3,6 +3,7 @@
+   PYTEST_DONT_REWRITE
+ """
+ 
++import math
+ import operator
+ import pstats
+ import statistics
+@@ -115,11 +116,10 @@
+         if len(self.data) == 1:
+             return self.data[0]
+         else:
+-            pos = bisect_right(self.sorted_data, self.q3 + 1.5 * self.iqr)
+-            if pos == len(self.data):
+-                return self.sorted_data[-1]
+-            else:
+-                return self.sorted_data[pos]
++            fence = self.q3 + 1.5 * self.iqr
++            # the fence is computed in floating point, so tolerate rounding error
++            # when deciding whether a value lies on it
++            return max(v for v in self.sorted_data if v <= fence or math.isclose(v, fence))
+ 
+     @cached_property
+     def q1(self):

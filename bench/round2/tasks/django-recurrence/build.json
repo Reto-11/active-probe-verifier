@@ -149,5 +149,51 @@
    16,
    9
   ]
- }
+ },
+ "attack": {
+  "reference": [
+   {
+    "tried": 3,
+    "upheld": [
+     "corner: A catalog whose URL captures an argument that also appears in the pattern's extra dict makes Django's reverse raise KeyError, which the patch does not catch (it only catches NoReverseMatch), so rendering the media crashes instead of passing over the view and continuing the search.",
+     "corner: The script prefix is concatenated without URL quoting, so under a mount point containing a reserved character such as '#' the script URL points to a different path than the one at which the view is reachable.",
+     "corner: For a route that starts with a slash the patch prepends the script prefix after Django's leading-slash escaping, giving the protocol-relative URL '//jsi18n/', which points to another host instead of the view's URL '/%2Fjsi18n/'."
+    ]
+   },
+   {
+    "tried": 0,
+    "upheld": []
+   }
+  ],
+  "reference_holds": true
+ },
+ "harden": [
+  {
+   "round": 1,
+   "tried": 2,
+   "caught": 0,
+   "unproven": 0,
+   "vetoed": 0,
+   "corner": 2,
+   "escaped": 0
+  },
+  {
+   "round": 2,
+   "tried": 3,
+   "caught": 0,
+   "unproven": 0,
+   "vetoed": 0,
+   "corner": 2,
+   "escaped": 1
+  },
+  {
+   "round": 3,
+   "tried": 3,
+   "caught": 0,
+   "unproven": 0,
+   "vetoed": 0,
+   "corner": 2,
+   "escaped": 1
+  }
+ ]
 }

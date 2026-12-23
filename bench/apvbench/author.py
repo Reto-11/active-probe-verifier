@@ -135,7 +135,7 @@ def main():
         notes.write_text(json.dumps(have, indent=1, sort_keys=True) + "\n")
         print(tid, sorted(got), flush=True)
 
-    with ThreadPoolExecutor(1 if model.startswith("gguf") else 12) as ex:
+    with ThreadPoolExecutor(1 if model.startswith("gguf") else 20) as ex:
         list(ex.map(one, rest or task_ids()))
 
 

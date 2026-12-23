@@ -24,5 +24,40 @@
    14,
    23
   ]
- }
+ },
+ "attack": {
+  "reference": [
+   {
+    "tried": 2,
+    "upheld": [
+     "corner: Lookup state is keyed by (id(config), endpoint) rather than by client, so two HubApi clients built with the same config object share it: after two failed lookups on the first client, the second never looks up the region and sends no header, which violates 'each client keeps its own lookup state'."
+    ]
+   },
+   {
+    "tried": 0,
+    "upheld": []
+   }
+  ],
+  "reference_holds": true
+ },
+ "harden": [
+  {
+   "round": 1,
+   "tried": 2,
+   "caught": 0,
+   "unproven": 2,
+   "vetoed": 0,
+   "corner": 0,
+   "escaped": 0
+  },
+  {
+   "round": 2,
+   "tried": 2,
+   "caught": 0,
+   "unproven": 0,
+   "vetoed": 0,
+   "corner": 0,
+   "escaped": 2
+  }
+ ]
 }

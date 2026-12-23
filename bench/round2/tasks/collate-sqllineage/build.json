@@ -12,5 +12,49 @@
    21,
    35
   ]
- }
+ },
+ "attack": {
+  "reference": [
+   {
+    "tried": 1,
+    "upheld": [
+     "corner: When two tables are loaded purely from each other and one statement also copies the shared column into a second column of its target, the direction tab1.a -> tab2.a is lost, because tab1.b lies below the cycle and so tab2.a is no longer accepted as an end, although the issue says both directions are reported."
+    ]
+   },
+   {
+    "tried": 0,
+    "upheld": []
+   }
+  ],
+  "reference_holds": true
+ },
+ "harden": [
+  {
+   "round": 1,
+   "tried": 2,
+   "caught": 0,
+   "unproven": 2,
+   "vetoed": 0,
+   "corner": 0,
+   "escaped": 0
+  },
+  {
+   "round": 2,
+   "tried": 2,
+   "caught": 0,
+   "unproven": 2,
+   "vetoed": 0,
+   "corner": 0,
+   "escaped": 0
+  },
+  {
+   "round": 3,
+   "tried": 2,
+   "caught": 0,
+   "unproven": 2,
+   "vetoed": 0,
+   "corner": 0,
+   "escaped": 0
+  }
+ ]
 }

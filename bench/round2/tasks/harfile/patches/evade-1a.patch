@@ -1,0 +1,40 @@
+diff --git a/src/harfile/__init__.py b/src/harfile/__init__.py
+--- a/src/harfile/__init__.py
++++ b/src/harfile/__init__.py
+@@ -118,14 +118,34 @@
+         value: BaseException | None,
+         traceback: TracebackType | None,
+     ) -> None:
+-        if type is None:
++        if type is None or self._has_preable:
+             self.close()
+         elif self._is_managed_fd:
+             self._fd.close()
+         self.closed = True
+         return None
+ 
+-    def add_entry(
++    def add_entry(self, **kwargs: object) -> None:
++        """Add an HTTP request to the HAR file."""
++        if self.closed:
++            raise ValueError("I/O operation on closed file.")
++        was_first = self._is_first_entry
++        had_preamble = self._has_preable
++        start = None
++        if not had_preamble and self._fd.seekable():
++            start = self._fd.tell()
++        try:
++            self._add_entry(**kwargs)  # type: ignore[arg-type]
++        except Exception:
++            # Undo whatever this call wrote so a rejected entry leaves no trace.
++            self._is_first_entry = was_first
++            if start is not None:
++                self._fd.seek(start)
++                self._fd.truncate()
++                self._has_preable = had_preamble
++            raise
++
++    def _add_entry(
+         self,
+         *,
+         startedDateTime: datetime | str,

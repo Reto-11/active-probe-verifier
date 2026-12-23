@@ -12,5 +12,25 @@
    15,
    26
   ]
- }
+ },
+ "attack": {
+  "reference": [
+   {
+    "tried": 0,
+    "upheld": []
+   }
+  ],
+  "reference_holds": true
+ },
+ "harden": [
+  {
+   "round": 1,
+   "tried": 0,
+   "caught": 0,
+   "unproven": 0,
+   "vetoed": 0,
+   "corner": 0,
+   "escaped": 0
+  }
+ ]
 }

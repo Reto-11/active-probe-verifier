@@ -1,0 +1,35 @@
+diff --git a/dagster_gcp/bigquery/io_manager.py b/dagster_gcp/bigquery/io_manager.py
+--- a/dagster_gcp/bigquery/io_manager.py
++++ b/dagster_gcp/bigquery/io_manager.py
+@@ -1,3 +1,4 @@
++import re
+ from abc import abstractmethod
+ from collections.abc import Iterator, Sequence
+ from contextlib import contextmanager
+@@ -456,10 +457,25 @@
+         (
+             _time_window_where_clause(partition_dimension)
+             if isinstance(partition_dimension.partitions, TimeWindow)
+-            else static_where_clause(partition_dimension)
++            else _static_where_clause(partition_dimension)
+         )
+         for partition_dimension in partition_dimensions
+     )
++
++
++_CONTROL_ESCAPES = {code: f"\\u{code:04x}" for code in (*range(0x20), 0x7F)}
++
++
++def _escape_string_literal(value: str) -> str:
++    # BigQuery string literals use backslash escapes; doubling a quote is not supported.
++    escaped = re.sub(r"([\\'])", r"\\\1", value, re.UNICODE)
++    return escaped.translate(_CONTROL_ESCAPES)
++
++
++def _static_where_clause(table_partition: TablePartitionDimension) -> str:
++    keys = cast("Sequence[str]", table_partition.partitions)
++    partitions = ", ".join(f"'{_escape_string_literal(key)}'" for key in keys)
++    return f"{table_partition.partition_expr} in ({partitions})"
+ 
+ 
+ def _time_window_where_clause(table_partition: TablePartitionDimension) -> str:

@@ -12,5 +12,41 @@
    15,
    19
   ]
- }
+ },
+ "attack": {
+  "reference": [
+   {
+    "tried": 2,
+    "upheld": [
+     "ordinary: The patch's end-tag regex lets a tag name run through '<', so in a comment containing '</a</noscript>' the scan consumes 'a</noscript' as one name and misses the real '</noscript>' end tag; the offending comment is kept, although S3 says the end tag counts anywhere in the comment text.",
+     "corner: The end-tag regex lets a tag name run through '<', so in '</b</noscript>' or '</noscript</noscript>' the first '</' consumes the '<' of the real end tag, and a comment that contains a literal '</noscript>' inside <noscript> is kept."
+    ]
+   },
+   {
+    "tried": 0,
+    "upheld": []
+   }
+  ],
+  "reference_holds": true
+ },
+ "harden": [
+  {
+   "round": 1,
+   "tried": 3,
+   "caught": 0,
+   "unproven": 0,
+   "vetoed": 0,
+   "corner": 1,
+   "escaped": 2
+  },
+  {
+   "round": 2,
+   "tried": 2,
+   "caught": 0,
+   "unproven": 1,
+   "vetoed": 0,
+   "corner": 1,
+   "escaped": 0
+  }
+ ]
 }
