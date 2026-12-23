@@ -1,0 +1,16 @@
+{
+ "build": {
+  "author": "claude-opus-5-6",
+  "attempts": 1,
+  "release": "appier-1.47.2-1.47.3",
+  "bug": "HTTPError.read_json raised exceptions (e.g. UnicodeDecodeError on non-UTF-8 bodies, or IO errors from reading) instead of returning None, because the read and decode happened outside the try block."
+ },
+ "cross": {
+  "first_suite_vetoed": {},
+  "second_suite_vetoed": {},
+  "tests": [
+   16,
+   32
+  ]
+ }
+}

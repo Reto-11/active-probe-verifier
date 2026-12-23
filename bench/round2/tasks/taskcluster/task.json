@@ -1,0 +1,15 @@
+{
+ "id": "taskcluster",
+ "package": "taskcluster",
+ "base_version": "118.0.1",
+ "sdist": "taskcluster-118.0.1.tar.gz",
+ "url": "https://files.pythonhosted.org/packages/4d/ec/49572449ae2070a829351a629bc6f19b308677becf44e0a3c7b6add2d9ab/taskcluster-118.0.1.tar.gz",
+ "sha256": "ea0ad5b93d2dac7e18e37da987a3fca5f17248049d02f26d24b10050f8725842",
+ "fixed_version": "118.1.0",
+ "fix_released": "2026-12-09",
+ "pythonpath": ".",
+ "modules": [
+  "taskcluster/client.py"
+ ],
+ "license": "MPL-2.0"
+}

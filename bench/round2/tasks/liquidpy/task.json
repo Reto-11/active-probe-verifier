@@ -1,0 +1,15 @@
+{
+ "id": "liquidpy",
+ "package": "liquidpy",
+ "base_version": "0.10.3",
+ "sdist": "liquidpy-0.10.3.tar.gz",
+ "url": "https://files.pythonhosted.org/packages/1a/e1/06bbf2505db397702cc28479f169d3c1bec9d5a523dccdf1efa04c9bb024/liquidpy-0.10.3.tar.gz",
+ "sha256": "ade08bee5bfb8d90fdf8c2fdbd39ab590d8e2b54db87fe3d67db03da3e9db5db",
+ "fixed_version": "0.10.4",
+ "fix_released": "2026-12-21",
+ "pythonpath": ".",
+ "modules": [
+  "liquid/filters/standard.py"
+ ],
+ "license": "MIT"
+}

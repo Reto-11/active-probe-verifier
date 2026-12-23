@@ -1,0 +1,15 @@
+{
+ "id": "django-ses",
+ "package": "django-ses",
+ "base_version": "4.11.0",
+ "sdist": "django_ses-4.11.0.tar.gz",
+ "url": "https://files.pythonhosted.org/packages/5b/99/fcc51870fbceaf94e85ff1c7d49c9c1cfc6c320fb9ab48ea2987a6759440/django_ses-4.11.0.tar.gz",
+ "sha256": "76d80765b57be9690682b84586ac9abcc84ec33a7aaa0470c19b2751933ef6dc",
+ "fixed_version": "4.11.1",
+ "fix_released": "2026-12-18",
+ "pythonpath": ".",
+ "modules": [
+  "django_ses/views.py"
+ ],
+ "license": "MIT"
+}

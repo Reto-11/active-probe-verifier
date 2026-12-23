@@ -1,0 +1,15 @@
+{
+ "id": "agate-excel",
+ "package": "agate-excel",
+ "base_version": "0.4.2",
+ "sdist": "agate_excel-0.4.2.tar.gz",
+ "url": "https://files.pythonhosted.org/packages/83/e5/b2d1bc555fd91145de5d11a7b31241076586713d222881c6d7eac9e4fda9/agate_excel-0.4.2.tar.gz",
+ "sha256": "eed1dc6239f0e96720d962dc1bdfb4496e19687332c827fd8b1e587a917ea202",
+ "fixed_version": "0.4.3",
+ "fix_released": "2026-11-09",
+ "pythonpath": ".",
+ "modules": [
+  "agateexcel/table_xls.py"
+ ],
+ "license": "MIT"
+}

@@ -1,0 +1,16 @@
+{
+ "build": {
+  "author": "claude-opus-5-6",
+  "attempts": 1,
+  "release": "pyserde-0.35.1-0.36.0",
+  "bug": "When a field combines rename (or rename_all) with alias, deserialization looks up the field's raw Python name instead of the renamed key, so data produced by serialization (e.g. {\"z\":1}) fails to round-trip and defaults are mis-detected."
+ },
+ "cross": {
+  "first_suite_vetoed": {},
+  "second_suite_vetoed": {},
+  "tests": [
+   20,
+   36
+  ]
+ }
+}

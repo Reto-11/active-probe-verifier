@@ -1,0 +1,15 @@
+{
+ "id": "lxml-html-clean",
+ "package": "lxml-html-clean",
+ "base_version": "0.4.6",
+ "sdist": "lxml_html_clean-0.4.6.tar.gz",
+ "url": "https://files.pythonhosted.org/packages/ac/7e/2b7118b28d5bb69dfc4f349e1ca92334cf986601d3c809caa62cfa3bfab6/lxml_html_clean-0.4.6.tar.gz",
+ "sha256": "ea9db067c3053854fd87f8d5a1cf01221dc893b54dbf6019c689052e05c64f22",
+ "fixed_version": "0.4.7",
+ "fix_released": "2026-11-26",
+ "pythonpath": ".",
+ "modules": [
+  "lxml_html_clean/clean.py"
+ ],
+ "license": "BSD-3-Clause"
+}

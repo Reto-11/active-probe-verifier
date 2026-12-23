@@ -1,0 +1,15 @@
+{
+ "id": "cli-helpers",
+ "package": "cli-helpers",
+ "base_version": "2.15.4",
+ "sdist": "cli_helpers-2.15.4.tar.gz",
+ "url": "https://files.pythonhosted.org/packages/21/a0/3f64e6c132784417f2311efeb0775768bb37d355c7bbc4fc17abc1e0fd53/cli_helpers-2.15.4.tar.gz",
+ "sha256": "1e567081c6e73566e5352f26e0275c5aba7722e7cb72f2804021ae7a93a7bfd8",
+ "fixed_version": "2.15.5",
+ "fix_released": "2026-11-25",
+ "pythonpath": ".",
+ "modules": [
+  "cli_helpers/tabular_output/output_formatter.py"
+ ],
+ "license": "BSD-3-Clause"
+}

@@ -1,0 +1,28 @@
+{
+ "build": {
+  "author": "claude-opus-5-6",
+  "attempts": 2,
+  "release": "aiortc-1.17.0-1.17.1",
+  "bug": "_write_ssl read only one 1500-byte chunk from the BIO and sent it as a single datagram, so large DTLS handshake flights (e.g. big certificates) were truncated or left unsent and could exceed the MTU or split records across datagrams instead of being drained and packed into datagrams of at most 1200 bytes without splitting records."
+ },
+ "cross": {
+  "first_suite_vetoed": {},
+  "reference_fails": [
+   {
+    "test": "test_s5_rtp_and_rtcp_each_one_datagram",
+    "wrong": "test",
+    "why": "The test calls RtcpRrPacket.serialize(), which does not exist in aiortc (the failure is an AttributeError raised in the test's own setup code), so it crashes while building the RTCP packet and never shows any violation of the one-datagram rule by the reference fix."
+   },
+   {
+    "test": "test_s6_stats_after_mixed_traffic",
+    "wrong": "test",
+    "why": "The test fails with the same AttributeError from calling the nonexistent RtcpRrPacket.serialize() when building its RTCP input, after the preceding statistics assertions had passed, so it reveals no incorrect packetsSent or bytesSent accounting in the reference fix."
+   }
+  ],
+  "second_suite_vetoed": {},
+  "tests": [
+   10,
+   10
+  ]
+ }
+}

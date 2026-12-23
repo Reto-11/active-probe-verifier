@@ -1,0 +1,15 @@
+{
+ "id": "infisicalsdk",
+ "package": "infisicalsdk",
+ "base_version": "1.3.0",
+ "sdist": "infisicalsdk-1.3.0.tar.gz",
+ "url": "https://files.pythonhosted.org/packages/76/b5/c673de3d775ff93aef8d0b68d9bcee4fe99d08b025586ea22a6a19f71682/infisicalsdk-1.3.0.tar.gz",
+ "sha256": "8e62798d055fa9a3c226f8b1072122a45584b355b1f341f9f4d3e9c44b1a3301",
+ "fixed_version": "1.4.0",
+ "fix_released": "2026-11-10",
+ "pythonpath": ".",
+ "modules": [
+  "infisical_sdk/api_types.py"
+ ],
+ "license": ""
+}

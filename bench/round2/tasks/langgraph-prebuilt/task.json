@@ -1,0 +1,15 @@
+{
+ "id": "langgraph-prebuilt",
+ "package": "langgraph-prebuilt",
+ "base_version": "1.1.2",
+ "sdist": "langgraph_prebuilt-1.1.2.tar.gz",
+ "url": "https://files.pythonhosted.org/packages/d1/3b/3b03870fa9fdd979456a290c7fd17a56913a689a632a7155bb1c293619e7/langgraph_prebuilt-1.1.2.tar.gz",
+ "sha256": "8ad6353b16ea76b04b1e35fdc9ed4ead469346f80730ca346e08f26549e7b56a",
+ "fixed_version": "1.1.3",
+ "fix_released": "2026-11-19",
+ "pythonpath": ".",
+ "modules": [
+  "langgraph/prebuilt/tool_node.py"
+ ],
+ "license": "MIT"
+}

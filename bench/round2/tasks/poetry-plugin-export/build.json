@@ -1,0 +1,16 @@
+{
+ "build": {
+  "author": "claude-opus-5-6",
+  "attempts": 2,
+  "release": "poetry-plugin-export-1.10.1-1.10.2",
+  "bug": "The pylock.toml exporter groups files with itertools.groupby on wheel/sdist type without sorting, so an sdist sitting between wheels in the file list splits the groups and later groups overwrite earlier ones, dropping wheels or the sdist from the output."
+ },
+ "cross": {
+  "first_suite_vetoed": {},
+  "second_suite_vetoed": {},
+  "tests": [
+   15,
+   22
+  ]
+ }
+}

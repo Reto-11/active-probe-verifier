@@ -3,7 +3,7 @@
 Written before any candidate patch existed, except the reference fix.
 
 Settled by the issue (the label tests check these and nothing else):
-- S1. On a loss-free link the handshake completes on both sides without waiting for a retransmission, whatever the certificate size and whichever side (server, client or both) has the large certificate.
+- S1. On a loss-free link the handshake completes on both sides without waiting for a retransmission, whatever the certificate size, the negotiated DTLS version and whichever side (server, client or both) has the large certificate.
 - S2. No handshake datagram is larger than 1200 bytes, for first transmissions and retransmissions alike.
 - S3. Every DTLS datagram consists of one or more whole DTLS records; a record is never split across datagrams, including in retransmissions.
 - S4. Consecutive handshake records sent at the same time share a datagram for as long as the next record still fits within 1200 bytes.

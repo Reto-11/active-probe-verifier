@@ -4,5 +4,25 @@
   "attempts": 1,
   "release": "sseclient-py-1.8.0-2.0.0",
   "bug": "SSEClient._read/events mishandle line endings and BOM: CRLF/CR split across chunks or mixed endings (e.g. CR followed by LF, or CR then LF in the next chunk) produce wrong event boundaries, and a leading UTF-8 BOM corrupts the first field name so the first event is lost or misparsed."
+ },
+ "cross": {
+  "first_suite_vetoed": {},
+  "reference_fails": [
+   {
+    "test": "test_s2_splits_stream_a",
+    "wrong": "test",
+    "why": "In STREAM_A the lone CR after '\\ufeffe' ends that data line, so the next line 'e\\u2028f' has no 'data:' prefix and is an unknown field to be ignored, making '\\ufeffe' the correct last event and EXPECTED_A mistaken."
+   },
+   {
+    "test": "test_s2_byte_by_byte_with_empty_chunks",
+    "wrong": "test",
+    "why": "It fails on the same mistaken EXPECTED_A, which treats the line 'e\\u2028f' as data although it has no 'data:' field name, before any chunk-splitting behaviour is checked."
+   }
+  ],
+  "second_suite_vetoed": {},
+  "tests": [
+   18,
+   32
+  ]
  }
 }

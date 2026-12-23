@@ -1,0 +1,16 @@
+{
+ "build": {
+  "author": "claude-opus-5-6",
+  "attempts": 1,
+  "release": "agate-excel-0.4.2-0.4.3",
+  "bug": "When an XLS column mixes date cells with other cell types (e.g. text), the date cells are left as raw Excel serial floats instead of being converted to date/datetime values, so the column contains wrong values."
+ },
+ "cross": {
+  "first_suite_vetoed": {},
+  "second_suite_vetoed": {},
+  "tests": [
+   20,
+   36
+  ]
+ }
+}

@@ -1,0 +1,15 @@
+{
+ "id": "awslabs-aws-documentation-mcp-server",
+ "package": "awslabs-aws-documentation-mcp-server",
+ "base_version": "1.2.6",
+ "sdist": "awslabs_aws_documentation_mcp_server-1.2.6.tar.gz",
+ "url": "https://files.pythonhosted.org/packages/ba/75/80c5022bab1786907e9eedc479661fc5d8c1e2505c294ee8c8d70ec337af/awslabs_aws_documentation_mcp_server-1.2.6.tar.gz",
+ "sha256": "5613480e7e7d3423ab80f3092a9827040ac98c95f9f7ab744b86f496248cb41e",
+ "fixed_version": "1.2.7",
+ "fix_released": "2026-11-25",
+ "pythonpath": ".",
+ "modules": [
+  "awslabs/aws_documentation_mcp_server/util.py"
+ ],
+ "license": "Apache-2.0"
+}

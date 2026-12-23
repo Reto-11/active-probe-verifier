@@ -1,0 +1,25 @@
+diff --git a/skbase/utils/deep_equals/_deep_equals.py b/skbase/utils/deep_equals/_deep_equals.py
+--- a/skbase/utils/deep_equals/_deep_equals.py
++++ b/skbase/utils/deep_equals/_deep_equals.py
+@@ -70,7 +70,8 @@
+             .dtype - dtype of pandas or numpy object is not equal
+             .index - index of pandas object is not equal
+             .series_equals, .df_equals, .index_equals - .equals of pd returns False
+-            [i] - if tuple/list: i-th element not equal
++            [i] - if tuple/list or object-dtype array: i-th element not equal
++                  (arrays are flattened before comparison)
+             [key] - if dict: value at key is not equal
+             [colname] - if pandas.DataFrame: column with name colname is not equal
+             != - call to generic != returns False
+@@ -149,8 +150,9 @@
+         y_flat = y.flatten()
+         for i in range(len(x_flat)):
+             is_equal, msg = deep_equals(x_flat[i], y_flat[i], return_msg=True)
+-            return ret(is_equal, f"[{i}]" + msg)
+-        return ret(True, "")  # catches len(x_flat) == 0
++            if not is_equal:
++                return ret(False, f"[{i}]" + msg)
++        return ret(True, "")
+     else:
+         return ret(np.array_equal(x, y, equal_nan=True), ".values")
+ 

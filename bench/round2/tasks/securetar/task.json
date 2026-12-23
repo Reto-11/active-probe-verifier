@@ -1,0 +1,15 @@
+{
+ "id": "securetar",
+ "package": "securetar",
+ "base_version": "2026.10.0",
+ "sdist": "securetar-2026.10.0.tar.gz",
+ "url": "https://files.pythonhosted.org/packages/4d/d3/350f1bc86ebaf45e644452fb1c8bc44855ac84b8f2f8e5338ff41b6dbf21/securetar-2026.10.0.tar.gz",
+ "sha256": "580e07109bd5c759fbb25b7dca02bd875db2978c33eb27a8538930d6a802a5d3",
+ "fixed_version": "2026.12.0",
+ "fix_released": "2026-12-21",
+ "pythonpath": ".",
+ "modules": [
+  "securetar/__init__.py"
+ ],
+ "license": "Apache-2.0"
+}

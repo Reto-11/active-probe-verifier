@@ -1,0 +1,16 @@
+{
+ "build": {
+  "author": "claude-opus-5-6",
+  "attempts": 1,
+  "release": "vicinity-0.4.6-0.5.0",
+  "bug": "normalize_or_copy uses np.allclose with the default tolerance of 1e-5, so already-normalized float16 (and sometimes float32) vectors are judged non-unit-length and are needlessly copied/renormalized instead of being returned as-is."
+ },
+ "cross": {
+  "first_suite_vetoed": {},
+  "second_suite_vetoed": {},
+  "tests": [
+   15,
+   16
+  ]
+ }
+}

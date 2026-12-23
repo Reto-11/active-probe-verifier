@@ -1,0 +1,23 @@
+{
+ "build": {
+  "author": "claude-opus-5-6",
+  "attempts": 2,
+  "release": "pystac-ext-storage-2.0.1-2.0.2",
+  "bug": "Migrating storage extension v1 assets with AWS platform only parsed s3:// hrefs for the bucket, so virtual-hosted and path-style https S3 URLs failed to parse and the asset was not migrated."
+ },
+ "cross": {
+  "first_suite_vetoed": {},
+  "reference_fails": [
+   {
+    "test": "test_s4_item_from_dict_entry_point",
+    "wrong": "test",
+    "why": "The same kind of dotted virtual-hosted href migrates correctly when STORAGE_EXTENSION_HOOKS.migrate is called directly, so the missing storage:refs most likely means Item.from_dict(migrate=True) does not apply the storage migration to this 1.1.0 item whatever the href form, and the issue only requires https hrefs to match s3:// ones in the hook, not that this entry point runs it."
+   }
+  ],
+  "second_suite_vetoed": {},
+  "tests": [
+   13,
+   17
+  ]
+ }
+}

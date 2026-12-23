@@ -1,0 +1,16 @@
+{
+ "build": {
+  "author": "claude-opus-5-6",
+  "attempts": 2,
+  "release": "pytest-env-1.10.1-1.10.2",
+  "bug": "With merge_nested, the dependency ordering counts {VAR} references from skip_if_set templates that will be skipped because the variable is already set (shell or env file), so the skipped template's dependencies force a wrong order or a spurious cycle and dependent variables expand against missing values."
+ },
+ "cross": {
+  "first_suite_vetoed": {},
+  "second_suite_vetoed": {},
+  "tests": [
+   12,
+   31
+  ]
+ }
+}

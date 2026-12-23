@@ -1,0 +1,16 @@
+{
+ "build": {
+  "author": "claude-opus-5-6",
+  "attempts": 1,
+  "release": "typeguard-4.6.0-4.6.1",
+  "bug": "check_typed_dict does not strip ReadOnly[...] qualifiers from TypedDict field annotations, so the inner type of ReadOnly fields is never checked and wrong-typed values pass silently."
+ },
+ "cross": {
+  "first_suite_vetoed": {},
+  "second_suite_vetoed": {},
+  "tests": [
+   16,
+   27
+  ]
+ }
+}

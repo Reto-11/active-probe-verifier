@@ -1,0 +1,15 @@
+{
+ "id": "pyserde",
+ "package": "pyserde",
+ "base_version": "0.35.1",
+ "sdist": "pyserde-0.35.1.tar.gz",
+ "url": "https://files.pythonhosted.org/packages/81/99/e07f629252993d91bc2b1d562e62821184f00d031f0c756b9b52b14b2783/pyserde-0.35.1.tar.gz",
+ "sha256": "b8351bcf5ed36babf6c184fc2e1ac2f5064b6abee5113384c7bbd2de12085491",
+ "fixed_version": "0.36.0",
+ "fix_released": "2026-12-06",
+ "pythonpath": ".",
+ "modules": [
+  "serde/de.py"
+ ],
+ "license": "MIT License  Copyright (c) 2021 yukinarit  Permission is her"
+}

@@ -1,0 +1,15 @@
+{
+ "id": "mistralai-otel-observability",
+ "package": "mistralai-otel-observability",
+ "base_version": "0.5.0",
+ "sdist": "mistralai_otel_observability-0.5.0.tar.gz",
+ "url": "https://files.pythonhosted.org/packages/e9/a1/0a718842ff87408ba6177b7a4df9b3dba05b76f412ed0d35f933dc932f12/mistralai_otel_observability-0.5.0.tar.gz",
+ "sha256": "98cea2bb82ebdbb99274de49766cbae5b5dca58fe840329d6e0bc5a9a1e12672",
+ "fixed_version": "0.5.1",
+ "fix_released": "2026-11-04",
+ "pythonpath": ".",
+ "modules": [
+  "mistralai/observability/otel/redaction.py"
+ ],
+ "license": "Apache-2.0"
+}

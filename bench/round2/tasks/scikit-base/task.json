@@ -1,0 +1,15 @@
+{
+ "id": "scikit-base",
+ "package": "scikit-base",
+ "base_version": "1.2.0",
+ "sdist": "scikit_base-1.2.0.tar.gz",
+ "url": "https://files.pythonhosted.org/packages/12/4f/00ad8716a81db3f80726381cff646090c443558c4ef165523427fddcdbc5/scikit_base-1.2.0.tar.gz",
+ "sha256": "ac185fb2dd3385ff9c8933c4b53e50e0b1e180c20e4f388106fbc9a0d4d89f9f",
+ "fixed_version": "1.2.1",
+ "fix_released": "2026-11-08",
+ "pythonpath": ".",
+ "modules": [
+  "skbase/utils/deep_equals/_deep_equals.py"
+ ],
+ "license": "BSD 3-Clause License\n        \n        Copyright (c) 2022, sk"
+}

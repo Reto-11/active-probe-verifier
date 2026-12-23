@@ -1,0 +1,15 @@
+{
+ "id": "jacobi",
+ "package": "jacobi",
+ "base_version": "0.10.1",
+ "sdist": "jacobi-0.10.1.tar.gz",
+ "url": "https://files.pythonhosted.org/packages/a4/e6/68f2f9ab2f9f9afff3f978875fae7e696cc1899c1cd1aff224dadc9c2c21/jacobi-0.10.1.tar.gz",
+ "sha256": "3daf3e6c60855a2b76a770ca007029590872e38791c6fc836f2bbeec9b2cb098",
+ "fixed_version": "1.0.0",
+ "fix_released": "2026-12-09",
+ "pythonpath": "src",
+ "modules": [
+  "src/jacobi/_jacobi.py"
+ ],
+ "license": "MIT"
+}

@@ -1,0 +1,15 @@
+{
+ "id": "pytest-regressions",
+ "package": "pytest-regressions",
+ "base_version": "3.0.0",
+ "sdist": "pytest_regressions-3.0.0.tar.gz",
+ "url": "https://files.pythonhosted.org/packages/e2/4b/b795dd851be327860ef30b985f5bbfc6d3318004b2d177aaae96f92d9b2e/pytest_regressions-3.0.0.tar.gz",
+ "sha256": "c831742322990eb3f9a7bc7e68699dd0892fe1af819d80e9d398ca1b468c62ff",
+ "fixed_version": "3.1.0",
+ "fix_released": "2026-12-23",
+ "pythonpath": "src",
+ "modules": [
+  "src/pytest_regressions/_artifacts.py"
+ ],
+ "license": "MIT"
+}

@@ -1,0 +1,16 @@
+{
+ "build": {
+  "author": "claude-opus-5-6",
+  "attempts": 1,
+  "release": "python-discovery-1.9.14-1.9.15",
+  "bug": "For universal2 macOS builds, PythonInfo.machine used the host process's platform.machine() instead of the queried interpreter's own platform_machine, so an interpreter running under Rosetta (or with a different target ISA) reported the wrong machine and mis-satisfied specs."
+ },
+ "cross": {
+  "first_suite_vetoed": {},
+  "second_suite_vetoed": {},
+  "tests": [
+   9,
+   17
+  ]
+ }
+}

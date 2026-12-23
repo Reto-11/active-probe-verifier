@@ -1,0 +1,16 @@
+{
+ "build": {
+  "author": "claude-opus-5-6",
+  "attempts": 1,
+  "release": "harfile-0.6.0-0.7.0",
+  "bug": "When an exception is raised inside a `with harfile.open(...)` block after entries were written, `__exit__` skips `close()`, leaving a truncated, invalid HAR file (no closing brackets), and `add_entry` also silently works after close and corrupts output."
+ },
+ "cross": {
+  "first_suite_vetoed": {},
+  "second_suite_vetoed": {},
+  "tests": [
+   14,
+   28
+  ]
+ }
+}

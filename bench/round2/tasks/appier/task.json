@@ -1,0 +1,15 @@
+{
+ "id": "appier",
+ "package": "appier",
+ "base_version": "1.47.2",
+ "sdist": "appier-1.47.2.tar.gz",
+ "url": "https://files.pythonhosted.org/packages/c6/da/92d70fc0a8230d2c8e771a6b8e435cc25ea07512715407a77a25f2674cfc/appier-1.47.2.tar.gz",
+ "sha256": "bbc9e9260668b577c6f27ff6a1de7d8ae911d74b1d891ed8f0325fe00ec0ad63",
+ "fixed_version": "1.47.3",
+ "fix_released": "2026-12-09",
+ "pythonpath": "src",
+ "modules": [
+  "src/appier/exceptions.py"
+ ],
+ "license": "Apache License, Version 2.0"
+}

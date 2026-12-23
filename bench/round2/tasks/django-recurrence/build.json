@@ -1,0 +1,153 @@
+{
+ "build": {
+  "author": "claude-opus-5-6",
+  "attempts": 2,
+  "release": "django-recurrence-1.15-1.15.1",
+  "bug": "find_recurrence_i18n_js_catalog relies on the removed function-based javascript_catalog view, so it never finds a class-based JavaScriptCatalog view serving recurrence (including namespaced URLs) and the translation catalog is not added to the widget media."
+ },
+ "cross": {
+  "first_suite_vetoed": {},
+  "reference_fails": [
+   {
+    "test": "test_s1_as_view_packages_win_over_subclass_attribute",
+    "wrong": "test",
+    "why": "It swaps ROOT_URLCONF at runtime in one process, so the output appears to be the '/jsi18n/' cached from an earlier test's URLconf, and noticing such changes is left open (O4, O5)."
+   },
+   {
+    "test": "test_s1_cache_page_wrapped",
+    "wrong": "test",
+    "why": "The failure pattern points to a search result cached from an earlier URLconf rather than to decorator handling, and runtime URLconf changes are not settled by the issue."
+   },
+   {
+    "test": "test_s1_catalog_with_several_packages",
+    "wrong": "test",
+    "why": "It needs a second URLconf in the same process to be searched afresh, which the issue does not require, so a stale cached catalog explains the failure."
+   },
+   {
+    "test": "test_s1_catalog_without_packages",
+    "wrong": "test",
+    "why": "The expected URL is right for a fresh process, but the test relies on a runtime ROOT_URLCONF change being noticed, which is left open."
+   },
+   {
+    "test": "test_s1_stacked_decorators_on_subclass",
+    "wrong": "test",
+    "why": "It does not isolate the search cache between URLconfs, so it appears to see an earlier test's catalog rather than a decorator unwrapping fault."
+   },
+   {
+    "test": "test_s1_subclass_packages_attribute",
+    "wrong": "test",
+    "why": "It assumes the search is redone after ROOT_URLCONF is overridden at runtime, which the issue does not settle."
+   },
+   {
+    "test": "test_s1_subclass_without_packages",
+    "wrong": "test",
+    "why": "The failure fits a cached result from an earlier test's URLconf, and caching behaviour across URLconf changes is left open."
+   },
+   {
+    "test": "test_s2_deep_namespaced_include",
+    "wrong": "test",
+    "why": "It depends on a newly swapped root URLconf being noticed in the same process, so the failure reflects cache leakage rather than a shown fault with nested namespaces."
+   },
+   {
+    "test": "test_s2_include_by_module_string",
+    "wrong": "test",
+    "why": "It swaps the root URLconf at runtime without resetting cached state, and the issue does not say that such a change must be noticed."
+   },
+   {
+    "test": "test_s2_include_without_namespace_unnamed",
+    "wrong": "test",
+    "why": "The result appears to come from a previously cached URLconf, not from a failure to find unnamed views in includes."
+   },
+   {
+    "test": "test_s2_same_name_inside_namespace",
+    "wrong": "test",
+    "why": "It relies on the search being repeated after a runtime ROOT_URLCONF change, which is an open point, so it does not show a name collision fault."
+   },
+   {
+    "test": "test_s2_script_prefix_nested_unnamed",
+    "wrong": "test",
+    "why": "The top-level script prefix test passes, and this one needs a different URLconf to be noticed at runtime, which the issue leaves open."
+   },
+   {
+    "test": "test_s2_unnamed_top_level_after_others",
+    "wrong": "test",
+    "why": "It expects a fresh search for a URLconf swapped in at runtime, so the earlier cached catalog explains the failure."
+   },
+   {
+    "test": "test_s3_as_view_other_overrides_recurrence_attribute",
+    "wrong": "test",
+    "why": "The baseline is expected after a runtime URLconf swap, but the catalog cached from an earlier test appears to remain, which the issue does not rule out."
+   },
+   {
+    "test": "test_s3_catalog_needing_arguments_only_gives_baseline",
+    "wrong": "test",
+    "why": "The sibling test that skips such catalogs and then finds '/jsi18n/' passes, and this failure fits a stale cached catalog after an unsupported runtime URLconf change."
+   },
+   {
+    "test": "test_s3_json_catalog_skipped_then_found",
+    "wrong": "test",
+    "why": "It assumes a runtime ROOT_URLCONF change triggers a new search, so the failure does not show that JSONCatalog is mishandled."
+   },
+   {
+    "test": "test_s3_json_catalogs_only_give_baseline",
+    "wrong": "test",
+    "why": "The extra script appears to be the catalog cached from an earlier test's URLconf, not a JSONCatalog URL, and that caching is left open."
+   },
+   {
+    "test": "test_s3_mixed_unsuitable_in_includes_then_found",
+    "wrong": "test",
+    "why": "It needs the swapped URLconf to be searched again in the same process, which the issue does not settle."
+   },
+   {
+    "test": "test_s3_other_packages_only_gives_baseline",
+    "wrong": "test",
+    "why": "The failure fits a catalog cached from a previous URLconf rather than acceptance of other packages, and noticing the change is left open."
+   },
+   {
+    "test": "test_s3_other_packages_skipped_then_found",
+    "wrong": "test",
+    "why": "It relies on a URLconf changed at runtime being noticed, so a stale cached URL explains the mismatch."
+   },
+   {
+    "test": "test_s3_unrelated_views_only_give_baseline",
+    "wrong": "test",
+    "why": "No view here could be taken for a catalog, so the extra script appears to leak from an earlier test's URLconf through a cache the issue does not forbid."
+   },
+   {
+    "test": "test_s4_i18n_patterns_follow_active_language",
+    "wrong": "test",
+    "why": "The language requirement is valid, but the test swaps the URLconf at runtime and appears to get an earlier cached catalog, so it does not show a language fault."
+   },
+   {
+    "test": "test_s4_i18n_patterns_with_nested_namespace",
+    "wrong": "test",
+    "why": "It depends on the overridden ROOT_URLCONF being searched afresh in the same process, which is left open, rather than isolating language handling."
+   },
+   {
+    "test": "test_s4_i18n_patterns_without_default_prefix",
+    "wrong": "test",
+    "why": "The failure fits a view cached from an earlier URLconf, and the issue does not require runtime URLconf changes to be noticed."
+   },
+   {
+    "test": "test_s5_debug_baseline",
+    "wrong": "test",
+    "why": "The output starts with a '/js...' script although this URLconf has no catalog, so it comes from an earlier test's URLconf and the test relies on open caching behaviour."
+   },
+   {
+    "test": "test_s5_empty_urlconf_baseline",
+    "wrong": "test",
+    "why": "An empty URLconf cannot supply a catalog, so the failure must come from state kept across a runtime URLconf change, which the issue does not settle."
+   },
+   {
+    "test": "test_s5_field_and_form_baseline_repeated",
+    "wrong": "test",
+    "why": "It expects the baseline after swapping URLconfs in one process, but a catalog cached from an earlier URLconf appears to remain, which is left open."
+   }
+  ],
+  "second_suite_vetoed": {},
+  "tests": [
+   16,
+   9
+  ]
+ }
+}

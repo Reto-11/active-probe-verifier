@@ -1,0 +1,15 @@
+{
+ "id": "pycrdt-websocket",
+ "package": "pycrdt-websocket",
+ "base_version": "0.16.7",
+ "sdist": "pycrdt_websocket-0.16.7.tar.gz",
+ "url": "https://files.pythonhosted.org/packages/c8/b3/563f66300b7af0a08ec350d261ce9522612fc49bda706c46fb6d955e6d6a/pycrdt_websocket-0.16.7.tar.gz",
+ "sha256": "a692937de8cc3c8bddf272b57b7d16541697caefcb72fbe47c64a342ce79a6e8",
+ "fixed_version": "0.16.8",
+ "fix_released": "2026-11-06",
+ "pythonpath": "src",
+ "modules": [
+  "src/pycrdt/websocket/yroom.py"
+ ],
+ "license": "MIT License\n        \n        Copyright (c) 2022 David Brocha"
+}

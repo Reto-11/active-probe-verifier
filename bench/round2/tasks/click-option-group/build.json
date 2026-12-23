@@ -1,0 +1,16 @@
+{
+ "build": {
+  "author": "claude-opus-5-6",
+  "attempts": 1,
+  "release": "click-option-group-0.5.9-0.5.10",
+  "bug": "AllOptionGroup.handle_parse_result only counts options given on the command line, so options supplied via environment variables (explicit envvar or auto_envvar_prefix) are ignored and a group with some options from CLI and the rest from env wrongly raises a UsageError, while env-only partial groups are not rejected."
+ },
+ "cross": {
+  "first_suite_vetoed": {},
+  "second_suite_vetoed": {},
+  "tests": [
+   19,
+   22
+  ]
+ }
+}

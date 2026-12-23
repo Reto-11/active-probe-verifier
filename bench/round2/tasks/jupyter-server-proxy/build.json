@@ -1,0 +1,28 @@
+{
+ "build": {
+  "author": "claude-opus-5-6",
+  "attempts": 1,
+  "release": "jupyter-server-proxy-4.6.0-4.6.1",
+  "bug": "_check_host_allowlist does not re-validate the host after it was percent-decoded from the path, so hosts containing characters outside [\\w\\-.] (e.g. encoded slashes, '@', or ':') can pass a callable or permissive allowlist and be proxied."
+ },
+ "cross": {
+  "first_suite_vetoed": {},
+  "reference_fails": [
+   {
+    "test": "test_s4_non_ascii_letters_are_proxied",
+    "wrong": "test",
+    "why": "The Greek host passes the character check and allowlist, then gets a 500 because Tornado rejects non-Latin-1 text in the context-path header the proxy sends to the backend, a limitation that appears to predate the fix, and the issue only asks that permitted hosts keep working as today, not that such hosts start working."
+   },
+   {
+    "test": "test_s5_callable_receives_decoded_host",
+    "wrong": "test",
+    "why": "The issue only requires that the callable receive the decoded host, but the test also demands a 200 for the Greek host, which fails later on the same apparently pre-existing outgoing-header encoding limitation, after the allowlist decision."
+   }
+  ],
+  "second_suite_vetoed": {},
+  "tests": [
+   12,
+   31
+  ]
+ }
+}

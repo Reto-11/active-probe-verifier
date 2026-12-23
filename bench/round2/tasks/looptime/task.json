@@ -1,0 +1,15 @@
+{
+ "id": "looptime",
+ "package": "looptime",
+ "base_version": "0.9",
+ "sdist": "looptime-0.9.tar.gz",
+ "url": "https://files.pythonhosted.org/packages/23/e1/307c060c3ea3f9659f2937b29d21981fc2510c8bda8f361578489cc4bda5/looptime-0.9.tar.gz",
+ "sha256": "3d9c8b3a5b539e63c596491e8fbd30c3c99990cf2e24c98cade08f54178524d4",
+ "fixed_version": "0.10",
+ "fix_released": "2026-12-15",
+ "pythonpath": ".",
+ "modules": [
+  "looptime/_internal/plugin.py"
+ ],
+ "license": "MIT"
+}

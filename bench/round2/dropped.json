@@ -1,0 +1,6 @@
+{
+ "eniris": {
+  "step": "build",
+  "why": "FAILED DoesNotApply: error: patch failed: eniris/point/writer/buffered.py:45"
+ }
+}

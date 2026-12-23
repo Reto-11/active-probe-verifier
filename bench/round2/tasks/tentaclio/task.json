@@ -1,0 +1,15 @@
+{
+ "id": "tentaclio",
+ "package": "tentaclio",
+ "base_version": "1.6.1",
+ "sdist": "tentaclio-1.6.1.tar.gz",
+ "url": "https://files.pythonhosted.org/packages/f1/f5/381ca76cebe5f61f4dc32252fd3cef5d567e66d79542bb35492dab60958f/tentaclio-1.6.1.tar.gz",
+ "sha256": "2e70ad65f719d4fa4d4bfb8637f1b280f66d23de1d79cb66dd54b98139317019",
+ "fixed_version": "1.7.0",
+ "fix_released": "2026-12-17",
+ "pythonpath": "src",
+ "modules": [
+  "src/tentaclio/clients/ftp_client.py"
+ ],
+ "license": "MIT"
+}

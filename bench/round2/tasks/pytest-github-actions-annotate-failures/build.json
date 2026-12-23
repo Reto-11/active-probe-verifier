@@ -1,0 +1,16 @@
+{
+ "build": {
+  "author": "claude-opus-5-6",
+  "attempts": 1,
+  "release": "pytest-github-actions-annotate-failures-0.4.2-0.4.3",
+  "bug": "Workflow command properties (file, title, line, etc.) were not escaped, so characters like '%', ':', ',', CR and LF in file paths or titles produced malformed GitHub Actions annotations."
+ },
+ "cross": {
+  "first_suite_vetoed": {},
+  "second_suite_vetoed": {},
+  "tests": [
+   15,
+   26
+  ]
+ }
+}

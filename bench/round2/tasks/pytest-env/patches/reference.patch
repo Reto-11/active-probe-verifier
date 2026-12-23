@@ -1,0 +1,47 @@
+diff --git a/src/pytest_env/plugin.py b/src/pytest_env/plugin.py
+--- a/src/pytest_env/plugin.py
++++ b/src/pytest_env/plugin.py
+@@ -10,7 +10,7 @@
+ 
+ import os
+ import tomllib
+-from dataclasses import dataclass, replace
++from dataclasses import dataclass
+ from datetime import datetime
+ from graphlib import CycleError, TopologicalSorter
+ from string import Formatter
+@@ -109,7 +109,7 @@
+         raise pytest.UsageError(msg)
+     for nested in chains.pop():
+         config = config.merged(_load_toml_config(nested), nested.parent)
+-    return replace(config, entries=_in_dependency_order(config.entries))
++    return config
+ 
+ 
+ def _find_toml_config(early_config: pytest.Config) -> Path | None:
+@@ -285,7 +285,7 @@
+ 
+ 
+ def _template_names(entry: Entry) -> set[str]:
+-    if not entry.transform:
++    if not entry.transform or (entry.skip_if_set and entry.key in os.environ):
+         return set()
+     formatter = Formatter()
+     fields = []
+@@ -438,7 +438,15 @@
+     early_config: pytest.Config, toml: _TomlConfig | None, actions: list[tuple[str, str, str, str]] | None
+ ) -> None:
+     # TOML entries take precedence over INI ones.
+-    for entry in _ini_entries(early_config) if toml is None else toml.entries:
++    entries: Iterable[Entry]
++    if toml is None:
++        entries = _ini_entries(early_config)
++    elif toml.merge_nested:
++        # Order only once env files are loaded, since their values can suppress conditional templates.
++        entries = _in_dependency_order(toml.entries)
++    else:
++        entries = toml.entries
++    for entry in entries:
+         if entry.skip_if_set and entry.key in os.environ:
+             if actions is not None:
+                 actions.append(("SKIP", entry.key, os.environ[entry.key], entry.source))

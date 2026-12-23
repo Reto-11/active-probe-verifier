@@ -1,0 +1,15 @@
+{
+ "id": "cloakbrowser",
+ "package": "cloakbrowser",
+ "base_version": "0.7.3",
+ "sdist": "cloakbrowser-0.7.3.tar.gz",
+ "url": "https://files.pythonhosted.org/packages/f2/32/b424e29684397cf0757f74229db94440bdd84bf55b756c7c68c308f3927f/cloakbrowser-0.7.3.tar.gz",
+ "sha256": "a68a09101911b347d86c5fbb31053eea15090feaf648f2f596fa974448c24c41",
+ "fixed_version": "0.7.4",
+ "fix_released": "2026-12-03",
+ "pythonpath": ".",
+ "modules": [
+  "cloakbrowser/download.py"
+ ],
+ "license": "MIT"
+}

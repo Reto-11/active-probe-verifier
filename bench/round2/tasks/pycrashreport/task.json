@@ -1,0 +1,15 @@
+{
+ "id": "pycrashreport",
+ "package": "pycrashreport",
+ "base_version": "2.13.0",
+ "sdist": "pycrashreport-2.13.0.tar.gz",
+ "url": "https://files.pythonhosted.org/packages/49/12/4012e6b933cf4cb3e0275a3586e0ebc8c63b14ad5d9d9928ef79eea35cc9/pycrashreport-2.13.0.tar.gz",
+ "sha256": "4c586ea7cad1f5177773d2fe32c730e2406322155d9ac4bb7e3c5f8f79f97eb8",
+ "fixed_version": "2.14.0",
+ "fix_released": "2026-12-22",
+ "pythonpath": ".",
+ "modules": [
+  "pycrashreport/crash_report.py"
+ ],
+ "license": "MIT"
+}

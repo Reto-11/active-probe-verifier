@@ -1,0 +1,16 @@
+{
+ "build": {
+  "author": "claude-opus-5-6",
+  "attempts": 1,
+  "release": "liquidpy-0.10.3-0.10.4",
+  "bug": "In a sandboxed environment, property filters (attr, map, where) read attributes with plain getattr, bypassing the sandbox's attribute policy so private or restricted attributes like __class__ are exposed."
+ },
+ "cross": {
+  "first_suite_vetoed": {},
+  "second_suite_vetoed": {},
+  "tests": [
+   24,
+   38
+  ]
+ }
+}

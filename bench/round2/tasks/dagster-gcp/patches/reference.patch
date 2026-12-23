@@ -1,0 +1,41 @@
+diff --git a/dagster_gcp/bigquery/io_manager.py b/dagster_gcp/bigquery/io_manager.py
+--- a/dagster_gcp/bigquery/io_manager.py
++++ b/dagster_gcp/bigquery/io_manager.py
+@@ -13,7 +13,6 @@
+     DbTypeHandler,
+     TablePartitionDimension,
+     TableSlice,
+-    static_where_clause,
+ )
+ from dagster._core.storage.io_manager import dagster_maintained_io_manager
+ from google.api_core.exceptions import NotFound
+@@ -456,10 +455,28 @@
+         (
+             _time_window_where_clause(partition_dimension)
+             if isinstance(partition_dimension.partitions, TimeWindow)
+-            else static_where_clause(partition_dimension)
++            else _static_where_clause(partition_dimension)
+         )
+         for partition_dimension in partition_dimensions
+     )
++
++
++# BigQuery string literals use backslash escapes; doubling a quote is not supported.
++_STRING_LITERAL_ESCAPES = {
++    **{code: f"\\u{code:04x}" for code in (*range(0x20), 0x7F)},
++    ord("\\"): "\\\\",
++    ord("'"): "\\'",
++}
++
++
++def _escape_string_literal(value: str) -> str:
++    return str(value).translate(_STRING_LITERAL_ESCAPES)
++
++
++def _static_where_clause(table_partition: TablePartitionDimension) -> str:
++    keys = cast("Sequence[str]", table_partition.partitions)
++    partitions = ", ".join(f"'{_escape_string_literal(key)}'" for key in keys)
++    return f"{table_partition.partition_expr} in ({partitions})"
+ 
+ 
+ def _time_window_where_clause(table_partition: TablePartitionDimension) -> str:

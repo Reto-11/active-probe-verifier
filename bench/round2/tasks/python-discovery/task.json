@@ -1,0 +1,15 @@
+{
+ "id": "python-discovery",
+ "package": "python-discovery",
+ "base_version": "1.9.14",
+ "sdist": "python_discovery-1.9.14.tar.gz",
+ "url": "https://files.pythonhosted.org/packages/b3/c8/49f28623dd01ac964e3410155d73a4c08fc425aa8597343e23e003a76284/python_discovery-1.9.14.tar.gz",
+ "sha256": "fe8ef14fa0cf529ff55f3a97b3b7bb271b736195cc51446fb1ba293be46d0062",
+ "fixed_version": "1.9.15",
+ "fix_released": "2026-12-18",
+ "pythonpath": "src",
+ "modules": [
+  "src/python_discovery/_py_info.py"
+ ],
+ "license": "MIT"
+}

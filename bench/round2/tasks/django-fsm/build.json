@@ -1,0 +1,16 @@
+{
+ "build": {
+  "author": "claude-opus-5-6",
+  "attempts": 1,
+  "release": "django-fsm-5.1.0-5.1.1",
+  "bug": "When an on_success callback raises during a synchronous transition, the state was not restored to the source state (the failure was not rolled back), so the transition could not be retried and the state was left changed."
+ },
+ "cross": {
+  "first_suite_vetoed": {},
+  "second_suite_vetoed": {},
+  "tests": [
+   14,
+   24
+  ]
+ }
+}

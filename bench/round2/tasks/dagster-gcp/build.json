@@ -1,0 +1,16 @@
+{
+ "build": {
+  "author": "claude-opus-5-6",
+  "attempts": 1,
+  "release": "dagster-gcp-0.29.30-0.29.31",
+  "bug": "BigQuery partition where-clauses escaped string literals by doubling single quotes (SQL standard), which BigQuery does not support, so partition values containing quotes, backslashes or control characters produced invalid or wrongly interpreted SQL; the fix uses backslash escaping."
+ },
+ "cross": {
+  "first_suite_vetoed": {},
+  "second_suite_vetoed": {},
+  "tests": [
+   11,
+   23
+  ]
+ }
+}

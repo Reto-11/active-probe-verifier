@@ -1,0 +1,15 @@
+{
+ "id": "django-recurrence",
+ "package": "django-recurrence",
+ "base_version": "1.15",
+ "sdist": "django_recurrence-1.15.tar.gz",
+ "url": "https://files.pythonhosted.org/packages/45/d9/09878c24b05a9d4d43afb694ebcf879200401867f739e9c9783f27b589ae/django_recurrence-1.15.tar.gz",
+ "sha256": "3969ffc3d087d1f892843ffe9f47d2455fe301b3c03e5d6df928d2259322ad5a",
+ "fixed_version": "1.15.1",
+ "fix_released": "2026-11-22",
+ "pythonpath": ".",
+ "modules": [
+  "recurrence/forms.py"
+ ],
+ "license": "BSD-3-Clause"
+}

@@ -1,0 +1,16 @@
+{
+ "build": {
+  "author": "claude-opus-5-6",
+  "attempts": 1,
+  "release": "tushare-1.4.29-1.4.30",
+  "bug": "DataApi.query used `if res:` (Response truthiness, False for any 4xx/5xx) and silently returned an empty DataFrame on HTTP errors instead of raising an exception with the server's error text."
+ },
+ "cross": {
+  "first_suite_vetoed": {},
+  "second_suite_vetoed": {},
+  "tests": [
+   11,
+   27
+  ]
+ }
+}

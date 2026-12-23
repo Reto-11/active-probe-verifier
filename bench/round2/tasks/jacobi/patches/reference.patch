@@ -1,0 +1,38 @@
+diff --git a/src/jacobi/_jacobi.py b/src/jacobi/_jacobi.py
+--- a/src/jacobi/_jacobi.py
++++ b/src/jacobi/_jacobi.py
+@@ -56,7 +56,9 @@
+     rtol : float, optional
+         Relative tolerance for the derivative. The algorithm stops when this relative
+         tolerance is reached. If 0 (the default), the algorithm iterates until the
+-        error estimate of the derivative does not improve further.
++        error estimate of the derivative does not improve further. It does not stop
++        before the extrapolation polynomial has reached the degree `maxgrad`, unless
++        the error estimate is already at the level of the machine precision.
+     maxiter : int, optional
+         Maximum number of iterations of the algorithm.
+     maxgrad : int, optional
+@@ -190,11 +192,20 @@
+             rei = c[-1, -1] ** 0.5
+ 
+             # update estimates that have smaller estimated error
+-            sub_todo = rei < res_err[todo]
++            better = rei < res_err[todo]
+             todo1 = todo.copy()
++            improved = todo1.copy()
++            improved[todo1] = better
++            res[improved] = ri[better]
++            res_err[improved] = rei[better]
++            if i > maxgrad:
++                sub_todo = better
++            else:
++                # the polynomial has not reached its final degree yet, so a larger
++                # error estimate does not mean that the iteration has converged
++                tiny = 10 * np.spacing(1.0) * np.abs(ri)
++                sub_todo = np.isfinite(rei) & (rei > tiny)
+             todo[todo1] = sub_todo
+-            res[todo] = ri[sub_todo]
+-            res_err[todo] = rei[sub_todo]
+ 
+             # do not improve estimates further which meet the tolerance
+             if rtol > 0:

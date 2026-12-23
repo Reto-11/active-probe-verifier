@@ -1,0 +1,15 @@
+{
+ "id": "rosbags",
+ "package": "rosbags",
+ "base_version": "0.11.10",
+ "sdist": "rosbags-0.11.10.tar.gz",
+ "url": "https://files.pythonhosted.org/packages/bf/79/68c6bec49961b43a571a5be87b9b6ba41b7958195f458df0ccf56d5cbb4a/rosbags-0.11.10.tar.gz",
+ "sha256": "a49fafcf5595fa6ca589b10a317618a383825c0102cd55979ebdeb45006158c6",
+ "fixed_version": "0.11.11",
+ "fix_released": "2026-11-27",
+ "pythonpath": "src",
+ "modules": [
+  "src/rosbags/serde/ros1.py"
+ ],
+ "license": "Apache-2.0"
+}

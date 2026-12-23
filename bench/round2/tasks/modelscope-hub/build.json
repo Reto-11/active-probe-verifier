@@ -4,5 +4,25 @@
   "attempts": 1,
   "release": "modelscope-hub-0.7.0-0.7.1",
   "bug": "DownloadManager._detect_region caches an empty region when the probe endpoint is unreachable (and uses a 0.2s timeout), permanently disabling intra-cloud acceleration for the instance instead of retrying on a later call."
+ },
+ "cross": {
+  "first_suite_vetoed": {},
+  "reference_fails": [
+   {
+    "test": "test_s5_concurrent_success_single_lookup",
+    "wrong": "reference",
+    "why": "The issue says a completed lookup is final for the client even when several threads need the region at once, yet 8 threads sharing one fresh HubApi made 8 lookups; since the same test after an earlier failure passes, the likely cause is that first concurrent use creates separate per-thread lookup state (e.g. a racy lazy downloader)."
+   },
+   {
+    "test": "test_s5_concurrent_no_address_single_lookup",
+    "wrong": "reference",
+    "why": "The issue explicitly applies the same finality to a normal answer with no query address, including with several threads at once, so 8 lookups from one shared HubApi instead of 1 violates it, and no point left open by the contract covers this because no lookup failed."
+   }
+  ],
+  "second_suite_vetoed": {},
+  "tests": [
+   14,
+   23
+  ]
  }
 }

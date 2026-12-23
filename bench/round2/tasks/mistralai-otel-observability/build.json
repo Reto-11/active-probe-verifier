@@ -1,0 +1,16 @@
+{
+ "build": {
+  "author": "claude-opus-5-6",
+  "attempts": 1,
+  "release": "mistralai-otel-observability-0.5.0-0.5.1",
+  "bug": "CallbackRedactionPolicy in non-recursive mode passes the caller's own structured value to the callback, so in-place edits by the callback mutate the caller's original data instead of only the recorded copy."
+ },
+ "cross": {
+  "first_suite_vetoed": {},
+  "second_suite_vetoed": {},
+  "tests": [
+   13,
+   28
+  ]
+ }
+}

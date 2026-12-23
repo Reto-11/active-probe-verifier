@@ -1,0 +1,16 @@
+{
+ "build": {
+  "author": "claude-opus-5-6",
+  "attempts": 1,
+  "release": "pyproject-api-1.12.7-1.13.0",
+  "bug": "Backend paths were passed to the subprocess via PYTHONPATH joined with os.pathsep, so a backend-path entry containing the path-list separator (e.g. ':') was split into bogus entries and the in-tree backend could not be imported."
+ },
+ "cross": {
+  "first_suite_vetoed": {},
+  "second_suite_vetoed": {},
+  "tests": [
+   21,
+   21
+  ]
+ }
+}

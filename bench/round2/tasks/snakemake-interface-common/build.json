@@ -1,0 +1,16 @@
+{
+ "build": {
+  "author": "claude-opus-5-6",
+  "attempts": 1,
+  "release": "snakemake-interface-common-1.24.0-1.24.1",
+  "bug": "Plugin settings fields typed as List[T] (nargs='+') fail or are not converted because _parse_type applies thetype(value) to the whole list instead of converting each item to the element type."
+ },
+ "cross": {
+  "first_suite_vetoed": {},
+  "second_suite_vetoed": {},
+  "tests": [
+   17,
+   33
+  ]
+ }
+}

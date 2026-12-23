@@ -1,0 +1,15 @@
+{
+ "id": "poetry-plugin-export",
+ "package": "poetry-plugin-export",
+ "base_version": "1.10.1",
+ "sdist": "poetry_plugin_export-1.10.1.tar.gz",
+ "url": "https://files.pythonhosted.org/packages/1a/c2/8b8116d4a3aa4bed6904308bd3183fcd6d05c4702f729d730dfa84b21190/poetry_plugin_export-1.10.1.tar.gz",
+ "sha256": "b1429306da4eb0fd5c3b52a3bf37a5dfcdac96c6ddcfd08f6385be4aa11932d3",
+ "fixed_version": "1.10.2",
+ "fix_released": "2026-11-21",
+ "pythonpath": "src",
+ "modules": [
+  "src/poetry_plugin_export/exporter.py"
+ ],
+ "license": "MIT"
+}

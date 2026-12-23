@@ -1,0 +1,15 @@
+{
+ "id": "tushare",
+ "package": "tushare",
+ "base_version": "1.4.29",
+ "sdist": "tushare-1.4.29.tar.gz",
+ "url": "https://files.pythonhosted.org/packages/91/a4/5ce99585209410463e4b203d13c73d356c6ac92daea48af182932af7cb61/tushare-1.4.29.tar.gz",
+ "sha256": "f578fb778868c0b744ac9173a837b695fd82e8d1b1e0d39c1f882b0e4fef7ecb",
+ "fixed_version": "1.4.30",
+ "fix_released": "2026-12-18",
+ "pythonpath": ".",
+ "modules": [
+  "tushare/pro/client.py"
+ ],
+ "license": "BSD"
+}

@@ -1,0 +1,15 @@
+{
+ "id": "pdfplumber",
+ "package": "pdfplumber",
+ "base_version": "0.11.10",
+ "sdist": "pdfplumber-0.11.10.tar.gz",
+ "url": "https://files.pythonhosted.org/packages/05/56/6f450312ba05a27d7713b73857c1a25100dbda04fbc1331b13fb227a607d/pdfplumber-0.11.10.tar.gz",
+ "sha256": "b95b2d28c66efb0a794a83b88c6c6aea5987532a445d20a1cbcfa657022e6e57",
+ "fixed_version": "0.11.11",
+ "fix_released": "2026-11-21",
+ "pythonpath": ".",
+ "modules": [
+  "pdfplumber/utils/exceptions.py"
+ ],
+ "license": ""
+}

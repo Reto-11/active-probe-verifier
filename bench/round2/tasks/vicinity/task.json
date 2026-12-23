@@ -1,0 +1,15 @@
+{
+ "id": "vicinity",
+ "package": "vicinity",
+ "base_version": "0.4.6",
+ "sdist": "vicinity-0.4.6.tar.gz",
+ "url": "https://files.pythonhosted.org/packages/f3/8f/3d1d6b600c6e07cfa61c1c7e2b7c0527416ae540483545ae7add96268143/vicinity-0.4.6.tar.gz",
+ "sha256": "ce3e33dab3e6f3f028dcfb8414836d19f600f570d5c0cce720ead088a0343cad",
+ "fixed_version": "0.5.0",
+ "fix_released": "2026-12-14",
+ "pythonpath": ".",
+ "modules": [
+  "vicinity/utils.py"
+ ],
+ "license": "MIT License\n        \n        Copyright (c) 2024 The Minish L"
+}

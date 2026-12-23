@@ -4,5 +4,13 @@
   "attempts": 1,
   "release": "sse-starlette-3.7.2-3.7.3",
   "bug": "ServerSentEvent.encode() accepts bool and negative ints for retry (emitting 'retry: True' or 'retry: -1'), and ensure_bytes does not pass bytearray frames through as bytes."
+ },
+ "cross": {
+  "first_suite_vetoed": {},
+  "second_suite_vetoed": {},
+  "tests": [
+   13,
+   23
+  ]
  }
 }

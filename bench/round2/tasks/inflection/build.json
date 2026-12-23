@@ -1,0 +1,16 @@
+{
+ "build": {
+  "author": "claude-opus-5-6",
+  "attempts": 1,
+  "release": "inflection-0.6.0-0.6.1",
+  "bug": "parameterize passes the separator as a re.sub replacement template, so separators containing backslashes (e.g. '\\', '\\1', '\\g<name>') raise errors or are mangled instead of being inserted literally."
+ },
+ "cross": {
+  "first_suite_vetoed": {},
+  "second_suite_vetoed": {},
+  "tests": [
+   9,
+   16
+  ]
+ }
+}

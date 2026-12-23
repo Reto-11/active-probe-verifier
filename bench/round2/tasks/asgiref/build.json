@@ -1,0 +1,16 @@
+{
+ "build": {
+  "author": "claude-opus-5-6",
+  "attempts": 1,
+  "release": "asgiref-3.13.0-3.14.0",
+  "bug": "AsyncToSync.main_wrap set call_result before copying the context into context[0], so the waiting thread could read stale context and lose contextvar changes made by the awaitable (race), plus thread-critical Local storage was wrongly re-homed/leaked across threads by _restore_context."
+ },
+ "cross": {
+  "first_suite_vetoed": {},
+  "second_suite_vetoed": {},
+  "tests": [
+   19,
+   34
+  ]
+ }
+}

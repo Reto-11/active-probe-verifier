@@ -1,0 +1,16 @@
+{
+ "build": {
+  "author": "claude-opus-5-6",
+  "attempts": 1,
+  "release": "jacobi-0.10.1-1.0.0",
+  "bug": "For vector-valued functions, jacobi stops iterating per-element as soon as the error estimate stops improving (before the extrapolation polynomial reaches maxgrad), and the old index handling of res/res_err updates could assign results incorrectly, giving inaccurate derivatives for some output components."
+ },
+ "cross": {
+  "first_suite_vetoed": {},
+  "second_suite_vetoed": {},
+  "tests": [
+   26,
+   36
+  ]
+ }
+}

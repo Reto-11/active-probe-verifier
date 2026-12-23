@@ -1,0 +1,16 @@
+{
+ "build": {
+  "author": "claude-opus-5-6",
+  "attempts": 2,
+  "release": "looptime-0.9-0.10",
+  "bug": "pytest_pyfunc_call fetched the loop from event_loop_policy before checking whether looptime was enabled, so on Python 3.12-3.13 a sync test with looptime disabled auto-created an event loop, and a sync test with looptime enabled failed under filterwarnings=error because the auto-creation DeprecationWarning escalated to an exception."
+ },
+ "cross": {
+  "first_suite_vetoed": {},
+  "second_suite_vetoed": {},
+  "tests": [
+   11,
+   22
+  ]
+ }
+}

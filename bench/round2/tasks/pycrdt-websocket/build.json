@@ -1,0 +1,16 @@
+{
+ "build": {
+  "author": "claude-opus-5-6",
+  "attempts": 1,
+  "release": "pycrdt-websocket-0.16.7-0.16.8",
+  "bug": "Updates and client-originated awareness messages were sent via client.send inside task-group tasks without error handling, so one failing/disconnected client's exception would propagate and cancel the task group, breaking broadcast to other clients and the sender's serve loop."
+ },
+ "cross": {
+  "first_suite_vetoed": {},
+  "second_suite_vetoed": {},
+  "tests": [
+   14,
+   28
+  ]
+ }
+}

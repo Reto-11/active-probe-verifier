@@ -1,0 +1,16 @@
+{
+ "build": {
+  "author": "claude-opus-5-6",
+  "attempts": 1,
+  "release": "k8s-agent-sandbox-1.0.13-1.0.14",
+  "bug": "posixpath.normpath preserves exactly two leading slashes, so a path like '//' or '//foo' is not treated as the sandbox root/absolute path (e.g. delete('//', recursive=True) would clear the sandbox root, and endpoint/upload paths are built incorrectly)."
+ },
+ "cross": {
+  "first_suite_vetoed": {},
+  "second_suite_vetoed": {},
+  "tests": [
+   12,
+   22
+  ]
+ }
+}

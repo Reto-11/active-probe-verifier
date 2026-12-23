@@ -1,0 +1,16 @@
+{
+ "build": {
+  "author": "claude-opus-5-6",
+  "attempts": 1,
+  "release": "srsly-3.0.0-3.0.1",
+  "bug": "_yield_json_lines only incremented line_no on successfully parsed lines, so 'Invalid JSON on line N' reported the wrong line number after blank or skipped lines, and bytes lines (from gzip reads) were shown as b'...' repr instead of decoded text."
+ },
+ "cross": {
+  "first_suite_vetoed": {},
+  "second_suite_vetoed": {},
+  "tests": [
+   8,
+   14
+  ]
+ }
+}

@@ -1,0 +1,15 @@
+{
+ "id": "pytest-github-actions-annotate-failures",
+ "package": "pytest-github-actions-annotate-failures",
+ "base_version": "0.4.2",
+ "sdist": "pytest_github_actions_annotate_failures-0.4.2.tar.gz",
+ "url": "https://files.pythonhosted.org/packages/00/a0/bdb91581b03c41016c78e16b8ec36c34d8508206fcb30f1951c9cdff2e97/pytest_github_actions_annotate_failures-0.4.2.tar.gz",
+ "sha256": "5dd18304512361788bc7b5c5c805db853f03f4950c6be09b088de6bab8e2e6c9",
+ "fixed_version": "0.4.3",
+ "fix_released": "2026-12-06",
+ "pythonpath": ".",
+ "modules": [
+  "pytest_github_actions_annotate_failures/plugin.py"
+ ],
+ "license": "MIT"
+}

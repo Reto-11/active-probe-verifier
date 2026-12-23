@@ -1,0 +1,16 @@
+{
+ "build": {
+  "author": "claude-opus-5-6",
+  "attempts": 1,
+  "release": "awslabs-aws-documentation-mcp-server-1.2.6-1.2.7",
+  "bug": "Fenced code blocks opened after ':' definition-list markers, list markers, or blockquote markers (as markdownify emits) were not recognized as fences or closed correctly, so '#' lines inside code were treated as headings and later headings/tables were mishandled in select_sections and truncate_large_tables."
+ },
+ "cross": {
+  "first_suite_vetoed": {},
+  "second_suite_vetoed": {},
+  "tests": [
+   9,
+   19
+  ]
+ }
+}

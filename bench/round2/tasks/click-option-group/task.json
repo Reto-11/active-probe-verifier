@@ -1,0 +1,15 @@
+{
+ "id": "click-option-group",
+ "package": "click-option-group",
+ "base_version": "0.5.9",
+ "sdist": "click_option_group-0.5.9.tar.gz",
+ "url": "https://files.pythonhosted.org/packages/ef/ff/d291d66595b30b83d1cb9e314b2c9be7cfc7327d4a0d40a15da2416ea97b/click_option_group-0.5.9.tar.gz",
+ "sha256": "f94ed2bc4cf69052e0f29592bd1e771a1789bd7bfc482dd0bc482134aff95823",
+ "fixed_version": "0.5.10",
+ "fix_released": "2026-11-16",
+ "pythonpath": "src",
+ "modules": [
+  "src/click_option_group/_core.py"
+ ],
+ "license": "BSD-3-Clause"
+}

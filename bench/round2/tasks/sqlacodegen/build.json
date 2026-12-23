@@ -1,0 +1,8 @@
+{
+ "build": {
+  "author": "claude-opus-5-6",
+  "attempts": 1,
+  "release": "sqlacodegen-4.0.4-5.0.0",
+  "bug": "For self-referential foreign keys, relationship remote_side was built from the referred table's primary key rather than the columns the foreign key actually references, so FKs targeting a composite unique constraint (non-PK columns) got the wrong remote_side."
+ }
+}

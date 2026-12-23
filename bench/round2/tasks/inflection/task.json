@@ -1,0 +1,15 @@
+{
+ "id": "inflection",
+ "package": "inflection",
+ "base_version": "0.6.0",
+ "sdist": "inflection-0.6.0.tar.gz",
+ "url": "https://files.pythonhosted.org/packages/13/3f/90d1f8e927b2f04bad8145b960f88f3d92108119caf03bc54844cd72eebc/inflection-0.6.0.tar.gz",
+ "sha256": "20ce4044e39b0d12a53ad63a1056a8e1faa9813b50c33a4109949e4510093559",
+ "fixed_version": "0.6.1",
+ "fix_released": "2026-12-05",
+ "pythonpath": ".",
+ "modules": [
+  "inflection/__init__.py"
+ ],
+ "license": "MIT"
+}

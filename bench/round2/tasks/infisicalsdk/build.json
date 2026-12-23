@@ -1,0 +1,16 @@
+{
+ "build": {
+  "author": "claude-opus-5-6",
+  "attempts": 1,
+  "release": "infisicalsdk-1.3.0-1.4.0",
+  "bug": "AgentVaultService and AgentVaultInlineService require hostPattern and lack host, port, database, tls and description fields, so parsing database (postgres/mysql) and SSH services returned by the API fails or drops their fields."
+ },
+ "cross": {
+  "first_suite_vetoed": {},
+  "second_suite_vetoed": {},
+  "tests": [
+   11,
+   32
+  ]
+ }
+}

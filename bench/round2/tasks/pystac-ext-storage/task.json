@@ -1,0 +1,15 @@
+{
+ "id": "pystac-ext-storage",
+ "package": "pystac-ext-storage",
+ "base_version": "2.0.1",
+ "sdist": "pystac_ext_storage-2.0.1.tar.gz",
+ "url": "https://files.pythonhosted.org/packages/a8/1c/1496356b02684092620b291ed1346b6e4cba1033b4e9024091b2935ab92e/pystac_ext_storage-2.0.1.tar.gz",
+ "sha256": "11e020767dcff6b4b8d7880d26d0f366368af922c825445a165b70c9fd302492",
+ "fixed_version": "2.0.2",
+ "fix_released": "2026-11-04",
+ "pythonpath": ".",
+ "modules": [
+  "pystac/extensions/storage.py"
+ ],
+ "license": "Apache-2.0"
+}

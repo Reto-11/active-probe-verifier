@@ -1,0 +1,15 @@
+{
+ "id": "k8s-agent-sandbox",
+ "package": "k8s-agent-sandbox",
+ "base_version": "1.0.13",
+ "sdist": "k8s_agent_sandbox-1.0.13.tar.gz",
+ "url": "https://files.pythonhosted.org/packages/3a/f4/b3c4b2cebb164ebebae8326d94a2b3db743f5449abac6d8db83935bf6335/k8s_agent_sandbox-1.0.13.tar.gz",
+ "sha256": "c614a9b67ee4193dac093ffac564171a1695e766662c47ea22165ee76a9eeff1",
+ "fixed_version": "1.0.14",
+ "fix_released": "2026-12-10",
+ "pythonpath": ".",
+ "modules": [
+  "k8s_agent_sandbox/files/filesystem.py"
+ ],
+ "license": ""
+}

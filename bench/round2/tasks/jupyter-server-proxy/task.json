@@ -1,0 +1,15 @@
+{
+ "id": "jupyter-server-proxy",
+ "package": "jupyter-server-proxy",
+ "base_version": "4.6.0",
+ "sdist": "jupyter_server_proxy-4.6.0.tar.gz",
+ "url": "https://files.pythonhosted.org/packages/ab/aa/248d5833f0ccc35143ad30cc30d72a057436c026a0a392fe7a77a6655849/jupyter_server_proxy-4.6.0.tar.gz",
+ "sha256": "b3f8fdb4c6b59fdb41f0d5342f002719eaad5f375e87fa659e21fe69d35ee6c1",
+ "fixed_version": "4.6.1",
+ "fix_released": "2026-11-11",
+ "pythonpath": ".",
+ "modules": [
+  "jupyter_server_proxy/handlers.py"
+ ],
+ "license": "BSD-3-Clause"
+}

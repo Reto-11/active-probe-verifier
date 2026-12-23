@@ -1,0 +1,15 @@
+{
+ "id": "sqlacodegen",
+ "package": "sqlacodegen",
+ "base_version": "4.0.4",
+ "sdist": "sqlacodegen-4.0.4.tar.gz",
+ "url": "https://files.pythonhosted.org/packages/a3/f4/0af28df10f28d805c074f2070278d949d3f7eda27ec7157fafbe61a32e0b/sqlacodegen-4.0.4.tar.gz",
+ "sha256": "403b322b22bf5bab9c89e3eb1999005b91164f29e79f8ef7bb461192e0e68118",
+ "fixed_version": "5.0.0",
+ "fix_released": "2026-12-03",
+ "pythonpath": "src",
+ "modules": [
+  "src/sqlacodegen/generators.py"
+ ],
+ "license": "MIT"
+}

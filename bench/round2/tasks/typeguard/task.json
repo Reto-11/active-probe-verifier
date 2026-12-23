@@ -1,0 +1,15 @@
+{
+ "id": "typeguard",
+ "package": "typeguard",
+ "base_version": "4.6.0",
+ "sdist": "typeguard-4.6.0.tar.gz",
+ "url": "https://files.pythonhosted.org/packages/b4/de/4420db493fa8fc0856d5e5c1b159c63a323d2de2317babe36b01568928e8/typeguard-4.6.0.tar.gz",
+ "sha256": "e7414f09111317de3e335de92cd397c5c0ca00b1cc1676de12e1d444a79b3f21",
+ "fixed_version": "4.6.1",
+ "fix_released": "2026-11-20",
+ "pythonpath": "src",
+ "modules": [
+  "src/typeguard/_checkers.py"
+ ],
+ "license": "MIT"
+}

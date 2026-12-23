@@ -1,0 +1,23 @@
+{
+ "build": {
+  "author": "claude-opus-5-6",
+  "attempts": 1,
+  "release": "pytest-benchmark-5.3.0-5.3.1",
+  "bug": "Stats.hd15iqr returns the first datum above the Tukey upper fence (an outlier) instead of the highest datum within the fence, whenever there are outliers above it."
+ },
+ "cross": {
+  "first_suite_vetoed": {},
+  "reference_fails": [
+   {
+    "test": "test_s4_small_samples_are_max",
+    "wrong": "test",
+    "why": "For the failing case [1, 2, 3, 4, 100], q1 = 1.75, q3 = 28.0 and iqr = 26.25, so the upper fence is 67.375 and 100 really is an outlier; the test's assertion that iqr_outliers == 0 is mistaken, and the issue requires outlier counts to stay unchanged and hd15iqr to be 4.0 here, not the maximum."
+   }
+  ],
+  "second_suite_vetoed": {},
+  "tests": [
+   15,
+   28
+  ]
+ }
+}

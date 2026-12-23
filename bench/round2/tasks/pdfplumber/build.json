@@ -1,0 +1,16 @@
+{
+ "build": {
+  "author": "claude-opus-5-6",
+  "attempts": 1,
+  "release": "pdfplumber-0.11.10-0.11.11",
+  "bug": "PdfminerException wraps pdfminer exceptions that carry no message (e.g. PDFPasswordIncorrect), so str() of the raised exception is blank instead of identifying the underlying error type."
+ },
+ "cross": {
+  "first_suite_vetoed": {},
+  "second_suite_vetoed": {},
+  "tests": [
+   11,
+   25
+  ]
+ }
+}

@@ -1,0 +1,15 @@
+{
+ "id": "snakemake-interface-common",
+ "package": "snakemake-interface-common",
+ "base_version": "1.24.0",
+ "sdist": "snakemake_interface_common-1.24.0.tar.gz",
+ "url": "https://files.pythonhosted.org/packages/0d/b4/b824554857e5875ce5679df6f361e3072031a205bf304562f539c71996a7/snakemake_interface_common-1.24.0.tar.gz",
+ "sha256": "f77f567ef3c7b56c27dce69b08490bf0b49ab4ca0fc98995ae800e927ec28d3a",
+ "fixed_version": "1.24.1",
+ "fix_released": "2026-11-06",
+ "pythonpath": "src",
+ "modules": [
+  "src/snakemake_interface_common/plugin_registry/plugin.py"
+ ],
+ "license": ""
+}

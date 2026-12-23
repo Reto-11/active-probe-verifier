@@ -1,0 +1,15 @@
+{
+ "id": "pyproject-api",
+ "package": "pyproject-api",
+ "base_version": "1.12.7",
+ "sdist": "pyproject_api-1.12.7.tar.gz",
+ "url": "https://files.pythonhosted.org/packages/a8/1b/48ad59b472d9169a6bcfbd2ea064c54c590d86f80a709ca6e8bd0fd85e56/pyproject_api-1.12.7.tar.gz",
+ "sha256": "9ee495877e7edb77e0782d8f5523088e22a1c80e95a14c91edefb49b0e84a95c",
+ "fixed_version": "1.13.0",
+ "fix_released": "2026-12-09",
+ "pythonpath": "src",
+ "modules": [
+  "src/pyproject_api/_via_fresh_subprocess.py"
+ ],
+ "license": "MIT"
+}

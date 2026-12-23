@@ -1,0 +1,16 @@
+{
+ "build": {
+  "author": "claude-opus-5-6",
+  "attempts": 1,
+  "release": "lxml-html-clean-0.4.6-0.4.7",
+  "bug": "Cleaner with comments=False keeps comments containing an end tag (e.g. </noscript>) nested inside raw-text ancestors, letting browsers break out and run injected markup like <img onerror>."
+ },
+ "cross": {
+  "first_suite_vetoed": {},
+  "second_suite_vetoed": {},
+  "tests": [
+   15,
+   19
+  ]
+ }
+}

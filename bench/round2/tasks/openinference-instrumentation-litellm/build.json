@@ -1,0 +1,16 @@
+{
+ "build": {
+  "author": "claude-opus-5-6",
+  "attempts": 3,
+  "release": "openinference-instrumentation-litellm-0.1.62-0.1.63",
+  "bug": "Invocation parameters recorded on spans leak credential kwargs (aws_access_key_id, aws_secret_access_key, aws_session_token, azure_ad_token, vertex_credentials, extra_headers, headers, etc.) because only api_key, messages and proxy_server_request were redacted."
+ },
+ "cross": {
+  "first_suite_vetoed": {},
+  "second_suite_vetoed": {},
+  "tests": [
+   6,
+   14
+  ]
+ }
+}

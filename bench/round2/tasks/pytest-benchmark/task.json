@@ -1,0 +1,15 @@
+{
+ "id": "pytest-benchmark",
+ "package": "pytest-benchmark",
+ "base_version": "5.3.0",
+ "sdist": "pytest_benchmark-5.3.0.tar.gz",
+ "url": "https://files.pythonhosted.org/packages/63/8f/83a15e40dbc34a580ee56eb56983cae5394c6e94d50cf28fe268e457be25/pytest_benchmark-5.3.0.tar.gz",
+ "sha256": "358444d4e89be901ee2b6404fb043ac3d7684002ad7f3563cc153fca6339c965",
+ "fixed_version": "5.3.1",
+ "fix_released": "2026-11-01",
+ "pythonpath": "src",
+ "modules": [
+  "src/pytest_benchmark/stats.py"
+ ],
+ "license": "BSD-2-Clause"
+}

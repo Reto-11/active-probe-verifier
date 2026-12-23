@@ -1,0 +1,23 @@
+{
+ "build": {
+  "author": "claude-opus-5-6",
+  "attempts": 1,
+  "release": "tentaclio-1.6.1-1.7.0",
+  "bug": "SFTPClient._get_private_key guesses the key type by slicing the PEM header, so it fails (KeyError or wrong class) for RSA/ECDSA keys in OpenSSH format, and passes a str password where bytes is needed, and it raises raw errors instead of FTPError for unsupported or malformed keys."
+ },
+ "cross": {
+  "first_suite_vetoed": {},
+  "reference_fails": [
+   {
+    "test": "test_s4_ecdsa_key_on_unsupported_curve",
+    "wrong": "reference",
+    "why": "The issue supports ECDSA only on P-256, P-384 and P-521 and requires FTPError at connect whenever a readable file yields no usable key, including key types SFTP login does not support, yet the reference passes a secp256k1 key, which has no paramiko SSH key type, on to auth_publickey instead of raising FTPError."
+   }
+  ],
+  "second_suite_vetoed": {},
+  "tests": [
+   13,
+   23
+  ]
+ }
+}

@@ -1,0 +1,25 @@
+{
+ "build": {
+  "author": "claude-opus-5-6",
+  "attempts": 1,
+  "release": "progressbar2-4.7.0-4.7.1",
+  "bug": "A bar removed from a MultiBar (via pop, del, clear or replacement) keeps the label widgets the MultiBar inserted, so re-adding it labels it a second time instead of once."
+ },
+ "cross": {
+  "first_suite_vetoed": {
+   "test_s2_added_again_through_setdefault": "dict.setdefault on a dict subclass bypasses MultiBar.__setitem__, so the test passes only if the bar keeps the label/key attribute set during its earlier membership, and the contract leaves open (O3) whether such attributes are restored on leaving."
+  },
+  "reference_fails": [
+   {
+    "test": "test_s5_other_bars_unaffected_by_pop_and_replace",
+    "wrong": "test",
+    "why": "The replacement bar put under 'c' is never started, so rendering does not label it (the suite's own test_s3_never_labelled_bar_unchanged_on_pop relies on this), and the issue only promises a label at a bar's next labelled render, not that unstarted bars get labelled."
+   }
+  ],
+  "second_suite_vetoed": {},
+  "tests": [
+   16,
+   35
+  ]
+ }
+}

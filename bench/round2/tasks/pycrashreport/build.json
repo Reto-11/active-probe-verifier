@@ -1,0 +1,16 @@
+{
+ "build": {
+  "author": "claude-opus-5-6",
+  "attempts": 1,
+  "release": "pycrashreport-2.13.0-2.14.0",
+  "bug": "Symbol names that the crash report itself provides (text, JSON and spindump frames) were returned still mangled instead of demangled like names from the symbol sources."
+ },
+ "cross": {
+  "first_suite_vetoed": {},
+  "second_suite_vetoed": {},
+  "tests": [
+   20,
+   26
+  ]
+ }
+}

@@ -1,0 +1,15 @@
+{
+ "id": "cross-web",
+ "package": "cross-web",
+ "base_version": "0.7.0",
+ "sdist": "cross_web-0.7.0.tar.gz",
+ "url": "https://files.pythonhosted.org/packages/4a/a0/bdb8370215987cc5bde497cb8b976b17ab14841566ecef2aab6ae3e6c7b0/cross_web-0.7.0.tar.gz",
+ "sha256": "15fbc8b9a824a055db8127fd6e43e0773074f620fdecb6b2b587d3d0a2bdd459",
+ "fixed_version": "0.7.1",
+ "fix_released": "2026-11-06",
+ "pythonpath": "src",
+ "modules": [
+  "src/cross_web/response.py"
+ ],
+ "license": "MIT"
+}

@@ -1,0 +1,15 @@
+{
+ "id": "django-fsm",
+ "package": "django-fsm",
+ "base_version": "5.1.0",
+ "sdist": "django_fsm-5.1.0.tar.gz",
+ "url": "https://files.pythonhosted.org/packages/89/cb/4c44d3dfd2693855708496170e0a25148dda544a8e84e9b3a6827a3b735d/django_fsm-5.1.0.tar.gz",
+ "sha256": "3eb6e7cf1af1b1a161724d11addd7e069920c7e0b5e12666446fde666eed8410",
+ "fixed_version": "5.1.1",
+ "fix_released": "2026-12-18",
+ "pythonpath": ".",
+ "modules": [
+  "django_fsm/base.py"
+ ],
+ "license": "AGPL-3.0-or-later WITH viewflow-library-exception"
+}

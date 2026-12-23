@@ -1,0 +1,16 @@
+diff --git a/vicinity/utils.py b/vicinity/utils.py
+--- a/vicinity/utils.py
++++ b/vicinity/utils.py
+@@ -49,7 +49,11 @@
+     Otherwise, the vectors are normalized, and a new array is returned.
+     """
+     norms = np.linalg.norm(vectors, axis=-1)
+-    all_unit_length = np.allclose(norms[norms != 0], 1)
++    rtol = 1e-5
++    if np.issubdtype(vectors.dtype, np.floating):
++        # Low-precision dtypes cannot represent unit length to within 1e-5.
++        rtol = max(rtol, 4 * float(np.finfo(vectors.dtype).eps))
++    all_unit_length = np.allclose(norms[norms != 0], 1, rtol=rtol)
+     if all_unit_length:
+         return vectors
+     return normalize(vectors, norms)

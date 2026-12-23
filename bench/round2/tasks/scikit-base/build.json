@@ -1,0 +1,16 @@
+{
+ "build": {
+  "author": "claude-opus-5-6",
+  "attempts": 1,
+  "release": "scikit-base-1.2.0-1.2.1",
+  "bug": "_numpy_equals_plugin returns after comparing only the first element of an object-dtype numpy array, so arrays differing in later elements are reported equal."
+ },
+ "cross": {
+  "first_suite_vetoed": {},
+  "second_suite_vetoed": {},
+  "tests": [
+   17,
+   36
+  ]
+ }
+}

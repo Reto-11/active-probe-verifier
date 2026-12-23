@@ -4,5 +4,13 @@
   "attempts": 1,
   "release": "deepmerge-4.0.0-4.0.1",
   "bug": "ExtendedSet's lossy hash (str() of unhashable elements, or key:value strings for dicts) causes equal values like {'v':1} and {'v':1.0}, True/1, or differently-ordered nested dicts/sets to land in different buckets, so append_unique treats equal items as distinct (and repr-based hashing mishandles custom-equality objects, recursive containers and NaN identity)."
+ },
+ "cross": {
+  "first_suite_vetoed": {},
+  "second_suite_vetoed": {},
+  "tests": [
+   15,
+   39
+  ]
  }
 }

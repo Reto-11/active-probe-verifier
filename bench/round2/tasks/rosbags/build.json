@@ -1,0 +1,16 @@
+{
+ "build": {
+  "author": "claude-opus-5-6",
+  "attempts": 1,
+  "release": "rosbags-0.11.10-0.11.11",
+  "bug": "ROS1 deserialization and ros1_to_cdr accept sequences or arrays of zero-byte messages (e.g. std_msgs/Empty[], including nested ones) with huge counts without limit, so a tiny payload can cause unbounded iteration and memory use instead of raising SerdeError."
+ },
+ "cross": {
+  "first_suite_vetoed": {},
+  "second_suite_vetoed": {},
+  "tests": [
+   15,
+   20
+  ]
+ }
+}

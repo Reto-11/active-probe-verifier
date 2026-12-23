@@ -1,0 +1,16 @@
+{
+ "build": {
+  "author": "claude-opus-5-6",
+  "attempts": 1,
+  "release": "cross-web-0.7.0-0.7.1",
+  "bug": "Response.redirect blindly appends '?' plus the encoded query params to the URL, producing a malformed Location when the URL already has a query string or a fragment (and mishandles list values and empty fragments)."
+ },
+ "cross": {
+  "first_suite_vetoed": {},
+  "second_suite_vetoed": {},
+  "tests": [
+   6,
+   22
+  ]
+ }
+}

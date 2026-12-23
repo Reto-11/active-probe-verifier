@@ -1,0 +1,16 @@
+{
+ "build": {
+  "author": "claude-opus-5-6",
+  "attempts": 1,
+  "release": "telegramify-markdown-1.4.2-1.4.3",
+  "bug": "_extract_pre_text used a single regex with a greedy body and alternated close tag, so for language-tagged code blocks it matched the closing '</pre>' alone and left '</code>' in the body, which was then escaped into visible text when oversized blocks were split."
+ },
+ "cross": {
+  "first_suite_vetoed": {},
+  "second_suite_vetoed": {},
+  "tests": [
+   13,
+   25
+  ]
+ }
+}

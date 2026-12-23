@@ -1,0 +1,16 @@
+{
+ "build": {
+  "author": "claude-opus-5-6",
+  "attempts": 1,
+  "release": "taskcluster-118.0.1-118.1.0",
+  "bug": "When a server error response has a non-JSON body or a JSON dict without a 'message' key, the sync client's error message is None (data.get('message')) or lacks the status and body text instead of 'Unknown Server Error <status>\\n<body>'; 401/500 fallbacks are also skipped for dict data."
+ },
+ "cross": {
+  "first_suite_vetoed": {},
+  "second_suite_vetoed": {},
+  "tests": [
+   10,
+   31
+  ]
+ }
+}

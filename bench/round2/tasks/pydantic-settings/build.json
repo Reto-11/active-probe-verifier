@@ -1,0 +1,16 @@
+{
+ "build": {
+  "author": "claude-opus-5-6",
+  "attempts": 2,
+  "release": "pydantic-settings-2.16.2-2.16.3",
+  "bug": "CliApp.serialize emits a parent's CliUnknownArgs after the subcommand token (and hoists subcommand unknowns to the parent's tail), so re-parsing the serialized args assigns the parent's unknown args to the subcommand and breaks the round trip."
+ },
+ "cross": {
+  "first_suite_vetoed": {},
+  "second_suite_vetoed": {},
+  "tests": [
+   15,
+   20
+  ]
+ }
+}

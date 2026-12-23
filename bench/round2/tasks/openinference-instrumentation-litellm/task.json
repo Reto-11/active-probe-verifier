@@ -1,0 +1,15 @@
+{
+ "id": "openinference-instrumentation-litellm",
+ "package": "openinference-instrumentation-litellm",
+ "base_version": "0.1.62",
+ "sdist": "openinference_instrumentation_litellm-0.1.62.tar.gz",
+ "url": "https://files.pythonhosted.org/packages/3f/77/54fdaef3b6aace6b49cc59af8a9213105b4fe8b8fe2ff8de223a0d6d0420/openinference_instrumentation_litellm-0.1.62.tar.gz",
+ "sha256": "e2f67e7140277adaeb3c22c626aebd051216db9e69d55fd827008a5b7cc107fc",
+ "fixed_version": "0.1.63",
+ "fix_released": "2026-12-10",
+ "pythonpath": "src",
+ "modules": [
+  "src/openinference/instrumentation/litellm/__init__.py"
+ ],
+ "license": "Apache-2.0"
+}

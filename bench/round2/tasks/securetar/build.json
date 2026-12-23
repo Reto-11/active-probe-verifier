@@ -1,0 +1,18 @@
+{
+ "build": {
+  "author": "claude-opus-5-6",
+  "attempts": 1,
+  "release": "securetar-2026.10.0-2026.12.0",
+  "bug": "atomic_contents_add raises AddFileError when a file or directory is removed between directory listing and being added to the tar, instead of skipping it."
+ },
+ "cross": {
+  "first_suite_vetoed": {
+   "test_s2_directory_removed_halfway_keeps_archived_part": "It requires the removed directory's own entry ('sub') to remain in the archive, but the issue only promises that already-archived files from that directory stay, so the fate of the directory entry is not specified and a fix that writes or keeps it differently would wrongly fail."
+  },
+  "second_suite_vetoed": {},
+  "tests": [
+   13,
+   35
+  ]
+ }
+}

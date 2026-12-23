@@ -1,0 +1,21 @@
+diff --git a/tushare/pro/client.py b/tushare/pro/client.py
+--- a/tushare/pro/client.py
++++ b/tushare/pro/client.py
+@@ -40,7 +40,7 @@
+         }
+ 
+         res = requests.post(f"{self.__http_url}/{api_name}", json=req_params, timeout=self.__timeout)
+-        if res:
++        if res.ok:
+             result = json.loads(res.text)
+             if result['code'] != 0:
+                 raise Exception(result['msg'])
+@@ -49,7 +49,7 @@
+             items = data['items']
+             return pd.DataFrame(items, columns=columns)
+         else:
+-            return pd.DataFrame()
++            raise Exception(res.text)
+ 
+     def __getattr__(self, name):
+         return partial(self.query, name)

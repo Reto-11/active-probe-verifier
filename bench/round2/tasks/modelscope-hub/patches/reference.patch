@@ -1,18 +1,24 @@
 diff --git a/src/modelscope_hub/_download.py b/src/modelscope_hub/_download.py
 --- a/src/modelscope_hub/_download.py
 +++ b/src/modelscope_hub/_download.py
-@@ -653,6 +653,7 @@
+@@ -652,8 +652,9 @@
+         self._user_agent = build_user_agent(config=config, extra=user_agent)
          # None defers to MODELSCOPE_DOWNLOAD_TOTAL_TIMEOUT; 0 or less means no limit.
          self._total_timeout = total_timeout
-         self._cached_region: str | None = None
-+        self._region_probe_attempts = 0
-         self._region_lock = threading.Lock()
+-        self._cached_region: str | None = None
+-        self._region_lock = threading.Lock()
++        self._region_lookup = self._region_lookup_for(
++            config, getattr(legacy_client, "endpoint", None)
++        )
          # Cache only confirmed OSS-internal resolutions. A repository can contain
          # Git metadata and LFS objects behind different download routes, so cache
-@@ -672,15 +673,35 @@
+         # entries are scoped to repo/type/revision plus the redirect endpoint.
+@@ -672,15 +673,76 @@
  
          return append_user_agent(self._user_agent, user_agent)
  
++    from weakref import WeakValueDictionary as _WeakValueDictionary
++
 +    # A probe that got no answer says nothing about the machine's location, so
 +    # the result is not cached and a later call probes again. The budget keeps a
 +    # broken route from costing a probe timeout on every file.
@@ -20,31 +26,71 @@ diff --git a/src/modelscope_hub/_download.py b/src/modelscope_hub/_download.py
 +    # Budget for one hop of the region probe.
 +    _REGION_PROBE_TIMEOUT_SECONDS = 1.0
 +
++    class _RegionLookup:
++        """Region lookup state of one client."""
++
++        def __init__(self, config: object) -> None:
++            # Keeps the config alive, so its id stays unique while this exists.
++            self.config = config
++            self.lock = threading.Lock()
++            self.region: str | None = None  # None until a lookup completes
++            self.attempts = 0
++
++    # Threads racing on the first use of a client can each create a manager and
++    # a legacy client, so neither can own the lookup state. The config object is
++    # what those managers have in common. Consequently, clients that are given
++    # the very same config object and endpoint share one lookup.
++    # The managers own the state: an entry disappears with its last manager.
++    # The config itself need not be hashable or weakly referenceable.
++    _region_lookups = _WeakValueDictionary()
++    _region_lookups_lock = threading.Lock()
++
++    @classmethod
++    def _region_lookup_for(cls, config: object, endpoint: object) -> _RegionLookup:
++        """Return the lookup state shared by all managers of one client."""
++        key = (id(config), endpoint)
++        with cls._region_lookups_lock:
++            state = cls._region_lookups.get(key)
++            if state is None:
++                state = cls._RegionLookup(config)
++                cls._region_lookups[key] = state
++            return state
++
++    @property
++    def _cached_region(self) -> str | None:
++        return self._region_lookup.region
++
++    @_cached_region.setter
++    def _cached_region(self, region: str | None) -> None:
++        self._region_lookup.region = region
++
      def _detect_region(self) -> str:
 -        """Probe the region only once per DownloadManager instance."""
-+        """Return the region, probing until one probe is conclusive.
-+
-+        A conclusive result (including "no region") is cached for this instance.
-+        An inconclusive probe is retried on a later call, up to
-+        ``_REGION_PROBE_MAX_ATTEMPTS`` probes in total.
-+        """
-         with self._region_lock:
+-        with self._region_lock:
 -            if self._cached_region is None:
 -                self._cached_region = ""
 -                self._cached_region = self._detect_region_uncached()
 -            return self._cached_region
 -
 -    def _detect_region_uncached(self) -> str:
-+            if self._cached_region is not None:
-+                return self._cached_region
-+            if self._region_probe_attempts >= self._REGION_PROBE_MAX_ATTEMPTS:
++        """Return the region, probing until one probe is conclusive.
++
++        A conclusive result (including "no region") is cached for the client.
++        An inconclusive probe is retried on a later call, up to
++        ``_REGION_PROBE_MAX_ATTEMPTS`` probes in total.
++        """
++        state = self._region_lookup
++        with state.lock:
++            if state.region is not None:
++                return state.region
++            if state.attempts >= self._REGION_PROBE_MAX_ATTEMPTS:
 +                return ""
 +            # Count before probing so that an unexpected error uses the budget too.
-+            self._region_probe_attempts += 1
++            state.attempts += 1
 +            region = self._detect_region_uncached()
 +            if region is None:
 +                return ""
-+            self._cached_region = region
++            state.region = region
 +            return region
 +
 +    def _detect_region_uncached(self) -> str | None:
@@ -52,22 +98,17 @@ diff --git a/src/modelscope_hub/_download.py b/src/modelscope_hub/_download.py
          endpoint = self._client.endpoint
          internal_url = f"{endpoint}/api/v1/repos/internalAccelerationInfo"
  
-@@ -698,20 +719,24 @@
+@@ -698,20 +760,22 @@
              except (requests.exceptions.RequestException, _DownloadDeadlineError):
                  return None
  
 -        region_id = ""
 -        resp = _get(internal_url, 0.2)
 -        if resp is not None:
-+        timeout = self._REGION_PROBE_TIMEOUT_SECONDS
-+        resp = _get(internal_url, timeout)
-+        if resp is None:
-+            return None
-+        try:
-             data = resp.json()
-             query_addr = ""
-             if "Data" in data:
-                 query_addr = data["Data"].get("InternalRegionQueryAddress", "")
+-            data = resp.json()
+-            query_addr = ""
+-            if "Data" in data:
+-                query_addr = data["Data"].get("InternalRegionQueryAddress", "")
 -            if query_addr:
 -                domain_resp = _get(query_addr, 0.2)
 -                if domain_resp is not None:
@@ -75,6 +116,13 @@ diff --git a/src/modelscope_hub/_download.py b/src/modelscope_hub/_download.py
 -
 -        self._cached_region = region_id
 -        return region_id
++        timeout = self._REGION_PROBE_TIMEOUT_SECONDS
++        resp = _get(internal_url, timeout)
++        if resp is None:
++            return None
++        try:
++            info = resp.json().get("Data") or {}
++            query_addr = info.get("InternalRegionQueryAddress")
 +        except (ValueError, TypeError, AttributeError):
 +            # Not an answer from the acceleration API.
 +            return None

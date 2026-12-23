@@ -1,0 +1,16 @@
+{
+ "build": {
+  "author": "claude-opus-5-6",
+  "attempts": 1,
+  "release": "pytest-regressions-3.0.0-3.1.0",
+  "bug": "With --regression-artifacts, a successful session (or one that left earlier indexes) deleted previous index files at startup, and --regen-from only found indexes at the root of the source (or a single zip top-level folder), missing indexes in nested directories/zips and ones from earlier sessions."
+ },
+ "cross": {
+  "first_suite_vetoed": {},
+  "second_suite_vetoed": {},
+  "tests": [
+   15,
+   26
+  ]
+ }
+}
