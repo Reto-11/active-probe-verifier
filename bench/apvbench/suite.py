@@ -61,7 +61,7 @@ def check(tid):
 
 if __name__ == "__main__":
     if sys.argv[1] == "write":
-        with ThreadPoolExecutor(6) as ex:
+        with ThreadPoolExecutor(12) as ex:
             list(ex.map(lambda t: write(sys.argv[2], t), sys.argv[3:] or task_ids()))
     else:
         with ThreadPoolExecutor(4) as ex:

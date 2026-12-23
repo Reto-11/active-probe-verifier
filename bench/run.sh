@@ -10,7 +10,7 @@ cd "$(dirname "$0")"
 case "$1" in
   setup)
     [ -x .venv/bin/python ] || uv venv -q --python 3.12 .venv
-    uv pip install -q --python .venv/bin/python -r requirements.txt
+    uv pip install -q --compile-bytecode --python .venv/bin/python -r requirements.txt
     python3 -c "from apvbench.core import *; [print(t, base_tree(t)) for t in task_ids()]"
     python3 -c "
 from apvbench.core import *
