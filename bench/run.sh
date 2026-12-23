@@ -10,7 +10,12 @@ cd "$(dirname "$0")"
 case "$1" in
   setup)
     uv venv -q --python 3.12 .venv && uv pip install -q --python .venv/bin/python -r requirements.txt
-    python3 -c "from apvbench.core import *; [print(t, base_tree(t)) for t in task_ids()]" ;;
+    python3 -c "from apvbench.core import *; [print(t, base_tree(t)) for t in task_ids()]"
+    python3 -c "
+from apvbench.core import *
+t = task_ids()[0]
+code, out = run_python(t, base_tree(t), {'a.py': 'import pytest; print(1)'}, ['a.py'])
+raise SystemExit(0 if code == 0 else 'the sandbox does not work here: ' + out)" ;;
   labels) python3 -m apvbench.label --write ;;
   suite) python3 -m apvbench.suite run ;;
   judge)

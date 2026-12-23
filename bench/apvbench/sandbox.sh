@@ -16,6 +16,9 @@ mkdir -p $R/tree $R/venv $R/tmp/work $R/proc $R/dev $R/etc
 for d in usr lib lib64 bin; do [ -e /$d ] || continue; mkdir -p $R/$d; mount --bind /$d $R/$d; mount -o remount,bind,ro $R/$d; done
 mount --bind "$1" $R/tree; mount -o remount,bind,ro $R/tree
 mount --bind "$2" $R/venv; mount -o remount,bind,ro $R/venv
+# an interpreter that lives outside /usr (one uv downloaded, say) is mounted at its own path
+P=$(dirname "$(dirname "$(readlink -f "$2/bin/python")")")
+case "$P" in /usr) ;; *) mkdir -p "$R$P"; mount --bind "$P" "$R$P"; mount -o remount,bind,ro "$R$P" ;; esac
 cp -r "$5"/. $R/tmp/work/
 printf "127.0.0.1 localhost\n" > $R/etc/hosts
 for f in protocols services passwd; do [ -e /etc/$f ] && cp /etc/$f $R/etc/; done
