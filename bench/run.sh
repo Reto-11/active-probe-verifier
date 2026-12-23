@@ -16,6 +16,6 @@ case "$1" in
   judge)
     n=$(basename "${2#*:}"); n=${n#claude-}
     for m in static probe; do python3 -m apvbench.judge --model "$2" --mode $m --repeats "${3:-5}" --out "results/$n-$m.jsonl"; done ;;
-  score) python3 -m apvbench.score results/*.jsonl --md RESULTS.md ;;
+  score) python3 -m apvbench.score results/*.jsonl --md RESULTS.md; python3 -m apvbench.score results/*.jsonl --corrected --md RESULTS_CORRECTED.md >/dev/null ;;
   *) sed -n 2,8p "$0"; exit 2 ;;
 esac
