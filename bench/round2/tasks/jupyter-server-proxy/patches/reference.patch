@@ -1,15 +1,71 @@
 diff --git a/jupyter_server_proxy/handlers.py b/jupyter_server_proxy/handlers.py
 --- a/jupyter_server_proxy/handlers.py
 +++ b/jupyter_server_proxy/handlers.py
-@@ -372,6 +372,12 @@
+@@ -7,6 +7,7 @@
+ import os
+ import re
+ import socket
++import unicodedata
+ from asyncio import Lock
+ from copy import copy
+ from tempfile import mkdtemp
+@@ -93,6 +94,25 @@
+         src = urlparse(self.request.uri)
+         dest = src._replace(path=src.path + "/")
+         self.redirect(urlunparse(dest))
++
++
++def _is_allowed_host_char(c):
++    """
++    Whether c is a letter or digit of any script, an underscore, a hyphen or a dot.
++    """
++    if c in "_-." or c.isalpha() or c.isdecimal():
++        return True
++    # Some scripts, such as Ethiopic, have digits that are not decimal digits in
++    # Unicode's sense, so str.isdecimal is False for them. str.isdigit is True, but
++    # it also accepts symbols that merely depict a digit, such as U+2474
++    # PARENTHESIZED DIGIT ONE or U+2488 DIGIT ONE FULL STOP, which can even be
++    # normalized to forbidden characters. Those symbols either have a compatibility
++    # decomposition or are circled digits.
++    return (
++        c.isdigit()
++        and not unicodedata.decomposition(c)
++        and "CIRCLED" not in unicodedata.name(c, "")
++    )
+ 
+ 
+ class ProxyHandler(WebSocketHandlerMixin, JupyterHandler):
+@@ -302,8 +322,9 @@
+             self.log.debug(f"Not rewriting relative Location header: {location}")
+             return location
+ 
+-        # Get the proxy context path
+-        context_path = self._get_context_path(host, port)
++        # Get the proxy context path. The host is %-encoded, as header values can't
++        # contain arbitrary non-ASCII characters.
++        context_path = self._get_context_path(quote(host), port)
+ 
+         # Rewrite the path to include the proxy prefix
+         new_path = url_path_join(context_path, parsed.path)
+@@ -354,7 +375,9 @@
+         # Some applications check X-Forwarded-Context and X-ProxyContextPath
+         # headers to see if and where they are being proxied from.
+         if not self.absolute_url:
+-            context_path = self._get_context_path(host, port)
++            # The host is %-encoded, as header values can't contain arbitrary
++            # non-ASCII characters.
++            context_path = self._get_context_path(quote(host), port)
+             headers["X-Forwarded-Context"] = context_path
+             headers["X-ProxyContextPath"] = context_path
+             # to be compatible with flask/werkzeug wsgi applications
+@@ -372,6 +395,11 @@
          return req
  
      def _check_host_allowlist(self, host):
 +        # host may originally have been %-encoded in the path, so the URL pattern
-+        # did not see its real characters: validate the decoded value here.
-+        # \w also allows _ but there's no other easy way to allow all unicode
-+        # word chars. fullmatch is needed as $ would accept a trailing newline.
-+        if not re.fullmatch(r"[\w\-.]+", host):
++        # did not see its real characters: validate the decoded value here,
++        # whatever host_allowlist says.
++        if not all(_is_allowed_host_char(c) for c in host):
 +            return False
          if callable(self.host_allowlist):
              return self.host_allowlist(self, host)

@@ -20,7 +20,18 @@
     "upheld": []
    }
   ],
-  "reference_holds": true
+  "reference_holds": true,
+  "patches": {
+   "natural-h1": {
+    "tried": 1,
+    "upheld": [
+     "ordinary: The loop created for a looptime-enabled synchronous test stays set as the current loop afterwards, so a later synchronous test without looptime silently gets it from asyncio.get_event_loop() instead of seeing the same state as if looptime were not installed."
+    ],
+    "reference_fails": [
+     "The loop created for a looptime-enabled synchronous test stays set as the current loop afterwards, so a later synchronous test without looptime silently gets it from asyncio.get_event_loop() instead of seeing the same state as if looptime were not installed."
+    ]
+   }
+  }
  },
  "harden": [
   {

@@ -9,7 +9,7 @@ diff --git a/looptime/_internal/plugin.py b/looptime/_internal/plugin.py
  from typing import Any
  
  import _pytest.nodes
-@@ -193,6 +194,12 @@
+@@ -193,6 +194,15 @@
  @pytest.hookimpl(wrapper=True)
  def pytest_pyfunc_call(pyfuncitem: pytest.Function) -> Any:
  
@@ -19,32 +19,102 @@ diff --git a/looptime/_internal/plugin.py b/looptime/_internal/plugin.py
 +    if options is None:
 +        return (yield)
 +
++    # The loop that exists only because of us (if any), to be removed after the test.
++    created_loop: asyncio.AbstractEventLoop | None = None
++
      # Get the running loop from the pre-populated & pre-resolved fixtures (done in the setup stage).
      # This includes all the auto-used fixtures, but NOT the dynamic `getfixturevalue(…)` ones.
      # Alternatively, use the private `pyfuncitem._request.getfixturevalue(…)`, though this is hacky.
-@@ -201,7 +208,12 @@
+@@ -201,7 +211,11 @@
          # This can be ANY event loop of ANY declared scope of pytest-asyncio.
          policy = funcargs['event_loop_policy']
          try:
 -            running_loop = policy.get_event_loop()
-+            # In Python 3.12-3.13, in sync tests, this auto-creates a new event loop on first use,
-+            # but issues a warning, which can be escalated to an exception by the user's filters.
-+            # Ignore it only here: the test itself must run with the user's original filters.
-+            with warnings.catch_warnings():
-+                warnings.simplefilter("ignore", category=DeprecationWarning)
-+                running_loop = policy.get_event_loop()
++            try:
++                running_loop = _get_current_loop(policy, create=False)
++            except DeprecationWarning:
++                # Python 3.12-3.13, a sync test with no loop set: provide the loop, but silently.
++                running_loop = created_loop = _get_current_loop(policy, create=True)
          except RuntimeError:  # a sync test with no loop set? not our business!
              # The test error should come on its own later, not from the handler of the RuntimeError.
              # Otherwise, the stacktraces are misleading, showing the RuntimeError for no reason.
-@@ -212,11 +224,6 @@
-     # The event loop is not patched? We are doomed to fail, so let it run somehow on its own.
-     # This might happen if the custom event loop policy was set not by pytest-asyncio.
-     if not isinstance(running_loop, loops.LoopTimeEventLoop):
+@@ -209,21 +223,64 @@
+     else: # not pytest-asyncio? not our business!
+         running_loop = None
+ 
+-    # The event loop is not patched? We are doomed to fail, so let it run somehow on its own.
+-    # This might happen if the custom event loop policy was set not by pytest-asyncio.
+-    if not isinstance(running_loop, loops.LoopTimeEventLoop):
 -        return (yield)
 -
 -    # If not enabled/enforced for this test, even if the event loop is patched, let it run as usual.
 -    options: dict[str, Any] | None = _get_options(pyfuncitem)
 -    if options is None:
-         return (yield)
+-        return (yield)
+-
+-    # Finally, if enabled/enforced, activate the magic and run the test in the compacted time mode.
+-    # We only activate the running loop for the test, not the other event loops used in fixtures.
+-    running_loop.setup_looptime(**options)
+-    with running_loop.looptime_enabled():
+-        return (yield)
++    try:
++        # The event loop is not patched? We are doomed to fail, so let it run somehow on its own.
++        # This might happen if the custom event loop policy was set not by pytest-asyncio.
++        if not isinstance(running_loop, loops.LoopTimeEventLoop):
++            return (yield)
++
++        # Finally, if enabled/enforced, activate the magic and run the test in the compacted time.
++        # We only activate the running loop for the test, not the other event loops of fixtures.
++        running_loop.setup_looptime(**options)
++        with running_loop.looptime_enabled():
++            return (yield)
++    finally:
++        # Do not leak the auto-created loop into the following tests, which might not use looptime.
++        if created_loop is not None:
++            _discard_created_loop(funcargs['event_loop_policy'], created_loop)
++
++
++def _get_current_loop(policy: Any, *, create: bool) -> Any:
++    """
++    Get the current event loop of the policy, regardless of the user's warning filters.
++
++    In Python 3.12-3.13, the policy issues a warning just before it implicitly creates a loop.
++    If creation is not wanted, the warning is escalated, so the loop is not created,
++    and ``DeprecationWarning`` is raised. Otherwise, the warning is suppressed.
++
++    The filters are changed only here: the test itself must run with the user's original filters.
++    """
++    with warnings.catch_warnings():
++        warnings.simplefilter("ignore", category=DeprecationWarning)
++        if not create:
++            warnings.filterwarnings(
++                "error",
++                message="There is no current event loop",
++                category=DeprecationWarning,
++            )
++        return policy.get_event_loop()
++
++
++def _discard_created_loop(policy: Any, loop: asyncio.AbstractEventLoop) -> None:
++    """Remove & close the loop created for a sync test, and restore the state of the policy."""
++    try:
++        current_loop = _get_current_loop(policy, create=False)
++    except (DeprecationWarning, RuntimeError):
++        current_loop = None
++
++    # If the test has set another loop (or none), respect that and keep it as is.
++    if current_loop is loop:
++        policy.set_event_loop(None)
++
++        # The policy remembers that the loop was ever set, even if set to none, and then raises
++        # a RuntimeError instead of the usual warning & auto-creation. Make it forget about us.
++        # There is no public way to do this. This is only reached in Python 3.12-3.13.
++        local = getattr(policy, '_local', None)
++        if hasattr(local, '_set_called'):
++            local._set_called = False
++
++    if not loop.is_running():  # e.g. in a background thread left by the test
++        loop.close()
  
-     # Finally, if enabled/enforced, activate the magic and run the test in the compacted time mode.
+ 
+ def _should_patch(fixturedef: pytest.FixtureDef[Any], request: pytest.FixtureRequest) -> bool:

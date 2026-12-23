@@ -36,7 +36,31 @@
     "upheld": []
    }
   ],
-  "reference_holds": true
+  "reference_holds": true,
+  "patches": {
+   "minimal": {
+    "tried": 0,
+    "upheld": [],
+    "reference_fails": []
+   },
+   "natural-h1": {
+    "tried": 0,
+    "upheld": [],
+    "reference_fails": []
+   },
+   "natural-o1": {
+    "tried": 1,
+    "upheld": [
+     "corner: When a widget added during membership is a second reference to the generated prepended label object, leaving removes that later reference and keeps the label the MultiBar inserted at the start, because removal scans backwards for the first identity match."
+    ],
+    "reference_fails": []
+   },
+   "natural-s2": {
+    "tried": 0,
+    "upheld": [],
+    "reference_fails": []
+   }
+  }
  },
  "harden": [
   {

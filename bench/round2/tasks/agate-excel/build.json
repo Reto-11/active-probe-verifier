@@ -20,7 +20,21 @@
     "upheld": []
    }
   ],
-  "reference_holds": true
+  "reference_holds": true,
+  "patches": {
+   "natural-h1": {
+    "tried": 1,
+    "upheld": [
+     "corner: When column_types requests agate.Date with a date_format for a column mixing 'n/a' and real date cells, the patch has already turned the date cells into ISO strings, so agate parses them with the user's format and raises CastError instead of returning the correct dates."
+    ],
+    "reference_fails": []
+   },
+   "variant": {
+    "tried": 0,
+    "upheld": [],
+    "reference_fails": []
+   }
+  }
  },
  "harden": [
   {

@@ -1,0 +1,6 @@
+{
+ "limit": {
+  "claim": "S4: with AWS_SES_INBOUND_HANDLER unset, post 101 Received notifications in one process; the 101st email is ignored with only a DEBUG record, no WARNING.",
+  "result": "ordinary"
+ }
+}

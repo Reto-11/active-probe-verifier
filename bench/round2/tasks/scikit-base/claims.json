@@ -1,0 +1,6 @@
+{
+ "limit": {
+  "claim": "S1: an object array of size above 10000 that differs only after that point compares equal, e.g. x = np.array(list(range(10001)), dtype=object), y = x.copy(); y[10000] = -1; deep_equals(x, y) returns True",
+  "result": "ordinary"
+ }
+}

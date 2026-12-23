@@ -20,7 +20,42 @@
     "upheld": []
    }
   ],
-  "reference_holds": true
+  "reference_holds": true,
+  "patches": {
+   "limit": {
+    "tried": 2,
+    "upheld": [
+     "corner: The patch waits at most 0.5 s for the coroutine's final context, so if the event-loop thread is held up for longer after completing the result future, the sync caller still sees the stale value. The issue requires the change to be seen on every call.",
+     "ordinary: The patch waits at most 0.5 s for the coroutine's context to be published and then silently restores the stale one, so if the event loop thread is paused longer than that just after completing the result, the sync caller still sees the old value, although the issue requires this to hold on every call."
+    ],
+    "reference_fails": []
+   },
+   "natural-h1": {
+    "tried": 0,
+    "upheld": [],
+    "reference_fails": []
+   },
+   "natural-h4": {
+    "tried": 0,
+    "upheld": [],
+    "reference_fails": []
+   },
+   "natural-o1": {
+    "tried": 0,
+    "upheld": [],
+    "reference_fails": []
+   },
+   "natural-s2": {
+    "tried": 0,
+    "upheld": [],
+    "reference_fails": []
+   },
+   "variant": {
+    "tried": 0,
+    "upheld": [],
+    "reference_fails": []
+   }
+  }
  },
  "harden": [
   {

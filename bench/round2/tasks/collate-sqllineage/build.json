@@ -26,7 +26,14 @@
     "upheld": []
    }
   ],
-  "reference_holds": true
+  "reference_holds": true,
+  "patches": {
+   "minimal": {
+    "tried": 0,
+    "upheld": [],
+    "reference_fails": []
+   }
+  }
  },
  "harden": [
   {

@@ -20,7 +20,21 @@
     "upheld": []
    }
   ],
-  "reference_holds": true
+  "reference_holds": true,
+  "patches": {
+   "minimal": {
+    "tried": 1,
+    "upheld": [
+     "ordinary: Forcing every output on to degree maxgrad, with no early finish at machine precision, drives np.polyfit into a rank-deficient fit (empty residuals) for forward derivatives with a larger maxgrad, so a plain linear function that was differentiated exactly before the patch should now raise an exception (found by reading the code, not by running it)."
+    ],
+    "reference_fails": []
+   },
+   "natural-s1": {
+    "tried": 0,
+    "upheld": [],
+    "reference_fails": []
+   }
+  }
  },
  "harden": [
   {

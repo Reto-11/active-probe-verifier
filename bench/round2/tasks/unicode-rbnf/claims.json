@@ -1,0 +1,6 @@
+{
+ "subtle": {
+  "claim": "S4: when rounding carries into a new leading digit on a value longer than 28 digits, the context has one digit too few; format_decimal(\"999999999999999999999999999999.5\", \"0\") raises decimal.InvalidOperation instead of returning '1000000000000000000000000000000'.",
+  "result": "corner"
+ }
+}

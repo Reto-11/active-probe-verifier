@@ -1,0 +1,10 @@
+{
+ "limit": {
+  "claim": "S1/S2: a directory holding 20 files is removed (shutil.rmtree) from the filter callback when its first file is seen; the first file and the 19 remaining entries all vanish, the 17th one exceeds the cap of 16 and AddFileError is raised instead of the directory being skipped.",
+  "result": "ordinary"
+ },
+ "subtle": {
+  "claim": "S2: a.txt and b.txt are hard links to one inode; a.txt is unlinked after tarfile has stat'ed it but before it is opened (e.g. by wrapping builtins.open). TarFile has already recorded a.txt for that inode, so b.txt is then stored as a hard-link member pointing at a.txt, which is not in the archive; b.txt's data is lost and it cannot be extracted.",
+  "result": "corner"
+ }
+}

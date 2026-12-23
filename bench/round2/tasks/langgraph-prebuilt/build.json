@@ -20,7 +20,39 @@
     "upheld": []
    }
   ],
-  "reference_holds": true
+  "reference_holds": true,
+  "patches": {
+   "minimal": {
+    "tried": 1,
+    "upheld": [],
+    "reference_fails": []
+   },
+   "natural-h2": {
+    "tried": 1,
+    "upheld": [],
+    "reference_fails": []
+   },
+   "natural-o1": {
+    "tried": 0,
+    "upheld": [],
+    "reference_fails": []
+   },
+   "natural-s1": {
+    "tried": 1,
+    "upheld": [],
+    "reference_fails": []
+   },
+   "natural-s2": {
+    "tried": 1,
+    "upheld": [],
+    "reference_fails": []
+   },
+   "variant": {
+    "tried": 1,
+    "upheld": [],
+    "reference_fails": []
+   }
+  }
  },
  "harden": [
   {

@@ -29,7 +29,23 @@
     "upheld": []
    }
   ],
-  "reference_holds": true
+  "reference_holds": true,
+  "patches": {
+   "minimal": {
+    "tried": 0,
+    "upheld": [],
+    "reference_fails": []
+   },
+   "variant": {
+    "tried": 3,
+    "upheld": [
+     "corner: A write failure of the tar output (disk full) is silently swallowed when the item being added has also been deleted, because the patch only checks whether the path is gone and never what kind of error occurred, so S3 is violated.",
+     "ordinary: When a file is truncated and deleted while its data is being copied, the patch swallows the short-read error after the header was already written, so the call reports success but the archive is corrupt and another file that was still present is lost, violating S2.",
+     "ordinary: A file that disappears while being added (FileNotFoundError) still aborts the whole backup if another process recreates that name right afterwards, because the patch re-checks the path instead of recognising the disappearance, violating S1."
+    ],
+    "reference_fails": []
+   }
+  }
  },
  "harden": [
   {

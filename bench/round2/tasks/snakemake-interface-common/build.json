@@ -20,7 +20,23 @@
     "upheld": []
    }
   ],
-  "reference_holds": true
+  "reference_holds": true,
+  "patches": {
+   "minimal": {
+    "tried": 1,
+    "upheld": [
+     "corner: A field annotated with a non-list container such as bare `tuple` used to turn a parsed list into a tuple of the untouched items, but the patch applies any non-list type to each item, so it now returns a list of tuples of characters, although the issue says everything other than list-of-T fields stays as it is."
+    ],
+    "reference_fails": [
+     "A field annotated with a non-list container such as bare `tuple` used to turn a parsed list into a tuple of the untouched items, but the patch applies any non-list type to each item, so it now returns a list of tuples of characters, although the issue says everything other than list-of-T fields stays as it is."
+    ]
+   },
+   "natural-h2": {
+    "tried": 0,
+    "upheld": [],
+    "reference_fails": []
+   }
+  }
  },
  "harden": [
   {

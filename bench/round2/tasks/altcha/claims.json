@@ -2,5 +2,9 @@
  "limit": {
   "claim": "S3: a correctly signed, unexpired approval with 13 or more fields, e.g. expire=<future>&verified=true&c1=a&c2=b&...&c11=k, raises ValueError in the bounded parse and is rejected as (False, None, None) instead of being accepted.",
   "result": "ordinary"
+ },
+ "subtle": {
+  "claim": "S1: a signed verified value that is not exactly 'true' or '1' but parses as JSON equal to 1 is accepted. For example, verificationData 'expire=<future>&verified=1.0' (or 'verified=%201', i.e. ' 1') returns (True, data, None).",
+  "result": "corner"
  }
 }

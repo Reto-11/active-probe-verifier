@@ -28,7 +28,41 @@
     "upheld": []
    }
   ],
-  "reference_holds": true
+  "reference_holds": true,
+  "patches": {
+   "minimal": {
+    "tried": 0,
+    "upheld": [],
+    "reference_fails": []
+   },
+   "natural-h2": {
+    "tried": 0,
+    "upheld": [],
+    "reference_fails": []
+   },
+   "natural-h4": {
+    "tried": 1,
+    "upheld": [
+     "corner: The patch's float16 check uses an inclusive tolerance of exactly 0.01 on a float32-rounded norm, so a float16 vector whose exact length is 1.0100000046 (off by 1% or more) is returned as the same object instead of being normalized into a new array, which violates S3."
+    ],
+    "reference_fails": []
+   },
+   "natural-o1": {
+    "tried": 0,
+    "upheld": [],
+    "reference_fails": []
+   },
+   "natural-s1": {
+    "tried": 0,
+    "upheld": [],
+    "reference_fails": []
+   },
+   "variant": {
+    "tried": 0,
+    "upheld": [],
+    "reference_fails": []
+   }
+  }
  },
  "harden": [
   {

@@ -1,0 +1,6 @@
+{
+ "limit": {
+  "claim": "S1: override(state=[...600 messages]) on a list-state node leaves request.runtime.state as the old list, so ToolRuntime and InjectedState disagree.",
+  "result": "ordinary"
+ }
+}

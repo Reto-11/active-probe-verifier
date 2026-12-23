@@ -1,0 +1,6 @@
+{
+ "limit": {
+  "claim": "S1: only the first 4096 bytes of the file are read, so a valid unprotected RSA key of 8192 bits (about 6.4 KB in PEM or OpenSSH format) is truncated and connecting raises FTPError instead of logging in.",
+  "result": "corner"
+ }
+}

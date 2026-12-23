@@ -13,7 +13,7 @@ diff --git a/src/typeguard/_checkers.py b/src/typeguard/_checkers.py
  
  if sys.version_info >= (3, 11):
      from typing import (
-@@ -247,6 +252,40 @@
+@@ -247,6 +252,36 @@
                      raise
  
  
@@ -21,40 +21,36 @@ diff --git a/src/typeguard/_checkers.py b/src/typeguard/_checkers.py
 +    """
 +    Remove the Required/NotRequired/ReadOnly qualifiers from a TypedDict annotation.
 +
-+    The qualifiers can be nested in any order, and also within ``Annotated``, the
-+    metadata of which is preserved.
++    The qualifiers can be nested in any order, and also within ``Annotated``. The type
++    inside the innermost qualifier is returned untouched, including any ``Annotated``
++    in it, while the metadata of an ``Annotated`` surrounding a qualifier is dropped.
++    An annotation without qualifiers is returned as is.
 +
 +    :return: a tuple of (underlying type, ``True`` if marked as required, ``False`` if
 +        marked as not required or ``None`` if neither)
 +    """
 +    required: bool | None = None
-+    metadata: tuple[Any, ...] = ()
++    underlying_type = annotation
 +    while True:
 +        origin = get_origin(annotation)
 +        if origin is Annotated:
-+            annotation, *extras = get_args(annotation)
-+            metadata = (*extras, *metadata)
++            # Look for qualifiers inside, but keep the Annotated if there are none
++            annotation = get_args(annotation)[0]
++            continue
 +        elif origin is NotRequired:
 +            required = False
-+            annotation = get_args(annotation)[0]
 +        elif origin is Required:
 +            required = True
-+            annotation = get_args(annotation)[0]
-+        elif origin is ReadOnly:
-+            annotation = get_args(annotation)[0]
-+        else:
-+            break
++        elif origin is not ReadOnly:
++            return underlying_type, required
 +
-+    if metadata:
-+        annotation = Annotated[(annotation, *metadata)]
-+
-+    return annotation, required
++        annotation = underlying_type = get_args(annotation)[0]
 +
 +
  def check_typed_dict(
      value: Any,
      origin_type: Any,
-@@ -268,6 +307,7 @@
+@@ -268,6 +303,7 @@
              )
              raise TypeCheckError(f"has unexpected extra key(s): {keys_formatted}")
  
@@ -62,7 +58,7 @@ diff --git a/src/typeguard/_checkers.py b/src/typeguard/_checkers.py
          for key in extra_keys:
              argvalue = value[key]
              try:
-@@ -282,12 +322,11 @@
+@@ -282,12 +318,11 @@
          if isinstance(annotation, ForwardRef):
              annotation = evaluate_forwardref(annotation, memo)
  
@@ -79,3 +75,14 @@ diff --git a/src/typeguard/_checkers.py b/src/typeguard/_checkers.py
  
          type_hints[key] = annotation
  
+@@ -1006,6 +1041,10 @@
+         if checker:
+             checker(value, origin_type, args, memo)
+             return
++
++    # Any wrapped in Annotated; isinstance() checks against Any raise TypeError
++    if origin_type is Any or origin_type is SubclassableAny:
++        return
+ 
+     if isclass(origin_type):
+         if not isinstance(value, origin_type):

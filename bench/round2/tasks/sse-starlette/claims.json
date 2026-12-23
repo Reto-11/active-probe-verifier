@@ -1,0 +1,6 @@
+{
+ "limit": {
+  "claim": "S5: ensure_bytes(bytearray(b\"data: x\\n\\n\" * 10000), \"\\r\\n\") is wrapped as 'data: bytearray(...)' instead of passed through byte for byte",
+  "result": "ordinary"
+ }
+}

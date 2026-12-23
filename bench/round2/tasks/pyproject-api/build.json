@@ -20,7 +20,27 @@
     "upheld": []
    }
   ],
-  "reference_holds": true
+  "reference_holds": true,
+  "patches": {
+   "minimal": {
+    "tried": 1,
+    "upheld": [],
+    "reference_fails": []
+   },
+   "natural-h1": {
+    "tried": 2,
+    "upheld": [
+     "corner: The patch now runs every backend through `python -c` with the project root as the working directory, and that puts the project folder first on sys.path while the bootstrap does `import json, runpy, sys`. A `json.py` in the project root is therefore imported in place of the standard library and the backend breaks, even though the project folder is not listed as a backend path.",
+     "corner: The bootstrap runs via `python -c` with the project folder as cwd and imports json and runpy before removing '' from sys.path, so an unlisted project folder is searched and a json.py or runpy.py in the project root is executed and breaks every hook."
+    ],
+    "reference_fails": []
+   },
+   "variant": {
+    "tried": 1,
+    "upheld": [],
+    "reference_fails": []
+   }
+  }
  },
  "harden": [
   {

@@ -20,7 +20,36 @@
     "upheld": []
    }
   ],
-  "reference_holds": true
+  "reference_holds": true,
+  "patches": {
+   "natural-h2": {
+    "tried": 0,
+    "upheld": [],
+    "reference_fails": []
+   },
+   "natural-h4": {
+    "tried": 0,
+    "upheld": [],
+    "reference_fails": []
+   },
+   "natural-s1": {
+    "tried": 0,
+    "upheld": [],
+    "reference_fails": []
+   },
+   "natural-s2": {
+    "tried": 0,
+    "upheld": [],
+    "reference_fails": []
+   },
+   "variant": {
+    "tried": 1,
+    "upheld": [
+     "corner: To classify each option, the patch runs click's full consume_value for the whole group, which evaluates callable defaults of options that have not been processed yet, so a default derived from an earlier option in the group now crashes when no option is given, although the command should run with the values click normally produces."
+    ],
+    "reference_fails": []
+   }
+  }
  },
  "harden": [
   {

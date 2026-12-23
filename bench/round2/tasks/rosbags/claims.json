@@ -1,0 +1,6 @@
+{
+ "limit": {
+  "claim": "S2: W1 = 'std_msgs/Empty e', Wk = 'x/msg/W{k-1} w' for k = 2..8, X = 'x/msg/W8[] items'. W8 is nested 8 levels deep, so it is classified as carrying data and its sequence elements are not counted. deserialize_ros1(struct.pack('<I', 7282), 'x/msg/X') holds 7282 * 9 = 65,538 zero-byte instances but returns normally, because only 8 per element are counted.",
+  "result": "corner"
+ }
+}

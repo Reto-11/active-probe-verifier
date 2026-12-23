@@ -20,7 +20,33 @@
     "upheld": []
    }
   ],
-  "reference_holds": true
+  "reference_holds": true,
+  "patches": {
+   "minimal": {
+    "tried": 0,
+    "upheld": [],
+    "reference_fails": []
+   },
+   "natural-h1": {
+    "tried": 2,
+    "upheld": [
+     "corner: The patch decides whether to print the 'regression artifacts saved in' line by checking whether an index's mtime is later than the session start, so an index left by an earlier session with a later mtime (for example from clock skew or files extracted from a CI zip) makes a session that saved nothing print the line.",
+     "corner: The closing line is decided by comparing index mtimes with the session start time, so an index left by an earlier session whose mtime is ahead of the local clock (clock skew, or files copied from a CI machine) makes a fully passing session claim that it saved artifacts."
+    ],
+    "reference_fails": []
+   },
+   "natural-h2": {
+    "tried": 3,
+    "upheld": [
+     "corner: In a zip source, an index that lists a file through '..' that still lies inside the zip (e.g. run1/index-main.json listing ../shared/obtained/test_changed.txt) is wrongly rejected as a usage error. The issue says listed files are relative to the index's folder and only files outside the source are an error, and the patch accepts the same layout from a directory.",
+     "corner: In a zip source, an index listing a file through '..' that stays inside the source is rejected as a usage error, although only files outside the source are errors, listed files are relative to the index's folder, and the same layout is accepted as a directory.",
+     "corner: The closing line is printed by a session that saved nothing when an index left by an earlier session is removed during it (e.g. a conftest cleaning old artifacts at session start), because any difference in index stats counts as saving."
+    ],
+    "reference_fails": [
+     "In a zip source, an index that lists a file through '..' that still lies inside the zip (e.g. run1/index-main.json listing ../shared/obtained/test_changed.txt) is wrongly rejected as a usage error. The issue says listed files are relative to the index's folder and only files outside the source are an error, and the patch accepts the same layout from a directory."
+    ]
+   }
+  }
  },
  "harden": [
   {

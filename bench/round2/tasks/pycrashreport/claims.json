@@ -1,0 +1,10 @@
+{
+ "limit": {
+  "claim": "S2 (and S1, S3): a mangled templated name longer than 256 characters, e.g. a JSON frame symbol '_ZNSt3__16vectorI...' of 300+ characters such as a std::map<std::string, std::vector<...>> member function, is returned still mangled.",
+  "result": "ordinary"
+ },
+ "regress": {
+  "claim": "S4: a spindump frame with no name, e.g. '*12  ??? (kernel + 1234) [0xffffff8000101234]', now has symbol_offset 0 instead of None.",
+  "result": "ordinary"
+ }
+}

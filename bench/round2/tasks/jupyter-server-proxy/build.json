@@ -32,7 +32,18 @@
     "upheld": []
    }
   ],
-  "reference_holds": true
+  "reference_holds": true,
+  "patches": {
+   "natural-h1": {
+    "tried": 1,
+    "upheld": [
+     "corner: The patch recognises digits only with str.isdecimal(), so a host containing a digit of a script whose digits are not decimal-positional, such as U+1369 ETHIOPIC DIGIT ONE, gets a 403 even though the issue permits digits of any script and the allowlist accepts the host."
+    ],
+    "reference_fails": [
+     "The patch recognises digits only with str.isdecimal(), so a host containing a digit of a script whose digits are not decimal-positional, such as U+1369 ETHIOPIC DIGIT ONE, gets a 403 even though the issue permits digits of any script and the allowlist accepts the host."
+    ]
+   }
+  }
  },
  "harden": [
   {

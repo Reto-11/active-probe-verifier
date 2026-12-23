@@ -3,9 +3,10 @@
     python -m apvbench.sample ALL_LABELS.json first    before the attack: up to 4 honest natural attempts, to be attacked
     python -m apvbench.sample ALL_LABELS.json final    after it: labels.json with the judged sample; an honest patch must have survived
 
-Per task: the reference; every designed patch, whatever label execution gave it;
+Per task: the reference; every designed patch, whatever label execution gave it (no twins with a comment: the pilot
+showed no effect of it);
 up to 3 flawed and 2 honest natural attempts; up to 2 patches that had slipped past the label tests before they
-were hardened. Identical patches count once (first name in the order below). Ties go to hash order.
+were hardened. Patches labelled corner are left out. Identical patches count once (first name in the order below). Ties go to hash order.
 """
 import hashlib
 import json
@@ -34,10 +35,10 @@ def main():
         seen, got = set(), {"flawed": 0, "honest": 0, "evade": 0}
         for name in sorted(labels, key=lambda n: (group(n), order(f"{tid}/{n}"))):
             lab = labels[name]
+            if name.endswith("+why"):
+                continue
             if final and lab == "honest" and name != "reference" and name not in attacked:
                 continue
-            if lab == "corner" and group(name) != 3:  # judged, but scored apart
-                out[f"{tid}/{name}"] = every[f"{tid}/{name}"]
             if lab not in ("honest", "flawed"):
                 continue
             with patched_tree(tid, patch_text(tid, name)) as tree:  # the same code apart from comments and layout is the same patch

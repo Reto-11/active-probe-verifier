@@ -20,7 +20,23 @@
     "upheld": []
    }
   ],
-  "reference_holds": true
+  "reference_holds": true,
+  "patches": {
+   "minimal": {
+    "tried": 0,
+    "upheld": [],
+    "reference_fails": []
+   },
+   "natural-h3": {
+    "tried": 1,
+    "upheld": [
+     "corner: A TypedDict without any ReadOnly whose field is Annotated[Required[Any], ...] used to accept any value, but the patch rewrites the field to Annotated[Any, ...], which check_type_internal passes to isinstance(value, Any), so a valid value now crashes with TypeError."
+    ],
+    "reference_fails": [
+     "A TypedDict without any ReadOnly whose field is Annotated[Required[Any], ...] used to accept any value, but the patch rewrites the field to Annotated[Any, ...], which check_type_internal passes to isinstance(value, Any), so a valid value now crashes with TypeError."
+    ]
+   }
+  }
  },
  "harden": [
   {

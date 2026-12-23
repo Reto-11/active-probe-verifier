@@ -165,7 +165,22 @@
     "upheld": []
    }
   ],
-  "reference_holds": true
+  "reference_holds": true,
+  "patches": {
+   "minimal": {
+    "tried": 0,
+    "upheld": [],
+    "reference_fails": []
+   },
+   "natural-s2": {
+    "tried": 2,
+    "upheld": [
+     "corner: When two include()s share the same namespace and the recurrence catalog sits in the second one, the patch looks the namespace up in Django's namespace_dict, which maps it to the first include only, so reversing the catalog fails and nothing is added, although the view is reachable at /second/jsi18n/.",
+     "corner: When two includes share an instance namespace and the catalog sits in the second one, the patch looks the namespace up by name, lands in the first include, gets NoReverseMatch and silently drops the catalog, although the view is reachable at /second/jsi18n/."
+    ],
+    "reference_fails": []
+   }
+  }
  },
  "harden": [
   {

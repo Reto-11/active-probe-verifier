@@ -1,0 +1,6 @@
+{
+ "limit": {
+  "claim": "S1: a key made of 65 single quotes (\"'\" * 65) has only the first 64 escaped; the 65th is written raw and ends the literal early, so BigQuery rejects the statement.",
+  "result": "corner"
+ }
+}

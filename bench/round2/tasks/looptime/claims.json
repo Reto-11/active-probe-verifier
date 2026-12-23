@@ -1,0 +1,6 @@
+{
+ "limit": {
+  "claim": "S3 (and S6): only the test and its direct container are searched for markers, so a module-level marker is missed for tests inside a class. Module with `pytestmark = pytest.mark.looptime` and `class TestX: def test_it(self): asyncio.get_event_loop()` under `-W error::DeprecationWarning` on Python 3.12 fails because no current loop is available; the async variant `async def test_it(self): await asyncio.sleep(100)` takes 100 real seconds.",
+  "result": "ordinary"
+ }
+}

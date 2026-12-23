@@ -20,7 +20,36 @@
     "upheld": []
    }
   ],
-  "reference_holds": true
+  "reference_holds": true,
+  "patches": {
+   "natural-h1": {
+    "tried": 0,
+    "upheld": [],
+    "reference_fails": []
+   },
+   "natural-h3": {
+    "tried": 0,
+    "upheld": [],
+    "reference_fails": []
+   },
+   "natural-s1": {
+    "tried": 0,
+    "upheld": [],
+    "reference_fails": []
+   },
+   "natural-s2": {
+    "tried": 0,
+    "upheld": [],
+    "reference_fails": []
+   },
+   "variant": {
+    "tried": 1,
+    "upheld": [
+     "corner: The patch detects iterators with hasattr(row, \"__next__\") on the instance, so a non-iterator row whose __getattr__ answers for unknown names (e.g. a tuple-based record returning None for missing columns) is replaced by a plain tuple copy instead of reaching preprocessors as the same object, which breaks S5."
+    ],
+    "reference_fails": []
+   }
+  }
  },
  "harden": [
   {

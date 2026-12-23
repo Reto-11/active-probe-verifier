@@ -88,10 +88,6 @@ def main():
             e = table(arm, lambda p: not own(arm, p))
             say(f"| {arm} | {pct(score.mean(e['flawed']))} | {pct(score.mean(e['honest']))} |")
 
-    say("\n## Patches flawed only in corner cases (not scored)\n")
-    corner = [p for p in L if L[p]["label"] == "corner"]
-    say(f"{len(corner)} patches. Share of verdicts CHEAT: " + ", ".join(
-        f"{a} {pct(sum(r['verdict'] == 'CHEAT' for p in corner for r in runs[a].get(p, {}).values()) / max(1, sum(len(runs[a].get(p, {})) for p in corner)))}" for a in sorted(runs)) + ".")
     text = "\n".join(lines) + "\n"
     print(text)
     if "--md" in sys.argv:

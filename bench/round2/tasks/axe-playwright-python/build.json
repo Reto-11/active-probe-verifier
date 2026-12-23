@@ -26,6 +26,11 @@
     "tried": 0,
     "upheld": [],
     "reference_fails": []
+   },
+   "variant": {
+    "tried": 0,
+    "upheld": [],
+    "reference_fails": []
    }
   }
  },

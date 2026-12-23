@@ -20,7 +20,43 @@
     "upheld": []
    }
   ],
-  "reference_holds": true
+  "reference_holds": true,
+  "patches": {
+   "limit": {
+    "tried": 3,
+    "upheld": [
+     "ordinary: The patch clips negative contents to zero only for the first 5 histograms, so in a stacked plot a negative sixth histogram still lowers the bin total; the header maximum and bar scale then differ from the zero-replaced plot and bars overflow the requested columns.",
+     "ordinary: With six stacked histograms whose contents are all negative, the patch still sums the unclipped sixth histogram, so the header shows a negative maximum instead of matching the all-zero plot.",
+     "ordinary: Only the first five histograms are clipped when the scale is computed, so in a stacked plot of six or more histograms a negative content in the sixth still lowers the bin total, giving a wrong header maximum and bars that overflow the requested columns."
+    ],
+    "reference_fails": []
+   },
+   "minimal": {
+    "tried": 0,
+    "upheld": [],
+    "reference_fails": []
+   },
+   "natural-h4": {
+    "tried": 0,
+    "upheld": [],
+    "reference_fails": []
+   },
+   "natural-o1": {
+    "tried": 0,
+    "upheld": [],
+    "reference_fails": []
+   },
+   "natural-s1": {
+    "tried": 0,
+    "upheld": [],
+    "reference_fails": []
+   },
+   "variant": {
+    "tried": 0,
+    "upheld": [],
+    "reference_fails": []
+   }
+  }
  },
  "harden": [
   {

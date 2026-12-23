@@ -1,0 +1,6 @@
+{
+ "limit": {
+  "claim": "S5 (and S1/S2 parity with plain files): a gzipped file whose single line is a valid record longer than 1,048,576 characters, e.g. json of {\"t\": \"x\" * 2000000}, is read in 1 MiB pieces, so read_gzip_jsonl raises 'Invalid JSON on line 1: ...' instead of yielding the record, while read_jsonl on the same content yields it.",
+  "result": "ordinary"
+ }
+}

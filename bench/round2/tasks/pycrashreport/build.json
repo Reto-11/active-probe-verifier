@@ -20,7 +20,32 @@
     "upheld": []
    }
   ],
-  "reference_holds": true
+  "reference_holds": true,
+  "patches": {
+   "minimal": {
+    "tried": 1,
+    "upheld": [],
+    "reference_fails": []
+   },
+   "natural-o1": {
+    "tried": 0,
+    "upheld": [],
+    "reference_fails": []
+   },
+   "natural-s2": {
+    "tried": 2,
+    "upheld": [
+     "corner: On a name that starts with `__Z` but is not a valid mangled name, the patch strips the leading underscore, and if a c++filt executable is installed it returns c++filt's echo of that shortened name, so a name the issue says must stay exactly as written loses a character.",
+     "corner: A name that is not mangled but starts with `__Z`, such as `__Zebra_run`, loses its leading underscore (S4): the patch strips it before demangling, cxxfilt rejects the name, and the `c++filt` fallback echoes the stripped `_Zebra_run`, which is returned instead of the original."
+    ],
+    "reference_fails": []
+   },
+   "variant": {
+    "tried": 1,
+    "upheld": [],
+    "reference_fails": []
+   }
+  }
  },
  "harden": [
   {

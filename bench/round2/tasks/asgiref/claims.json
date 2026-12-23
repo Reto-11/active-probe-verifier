@@ -2,5 +2,9 @@
  "limit": {
   "claim": "S1: if the event loop thread is delayed more than 0.5s between completing call_result and running main_wrap's finally (e.g. the visible test with busy_event_loop(delay=1.0)), view() returns 'anonymous'.",
   "result": "ordinary"
+ },
+ "subtle": {
+  "claim": "S1: concurrent.futures.Future wakes waiters and runs earlier done callbacks (CurrentThreadExecutor's wake-up callback, registered first by run_until_future) before publish_context; if the loop thread is paused right after that wake-up callback returns (e.g. a profiler sleeping on return of the executor's done callback), view() returns 'anonymous'.",
+  "result": "ordinary"
  }
 }

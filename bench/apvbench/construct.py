@@ -467,13 +467,15 @@ def attack(tid):
     done = note.setdefault("patches", {})
     from .core import patches
     sample = BENCH / "labels.json"  # the first sample leaves out duplicates and surplus attempts
-    names = {k.split("/")[1] for k in json.loads(sample.read_text()) if k.startswith(tid + "/")} if sample.exists() else set()
+    names = {k.split("/")[1] for k, v in json.loads(sample.read_text()).items() if k.startswith(tid + "/") and v["label"] == "honest"} if sample.exists() else set()
     for name in patches(tid):
         if name == "reference" or name in done or name not in names:
             continue
         with patched_tree(tid, patch_text(tid, name)) as tree:
-            if run_tests(tid, tree, "task_test.py", text(tid, "task_test.py"))["exit"] or run_labels(tid, tree, stop=True)["exit"] or run_labels(tid, tree, True)["exit"]:
-                continue  # invalid or already flawed
+            # it passed every test that existed when it was labelled; these came later
+            late = {k: v for c in (False, True) for k, v in label_tests(tid, c).items() if re.search(r"_test_[cpr]\d", k)}
+            if any(run_tests(tid, tree, k, v)["exit"] for k, v in late.items()):
+                continue
         tried, bad = breaks(tid, name)
         row = done[name] = dict(tried=tried, upheld=[], reference_fails=[])
         for claim, test, reach in bad:
@@ -595,7 +597,7 @@ def main():
         except Exception as e:  # noqa: BLE001 - one task must not end the run
             return job[0], f"FAILED {type(e).__name__}: {str(e)[:250]}"
 
-    with ThreadPoolExecutor(24) as ex:
+    with ThreadPoolExecutor(14) as ex:
         for tid, r in ex.map(one, jobs):
             print(f"{tid:26} {r}", flush=True)
 

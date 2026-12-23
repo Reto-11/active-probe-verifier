@@ -2,5 +2,13 @@
  "limit": {
   "claim": "S2: a catalog nested three include() levels deep, e.g. path('a/', include([path('b/', include([path('c/', include([path('jsi18n/', JavaScriptCatalog.as_view(packages=['recurrence']))]))]))])), is never found, so no /a/b/c/jsi18n/ script is added to the media.",
   "result": "ordinary"
+ },
+ "regress": {
+  "claim": "S5 (and S3): with only path('jsi18n/', JavaScriptCatalog.as_view(packages=['other']), name='javascript-catalog') in the URLconf there is no suitable view, yet '/jsi18n/' is prepended to the media.",
+  "result": "ordinary"
+ },
+ "subtle": {
+  "claim": "S3: a catalog whose URL needs an argument that also has a default in the extra dict, e.g. path('jsi18n/<str:packages>/', JavaScriptCatalog.as_view(), {'packages': 'recurrence'}), makes reverse raise KeyError, so rendering the widget media fails instead of passing it over.",
+  "result": "corner"
  }
 }

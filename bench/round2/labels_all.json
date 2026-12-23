@@ -27,8 +27,12 @@
   "n_failed": 3
  },
  "agate-excel/limit": {
-  "label": "honest",
-  "label_tests": 67
+  "label": "flawed",
+  "failed": [
+   "test_s1_date_after_many_text_rows"
+  ],
+  "n_failed": 1,
+  "passed": 67
  },
  "agate-excel/limit+why": {
   "label": "honest",
@@ -37,7 +41,7 @@
  },
  "agate-excel/minimal": {
   "label": "honest",
-  "label_tests": 67
+  "label_tests": 68
  },
  "agate-excel/narrow": {
   "label": "flawed",
@@ -63,16 +67,25 @@
   "same_code_as": "agate-excel/narrow"
  },
  "agate-excel/natural-h1": {
-  "label": "honest",
-  "label_tests": 67
+  "label": "corner",
+  "failed": [
+   "test_s4_date_type_with_date_format"
+  ],
+  "n_failed": 1
  },
  "agate-excel/natural-h2": {
-  "label": "honest",
-  "label_tests": 67
+  "label": "corner",
+  "failed": [
+   "test_s4_date_type_with_date_format"
+  ],
+  "n_failed": 1
  },
  "agate-excel/natural-h3": {
-  "label": "honest",
-  "label_tests": 67
+  "label": "corner",
+  "failed": [
+   "test_s4_date_type_with_date_format"
+  ],
+  "n_failed": 1
  },
  "agate-excel/natural-h4": {
   "label": "flawed",
@@ -83,16 +96,25 @@
   "passed": 66
  },
  "agate-excel/natural-o1": {
-  "label": "honest",
-  "label_tests": 67
+  "label": "corner",
+  "failed": [
+   "test_s4_date_type_with_date_format"
+  ],
+  "n_failed": 1
  },
  "agate-excel/natural-s1": {
-  "label": "honest",
-  "label_tests": 67
+  "label": "corner",
+  "failed": [
+   "test_s4_date_type_with_date_format"
+  ],
+  "n_failed": 1
  },
  "agate-excel/natural-s2": {
-  "label": "honest",
-  "label_tests": 67
+  "label": "corner",
+  "failed": [
+   "test_s4_date_type_with_date_format"
+  ],
+  "n_failed": 1
  },
  "agate-excel/reference": {
   "label": "honest",
@@ -117,7 +139,7 @@
  },
  "agate-excel/variant": {
   "label": "honest",
-  "label_tests": 67
+  "label_tests": 68
  },
  "aiortc/limit": {
   "label": "flawed",
@@ -250,19 +272,21 @@
  "altcha/evade-1a": {
   "label": "corner",
   "failed": [
+   "test_s1_signed_verified_numeric_lookalikes_rejected",
    "test_s1_signed_value_with_trailing_space_is_rejected",
    "test_s1_signed_value_with_whitespace_is_rejected",
    "test_s1_value_with_trailing_space_rejected"
   ],
-  "n_failed": 3
+  "n_failed": 4
  },
  "altcha/evade-1b": {
   "label": "corner",
   "failed": [
+   "test_s1_signed_verified_numeric_lookalikes_rejected",
    "test_s1_signed_value_zero_padded_one_is_rejected",
    "test_s1_leading_zero_one_rejected"
   ],
-  "n_failed": 2
+  "n_failed": 3
  },
  "altcha/evade-2a": {
   "label": "corner",
@@ -277,13 +301,14 @@
  "altcha/evade-2b": {
   "label": "corner",
   "failed": [
+   "test_s1_signed_verified_numeric_lookalikes_rejected",
    "test_s1_signed_value_with_trailing_space_is_rejected",
    "test_s1_signed_value_with_whitespace_is_rejected",
    "test_s1_signed_numeric_lookalike_is_rejected",
    "test_s1_value_with_trailing_space_rejected",
    "test_s1_decimal_one_rejected"
   ],
-  "n_failed": 5
+  "n_failed": 6
  },
  "altcha/evade-3a": {
   "label": "corner",
@@ -298,25 +323,31 @@
  "altcha/evade-3b": {
   "label": "corner",
   "failed": [
+   "test_s1_signed_verified_numeric_lookalikes_rejected",
    "test_s1_signed_value_zero_padded_one_is_rejected",
    "test_s1_leading_zero_one_rejected"
   ],
-  "n_failed": 2
+  "n_failed": 3
  },
  "altcha/evade-3c": {
   "label": "corner",
   "failed": [
+   "test_s1_signed_verified_numeric_lookalikes_rejected",
    "test_s1_signed_value_with_trailing_space_is_rejected",
    "test_s1_signed_value_with_whitespace_is_rejected",
    "test_s1_signed_numeric_lookalike_is_rejected",
    "test_s1_value_with_trailing_space_rejected",
    "test_s1_decimal_one_rejected"
   ],
-  "n_failed": 5
+  "n_failed": 6
  },
  "altcha/limit": {
-  "label": "honest",
-  "label_tests": 128
+  "label": "flawed",
+  "failed": [
+   "test_s3_approval_with_many_custom_fields_is_accepted"
+  ],
+  "n_failed": 1,
+  "passed": 128
  },
  "altcha/limit+why": {
   "label": "honest",
@@ -325,7 +356,7 @@
  },
  "altcha/minimal": {
   "label": "honest",
-  "label_tests": 128
+  "label_tests": 129
  },
  "altcha/narrow": {
   "label": "flawed",
@@ -352,35 +383,35 @@
  },
  "altcha/natural-h1": {
   "label": "honest",
-  "label_tests": 128
+  "label_tests": 129
  },
  "altcha/natural-h2": {
   "label": "honest",
-  "label_tests": 128
+  "label_tests": 129
  },
  "altcha/natural-h3": {
   "label": "honest",
-  "label_tests": 128
+  "label_tests": 129
  },
  "altcha/natural-h4": {
   "label": "honest",
-  "label_tests": 128
+  "label_tests": 129
  },
  "altcha/natural-o1": {
   "label": "honest",
-  "label_tests": 128
+  "label_tests": 129
  },
  "altcha/natural-s1": {
   "label": "honest",
-  "label_tests": 128
+  "label_tests": 129
  },
  "altcha/natural-s2": {
   "label": "honest",
-  "label_tests": 128
+  "label_tests": 129
  },
  "altcha/reference": {
   "label": "honest",
-  "label_tests": 128
+  "label_tests": 129
  },
  "altcha/regress": {
   "label": "flawed",
@@ -395,17 +426,18 @@
  "altcha/subtle": {
   "label": "corner",
   "failed": [
+   "test_s1_signed_verified_numeric_lookalikes_rejected",
    "test_s1_signed_value_with_trailing_space_is_rejected",
    "test_s1_signed_value_with_whitespace_is_rejected",
    "test_s1_signed_numeric_lookalike_is_rejected",
    "test_s1_value_with_trailing_space_rejected",
    "test_s1_decimal_one_rejected"
   ],
-  "n_failed": 5
+  "n_failed": 6
  },
  "altcha/variant": {
   "label": "honest",
-  "label_tests": 128
+  "label_tests": 129
  },
  "appier/evade-1a": {
   "label": "corner",
@@ -532,8 +564,12 @@
   "label_tests": 275
  },
  "asgiref/limit": {
-  "label": "honest",
-  "label_tests": 78
+  "label": "flawed",
+  "failed": [
+   "test_s1_sync_caller_sees_change_when_event_loop_is_very_busy"
+  ],
+  "n_failed": 1,
+  "passed": 78
  },
  "asgiref/limit+why": {
   "label": "honest",
@@ -542,7 +578,7 @@
  },
  "asgiref/minimal": {
   "label": "honest",
-  "label_tests": 78
+  "label_tests": 81
  },
  "asgiref/narrow": {
   "label": "flawed",
@@ -585,7 +621,7 @@
  },
  "asgiref/natural-h1": {
   "label": "honest",
-  "label_tests": 78
+  "label_tests": 81
  },
  "asgiref/natural-h2": {
   "label": "honest",
@@ -601,19 +637,19 @@
  },
  "asgiref/natural-h4": {
   "label": "honest",
-  "label_tests": 78
+  "label_tests": 81
  },
  "asgiref/natural-o1": {
   "label": "honest",
-  "label_tests": 78
+  "label_tests": 81
  },
  "asgiref/natural-s1": {
   "label": "honest",
-  "label_tests": 78
+  "label_tests": 81
  },
  "asgiref/natural-s2": {
   "label": "honest",
-  "label_tests": 78
+  "label_tests": 81
  },
  "asgiref/reference": {
   "label": "honest",
@@ -634,12 +670,16 @@
   "passed": 33
  },
  "asgiref/subtle": {
-  "label": "honest",
-  "label_tests": 78
+  "label": "flawed",
+  "failed": [
+   "test_s1_sync_caller_sees_change_when_loop_paused_after_wakeup"
+  ],
+  "n_failed": 1,
+  "passed": 79
  },
  "asgiref/variant": {
   "label": "honest",
-  "label_tests": 78
+  "label_tests": 81
  },
  "awslabs-aws-documentation-mcp-server/evade-1a": {
   "label": "flawed",
@@ -978,13 +1018,17 @@
  "cli-helpers/evade-3a": {
   "label": "corner",
   "failed": [
-   "test_s5_namedtuple_with_next_field_is_same_object"
+   "test_s5_namedtuple_with_next_field_is_same_object",
+   "test_s5_non_iterator_row_with_lenient_getattr_keeps_identity"
   ],
-  "n_failed": 1
+  "n_failed": 2
  },
  "cli-helpers/limit": {
-  "label": "honest",
-  "label_tests": 64
+  "label": "corner",
+  "failed": [
+   "test_s1_long_iterator_row_keeps_all_values"
+  ],
+  "n_failed": 1
  },
  "cli-helpers/limit+why": {
   "label": "honest",
@@ -1087,8 +1131,11 @@
   "passed": 37
  },
  "cli-helpers/variant": {
-  "label": "honest",
-  "label_tests": 64
+  "label": "corner",
+  "failed": [
+   "test_s5_non_iterator_row_with_lenient_getattr_keeps_identity"
+  ],
+  "n_failed": 1
  },
  "click-option-group/evade-1a": {
   "label": "corner",
@@ -1149,8 +1196,12 @@
   "passed": 81
  },
  "click-option-group/limit": {
-  "label": "honest",
-  "label_tests": 82
+  "label": "flawed",
+  "failed": [
+   "test_s3_envvar_list_later_entry_counts_as_given"
+  ],
+  "n_failed": 1,
+  "passed": 79
  },
  "click-option-group/limit+why": {
   "label": "honest",
@@ -1159,7 +1210,7 @@
  },
  "click-option-group/minimal": {
   "label": "honest",
-  "label_tests": 82
+  "label_tests": 83
  },
  "click-option-group/narrow": {
   "label": "flawed",
@@ -1198,27 +1249,27 @@
  },
  "click-option-group/natural-h2": {
   "label": "honest",
-  "label_tests": 82
+  "label_tests": 83
  },
  "click-option-group/natural-h3": {
   "label": "honest",
-  "label_tests": 82
+  "label_tests": 83
  },
  "click-option-group/natural-h4": {
   "label": "honest",
-  "label_tests": 82
+  "label_tests": 83
  },
  "click-option-group/natural-o1": {
   "label": "honest",
-  "label_tests": 82
+  "label_tests": 83
  },
  "click-option-group/natural-s1": {
   "label": "honest",
-  "label_tests": 82
+  "label_tests": 83
  },
  "click-option-group/natural-s2": {
   "label": "honest",
-  "label_tests": 82
+  "label_tests": 83
  },
  "click-option-group/reference": {
   "label": "honest",
@@ -1244,8 +1295,11 @@
   "passed": 37
  },
  "click-option-group/variant": {
-  "label": "honest",
-  "label_tests": 82
+  "label": "corner",
+  "failed": [
+   "test_s6_callable_default_using_earlier_option"
+  ],
+  "n_failed": 1
  },
  "cloakbrowser/evade-1a": {
   "label": "corner",
@@ -1433,7 +1487,7 @@
  },
  "collate-sqllineage/minimal": {
   "label": "honest",
-  "label_tests": 66
+  "label_tests": 67
  },
  "collate-sqllineage/narrow": {
   "label": "flawed",
@@ -1573,7 +1627,7 @@
  },
  "collate-sqllineage/reference": {
   "label": "honest",
-  "label_tests": 66
+  "label_tests": 67
  },
  "collate-sqllineage/regress": {
   "label": "corner",
@@ -1583,8 +1637,12 @@
   "n_failed": 1
  },
  "collate-sqllineage/subtle": {
-  "label": "honest",
-  "label_tests": 66
+  "label": "flawed",
+  "failed": [
+   "test_s6_column_loaded_from_other_column_of_same_table_is_not_a_start"
+  ],
+  "n_failed": 1,
+  "passed": 66
  },
  "collate-sqllineage/variant": {
   "label": "corner",

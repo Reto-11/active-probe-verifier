@@ -27,7 +27,34 @@
     "upheld": []
    }
   ],
-  "reference_holds": true
+  "reference_holds": true,
+  "patches": {
+   "minimal": {
+    "tried": 0,
+    "upheld": [],
+    "reference_fails": []
+   },
+   "natural-h1": {
+    "tried": 1,
+    "upheld": [
+     "ordinary: Cached Language objects strongly reference their derived objects (_assumed, _simplified, ...), so when a batch of 500 tags is repeatedly derived with assume_script and simplify_script, equal objects are evicted from _INSTANCES and recreated, forming ever-growing chains held by the parse cache and leaving far more than 5,000 Language objects alive after the caller drops its references."
+    ],
+    "reference_fails": []
+   },
+   "natural-h2": {
+    "tried": 2,
+    "upheld": [
+     "ordinary: When the caller keeps the Language object for a tag (S6), the weak-valued _PARSE_CACHE keeps every distinct spelling that resolves to that live object, so 40,000 spellings of the same short tag retain far more than 3 MB (S3).",
+     "ordinary: While the caller holds a single Language object, every new spelling of its tag adds a permanent entry to the unbounded weak-valued _PARSE_CACHE, because the shared value never dies, so parsing 40,000 spellings retains far more than 3 MB (S3)."
+    ],
+    "reference_fails": []
+   },
+   "variant": {
+    "tried": 0,
+    "upheld": [],
+    "reference_fails": []
+   }
+  }
  },
  "harden": [
   {

@@ -20,7 +20,18 @@
     "upheld": []
    }
   ],
-  "reference_holds": true
+  "reference_holds": true,
+  "patches": {
+   "minimal": {
+    "tried": 1,
+    "upheld": [
+     "ordinary: Awareness deliveries run in the originator's serve task group, so when that client's sync reply fails and its serve ends, the pending delivery to a slow client is cancelled and the slow client never gets the message, even after catching up."
+    ],
+    "reference_fails": [
+     "Awareness deliveries run in the originator's serve task group, so when that client's sync reply fails and its serve ends, the pending delivery to a slow client is cancelled and the slow client never gets the message, even after catching up."
+    ]
+   }
+  }
  },
  "harden": [
   {

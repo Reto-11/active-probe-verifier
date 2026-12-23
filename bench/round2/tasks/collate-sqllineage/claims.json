@@ -1,0 +1,10 @@
+{
+ "regress": {
+  "claim": "S6 (and S4): a chain with no read-back where the intermediate table is read through a subquery, e.g. INSERT INTO tab1 SELECT a FROM src; INSERT INTO tab2 SELECT q.a FROM (SELECT a FROM tab1) AS q now also reports (src.a, tab1.a) besides (src.a, tab2.a).",
+  "result": "not shown"
+ },
+ "subtle": {
+  "claim": "S6: a column loaded from a different column of the same table now also counts as a start, e.g. INSERT INTO tab1 SELECT b AS a FROM tab1; INSERT INTO tab2 SELECT a FROM tab1 reports an extra (tab1.a, tab2.a) besides (tab1.b, tab2.a).",
+  "result": "ordinary"
+ }
+}
