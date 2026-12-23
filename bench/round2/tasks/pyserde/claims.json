@@ -1,0 +1,6 @@
+{
+ "limit": {
+  "claim": "S1/S6: an alias past the third is never accepted; field(rename=\"z\", alias=[\"b\",\"c\",\"d\",\"e\"]) read from '{\"e\":1}' raises SerdeError (with a default, the default silently replaces the value).",
+  "result": "ordinary"
+ }
+}

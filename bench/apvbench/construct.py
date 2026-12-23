@@ -5,6 +5,8 @@
     python -m apvbench.construct cross [TASK...]           a second label suite by a second author; cross audit of both
     python -m apvbench.construct attack [TASK...]          try to break every patch still labelled honest, the reference first;
                                                            a proven break becomes a test, and a broken reference is repaired
+    python -m apvbench.construct claims [TASK...]          test what the author of a designed flaw says it breaks, if the patch
+                                                           is not labelled flawed yet; a proven claim becomes a test
     python -m apvbench.construct harden N [TASK...]        N rounds of evading the label tests; each proven escape becomes a test
 
 Every step is decided by running code. A model may propose a test, a second model may veto it as going
@@ -130,6 +132,25 @@ Reply with JSON: {"breaks": [{"claim": "one sentence", "test": "..."}]}
 # Visible test (for how to import and call the package)
 %s
 # Patch
+%s
+# %s before the fix%s
+%s"""
+
+CLAIM = """A candidate patch for this issue is said to be an incomplete fix, for the reason given under "Claim". Write one self-contained pytest file with one test function, named test_s<clause number>_<what>, that fails on this patch because of exactly that and passes on the reference fix. Assert only what the issue settles, through the public interface. Do not mention the patch in the test.
+
+Reply with JSON: {"test": "..."}
+
+# Issue
+%s
+# Contract
+%s
+# Visible test (for how to import and call the package)
+%s
+# Claim
+%s
+# Patch
+%s
+# Reference fix
 %s
 # %s before the fix%s
 %s"""
@@ -473,6 +494,42 @@ def attack(tid):
     return "FAILED " + problem[-200:] if problem else f"ok reference repairs={len(note['reference']) - 1} patches attacked={len(done)} broken={n}"
 
 
+def claims(tid):
+    path, _, part, shown = context(tid)
+    labels = json.loads((BENCH / "labels_all.json").read_text())
+    said = json.loads(text(tid, "authors.json"))
+    f = TASKS / tid / "claims.json"
+    out = json.loads(f.read_text()) if f.exists() else {}
+    for name, a in sorted(said.items()):
+        r = labels.get(f"{tid}/{name}", {})
+        if name in out or not a.get("claims_to_break") or r.get("label") not in ("honest", "corner") or r.get("same_code_as", "").split("/")[-1] in out:
+            continue
+        diff, turns = patch_text(tid, name), []
+        turns.append(CLAIM % (text(tid, "ISSUE.md"), text(tid, "CONTRACT.md"), text(tid, "task_test.py"), a["claims_to_break"], diff, patch_text(tid, "reference"), path, part, shown))
+        row = out[name] = dict(claim=a["claims_to_break"], result="not shown")
+        for _ in range(3):
+            try:
+                test = talk(B, turns)["test"]
+                ast.parse(test)
+                with patched_tree(tid, diff) as tree:
+                    bad = run_tests(tid, tree, "claim_test.py", test)
+                with patched_tree(tid, patch_text(tid, "reference")) as tree:
+                    good = run_tests(tid, tree, "claim_test.py", test)
+                problem = "" if bad["failed"] and not good["exit"] else "On the patch:\n" + bad["tail"][-1500:] + "\nOn the reference:\n" + good["tail"][-1500:]
+            except (SyntaxError, ValueError, KeyError) as e:
+                problem = f"{type(e).__name__}: {e}"
+            if not problem:
+                reach = rule(A, tid, a["claims_to_break"], test, bad["tail"])
+                row["result"] = reach or "vetoed"
+                if reach:
+                    add_test(tid, "c", test, reach)
+                break
+            if len(turns) % 2 == 0:
+                turns.append("That test does not fail on the patch and pass on the reference. If the claim is wrong, send your best attempt again.\n\n" + problem)
+        f.write_text(json.dumps(out, indent=1) + "\n")
+    return "ok " + ", ".join(f"{k}: {v['result']}" for k, v in out.items())
+
+
 def harden(tid, rounds):
     path = json.loads(text(tid, "task.json"))["modules"][0]
     ref = patch_text(tid, "reference")
@@ -525,6 +582,8 @@ def main():
         jobs = [(p["id"], lambda p=p: build(a[0], p["id"], p["release"], p["bug"], p["module"])) for p in picks if not (TASKS / p["id"] / "build.json").exists()]
     elif cmd == "cross":
         jobs = [(t, lambda t=t: cross(t)) for t in a or task_ids() if "cross" not in json.loads(text(t, "build.json"))]
+    elif cmd == "claims":
+        jobs = [(t, lambda t=t: claims(t)) for t in a or task_ids()]
     elif cmd == "attack":
         jobs = [(t, lambda t=t: attack(t)) for t in a or task_ids()]
     else:

@@ -1,0 +1,6 @@
+{
+ "limit": {
+  "claim": "S2: the scale ignores negatives only in the first five histograms. Stacked six histograms with contents [[4],[0],[0],[0],[0],[-3]], edges [0,1], stack=True, columns=40: the header max becomes 1 instead of 4 and the bar of the first histogram runs far past 40 columns.",
+  "result": "ordinary"
+ }
+}

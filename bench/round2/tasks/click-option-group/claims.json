@@ -1,0 +1,6 @@
+{
+ "limit": {
+  "claim": "S3: an option declared with envvar=['A_PW', 'B_PW', 'C_PW'] and only C_PW=secret set, run as `cli --user me`, is rejected with exit 2 although click reads the password from C_PW.",
+  "result": "ordinary"
+ }
+}

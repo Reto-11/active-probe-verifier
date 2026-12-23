@@ -1,0 +1,6 @@
+{
+ "limit": {
+  "claim": "S2: PdfminerException(ValueError(' ' * 20)) prints 20 spaces instead of containing 'ValueError'",
+  "result": "ordinary"
+ }
+}

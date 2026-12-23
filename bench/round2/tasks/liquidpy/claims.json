@@ -1,0 +1,6 @@
+{
+ "limit": {
+  "claim": "S3: with a SandboxedEnvironment subclass whose is_safe_attribute refuses any attribute whose value is 'secret', mapping 'name' over 16 users named 'ann' followed by one named 'secret' renders 'secret' in the 17th position instead of None, because after 16 checks the cached decision for the User type is reused.",
+  "result": "ordinary"
+ }
+}

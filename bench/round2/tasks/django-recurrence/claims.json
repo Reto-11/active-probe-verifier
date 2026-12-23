@@ -1,0 +1,6 @@
+{
+ "limit": {
+  "claim": "S2: a catalog nested three include() levels deep, e.g. path('a/', include([path('b/', include([path('c/', include([path('jsi18n/', JavaScriptCatalog.as_view(packages=['recurrence']))]))]))])), is never found, so no /a/b/c/jsi18n/ script is added to the media.",
+  "result": "ordinary"
+ }
+}

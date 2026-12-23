@@ -1,0 +1,6 @@
+{
+ "limit": {
+  "claim": "S3: a value nested deeper than the check reaches is missed. Example: the first add_entry uses a request with headers=[harfile.Record(name='X', value=b'x')]. Its TypeError is caught and then a valid entry is added. The preamble and the first-entry flag were already consumed, so the output contains '[,' and is not valid JSON.",
+  "result": "ordinary"
+ }
+}

@@ -1,0 +1,6 @@
+{
+ "limit": {
+  "claim": "S1: a mixed column with 'unknown' followed by 1000 text rows and then a date cell 2026-01-02 at data row 1001 still loads that cell as '46024.0'.",
+  "result": "ordinary"
+ }
+}

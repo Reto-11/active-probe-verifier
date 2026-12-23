@@ -1,0 +1,6 @@
+{
+ "limit": {
+  "claim": "S1: a host of 253 'a' characters followed by an encoded '/admin' (/proxy/aaa...a%2Fadmin:80/ with an allowlist returning True) is not refused because only the first 253 characters are checked.",
+  "result": "corner"
+ }
+}

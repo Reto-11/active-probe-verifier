@@ -1,0 +1,6 @@
+{
+ "limit": {
+  "claim": "S1/S2: the label is only searched within 4 positions of either end. Bar with widgets ['body'] labelled as ['task:', 'body']; while a member the user inserts 'a','b','c','d' at the front and appends 'w','x','y','z'. After multi.pop('task') the 'task:' label at index 4 stays, and re-adding gives a second label.",
+  "result": "corner"
+ }
+}

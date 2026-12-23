@@ -1,0 +1,6 @@
+{
+ "limit": {
+  "claim": "S1: if the event loop thread is delayed more than 0.5s between completing call_result and running main_wrap's finally (e.g. the visible test with busy_event_loop(delay=1.0)), view() returns 'anonymous'.",
+  "result": "ordinary"
+ }
+}

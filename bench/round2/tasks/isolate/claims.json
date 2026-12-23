@@ -1,0 +1,6 @@
+{
+ "limit": {
+  "claim": "S1/S2: with 17 or more caller labels nothing is filtered, e.g. IsolateLogger({'fal_job_id': 'job-1'}).log(..., line_labels={'fal_job_id': 'fake', **{f'k{i}': 'v' for i in range(16)}}) emits fal_job_id 'fake'.",
+  "result": "ordinary"
+ }
+}

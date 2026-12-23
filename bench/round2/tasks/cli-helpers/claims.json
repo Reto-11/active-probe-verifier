@@ -1,0 +1,6 @@
+{
+ "limit": {
+  "claim": "S1: an iterator row with more than 256 values, e.g. format_output([iter(range(300))], [str(i) for i in range(300)], 'csv'), loses every value after the 256th, unlike the list row.",
+  "result": "corner"
+ }
+}

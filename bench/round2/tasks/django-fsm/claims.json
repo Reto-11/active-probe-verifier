@@ -1,0 +1,6 @@
+{
+ "limit": {
+  "claim": "S5: transitions t1 draft->a, t2 a->b, t3 b->c with one on_success that calls self.t2() when target is 'a', calls self.t3() inside try/except RuntimeError when target is 'b', and raises RuntimeError when target is 'c'. t3 fails at commit depth 3 and is not rolled back, so after obj.t1() the state is 'c' instead of 'b'.",
+  "result": "ordinary"
+ }
+}

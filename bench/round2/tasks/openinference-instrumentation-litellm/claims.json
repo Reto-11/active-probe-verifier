@@ -1,0 +1,6 @@
+{
+ "limit": {
+  "claim": "S1: litellm.anthropic.messages.create(model=\"claude-3\", messages=[...], vertex_credentials=\"x\" * 5000) records vertex_credentials with its value in llm.invocation_parameters.",
+  "result": "ordinary"
+ }
+}

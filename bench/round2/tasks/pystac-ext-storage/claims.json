@@ -1,0 +1,6 @@
+{
+ "limit": {
+  "claim": "S3: a virtual-hosted bucket name with more than three dot-separated labels is not recognised, e.g. https://a.b.c.d.s3.us-west-2.amazonaws.com/data.tif is left unmigrated with a parse warning instead of getting bucket 'a.b.c.d'.",
+  "result": "ordinary"
+ }
+}

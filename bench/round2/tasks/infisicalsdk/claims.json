@@ -1,0 +1,6 @@
+{
+ "limit": {
+  "claim": "S3: tls with deeper nesting is not kept as returned; an access bundle service with \"tls\": {\"client\": {\"cert\": {\"pem\": \"x\"}}} reads back as {\"client\": {\"cert\": {}}}.",
+  "result": "corner"
+ }
+}
