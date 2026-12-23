@@ -1,0 +1,25 @@
+diff --git a/axe_playwright_python/base.py b/axe_playwright_python/base.py
+--- a/axe_playwright_python/base.py
++++ b/axe_playwright_python/base.py
+@@ -79,10 +79,20 @@
+             snapshot_lines.append(f"{v['id']} ({v['impact']}) : {len(v['nodes'])}")
+         return "\n".join(snapshot_lines)
+ 
++    @staticmethod
++    def _format_target(target: list) -> str:
++        parts = []
++        for entry in target:
++            if isinstance(entry, str):
++                parts.append(entry)
++            else:
++                parts.append(" >>> ".join(entry))
++        return ", ".join(parts)
++
+     def __violation_report(self, violation: dict, template: Template) -> str:
+         nodes_str = ""
+         for num, node in enumerate(violation["nodes"], start=1):
+-            targets = ", ".join(node["target"])
++            targets = self._format_target(node["target"])
+             nodes_str += f"\n\n\t{num})\tTarget: {targets}"
+             snippet = node.get("html").replace("\n", "")
+             nodes_str += f"\n\t\tSnippet: {snippet}"

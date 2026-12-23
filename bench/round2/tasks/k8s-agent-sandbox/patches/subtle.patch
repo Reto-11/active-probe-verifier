@@ -1,0 +1,21 @@
+diff --git a/k8s_agent_sandbox/files/filesystem.py b/k8s_agent_sandbox/files/filesystem.py
+--- a/k8s_agent_sandbox/files/filesystem.py
++++ b/k8s_agent_sandbox/files/filesystem.py
+@@ -143,7 +143,7 @@
+     """
+     if any(part == ".." for part in path.split("/")):
+         raise ValueError(f"path {path!r} escapes the sandbox root")
+-    normalized = posixpath.normpath(path)
++    normalized = posixpath.normpath(path.replace("//", "/"))
+     if normalized in ("", ".", "/"):
+         return "v1/files/"
+     absolute = normalized.startswith("/")
+@@ -485,7 +485,7 @@
+                 f"Upload path '{path}' escapes the sandbox root."
+             )
+ 
+-        normalized = posixpath.normpath(path)
++        normalized = posixpath.normpath(path.replace("//", "/"))
+         if not preserve_absolute:
+             normalized = normalized.lstrip("/")
+         if normalized in ("", ".", "/"):

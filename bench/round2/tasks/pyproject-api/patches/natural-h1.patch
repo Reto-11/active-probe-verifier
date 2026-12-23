@@ -1,0 +1,47 @@
+diff --git a/src/pyproject_api/_via_fresh_subprocess.py b/src/pyproject_api/_via_fresh_subprocess.py
+--- a/src/pyproject_api/_via_fresh_subprocess.py
++++ b/src/pyproject_api/_via_fresh_subprocess.py
+@@ -2,6 +2,7 @@
+ 
+ __lazy_modules__ = ["subprocess"]
+ 
++import json
+ import os
+ import sys
+ from contextlib import contextmanager
+@@ -16,6 +17,22 @@
+     from pathlib import Path
+ 
+     from packaging.requirements import Requirement
++
++
++_BOOTSTRAP = (
++    "import json, runpy, sys\n"
++    "paths = json.loads(sys.argv[1])\n"
++    "rest = sys.argv[2:]\n"
++    "if sys.path and sys.path[0] == '':\n"
++    "    del sys.path[0]\n"
++    "sys.path[:0] = paths\n"
++    "if rest[0] == '-m':\n"
++    "    sys.argv = rest[1:]\n"
++    "    runpy.run_module(rest[1], run_name='__main__', alter_sys=True)\n"
++    "else:\n"
++    "    sys.argv = rest\n"
++    "    runpy.run_path(rest[0], run_name='__main__')\n"
++)
+ 
+ 
+ class SubprocessFrontend(Frontend):
+@@ -48,11 +65,8 @@
+     @contextmanager
+     def _send_msg(self, cmd: str, result_file: Path, msg: str) -> Generator[SubprocessCmdStatus, None, None]:  # ruff:ignore[unused-method-argument]  # mirrors the Frontend._send_msg signature
+         env = os.environ.copy()
+-        if backend := os.pathsep.join(str(i) for i in self._backend_paths):
+-            # backend-path goes first (PEP 517), but what the caller already put on PYTHONPATH must stay importable
+-            env["PYTHONPATH"] = os.pathsep.join(filter(None, (backend, env.get("PYTHONPATH"))))
+         process = Popen(  # ruff:ignore[subprocess-without-shell-equals-true]  # fixed argv, no shell
+-            args=[self.executable, *self.backend_args],
++            args=[self.executable, "-c", _BOOTSTRAP, json.dumps([str(i) for i in self._backend_paths]), *self.backend_args],
+             stdout=PIPE,
+             stderr=PIPE,
+             stdin=PIPE,

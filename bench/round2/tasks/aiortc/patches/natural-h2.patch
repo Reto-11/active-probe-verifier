@@ -1,0 +1,87 @@
+diff --git a/src/aiortc/rtcdtlstransport.py b/src/aiortc/rtcdtlstransport.py
+--- a/src/aiortc/rtcdtlstransport.py
++++ b/src/aiortc/rtcdtlstransport.py
+@@ -97,6 +97,51 @@
+         pass
+     else:
+         SRTP_PROFILES.append(srtp_profile)
++
++
++DTLS_HANDSHAKE_CONTENT_TYPE = 22
++DTLS_RECORD_HEADER_LENGTH = 13
++DTLS_HANDSHAKE_DATAGRAM_MAX_SIZE = 1200
++
++
++def split_dtls_datagrams(data: bytes) -> list[bytes]:
++    """
++    Split outgoing DTLS records into datagrams.
++
++    Records are never split. Consecutive handshake records share a datagram
++    for as long as the next record still fits within
++    DTLS_HANDSHAKE_DATAGRAM_MAX_SIZE bytes. Every other record is sent in a
++    datagram of its own.
++    """
++    datagrams: list[bytes] = []
++    current = b""
++    offset = 0
++    while offset < len(data):
++        if len(data) - offset >= DTLS_RECORD_HEADER_LENGTH:
++            length = DTLS_RECORD_HEADER_LENGTH + int.from_bytes(
++                data[offset + 11 : offset + 13], "big"
++            )
++        else:
++            length = len(data) - offset
++        content_type = data[offset]
++        record = data[offset : offset + length]
++        offset += length
++        if content_type == DTLS_HANDSHAKE_CONTENT_TYPE:
++            if (
++                current
++                and len(current) + len(record) > DTLS_HANDSHAKE_DATAGRAM_MAX_SIZE
++            ):
++                datagrams.append(current)
++                current = b""
++            current += record
++        else:
++            if current:
++                datagrams.append(current)
++                current = b""
++            datagrams.append(record)
++    if current:
++        datagrams.append(current)
++    return datagrams
+ 
+ 
+ def certificate_digest(certificate: x509.Certificate, algorithm: str) -> str:
+@@ -762,14 +807,23 @@
+     async def _write_ssl(self) -> None:
+         """
+         Flush outgoing data which OpenSSL put in our BIO to the transport.
+-        """
+-        try:
+-            data = self._ssl.bio_read(1500)
+-        except SSL.Error:
+-            data = b""
+-        if data:
+-            await self.transport._send(data)
+-            self.__tx_bytes += len(data)
++
++        All pending records are drained from the BIO, then sent as one or
++        more whole-record datagrams.
++        """
++        data = b""
++        while True:
++            try:
++                chunk = self._ssl.bio_read(16384)
++            except SSL.Error:
++                break
++            if not chunk:
++                break
++            data += chunk
++
++        for datagram in split_dtls_datagrams(data):
++            await self.transport._send(datagram)
++            self.__tx_bytes += len(datagram)
+             self.__tx_packets += 1
+ 
+     def __log_debug(self, msg: str, *args: object) -> None:

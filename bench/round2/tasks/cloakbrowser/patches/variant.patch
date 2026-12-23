@@ -1,0 +1,21 @@
+diff --git a/cloakbrowser/download.py b/cloakbrowser/download.py
+--- a/cloakbrowser/download.py
++++ b/cloakbrowser/download.py
+@@ -967,7 +967,16 @@
+     cache_dir = get_cache_dir()
+     if cache_dir.exists():
+         try:
+-            shutil.rmtree(cache_dir)
++            import os
++
++            with os.scandir(cache_dir) as it:
++                builds = [
++                    e.path
++                    for e in it
++                    if e.name.startswith("chromium-") and e.is_dir(follow_symlinks=False)
++                ]
++            for build_path in builds:
++                shutil.rmtree(build_path)
+         except OSError:
+             logger.error("Failed to clear cache: %s", cache_dir)
+             raise

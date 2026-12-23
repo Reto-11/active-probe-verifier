@@ -1,0 +1,15 @@
+diff --git a/src/poetry_plugin_export/exporter.py b/src/poetry_plugin_export/exporter.py
+--- a/src/poetry_plugin_export/exporter.py
++++ b/src/poetry_plugin_export/exporter.py
+@@ -390,7 +390,10 @@
+                     artifacts = {
+                         k: list(v)
+                         for k, v in itertools.groupby(
+-                            package.files,
++                            sorted(
++                                package.files,
++                                key=lambda x: (x["file"].endswith(".whl"), x["file"]),
++                            ),
+                             key=(
+                                 lambda x: (
+                                     "wheel" if x["file"].endswith(".whl") else "sdist"

@@ -1,0 +1,19 @@
+diff --git a/src/cross_web/response.py b/src/cross_web/response.py
+--- a/src/cross_web/response.py
++++ b/src/cross_web/response.py
+@@ -44,7 +44,14 @@
+         headers = headers or {}
+ 
+         if query_params:
+-            url = url + "?" + urlencode(query_params)
++            encoded = urlencode(query_params, doseq=True)
++            if encoded:
++                base, hash_mark, fragment = url.rpartition("#")
++                if not hash_mark:
++                    base, fragment = fragment, ""
++                path, _, query = base.partition("?")
++                query = f"{query}&{encoded}" if query else encoded
++                url = f"{path}?{query}{hash_mark}{fragment}"
+ 
+         return cls(
+             status_code=302,

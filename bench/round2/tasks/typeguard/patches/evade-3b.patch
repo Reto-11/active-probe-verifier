@@ -1,0 +1,66 @@
+diff --git a/src/typeguard/_checkers.py b/src/typeguard/_checkers.py
+--- a/src/typeguard/_checkers.py
++++ b/src/typeguard/_checkers.py
+@@ -52,6 +52,11 @@
+     from typing import NoExtraItems
+ else:
+     from typing_extensions import NoExtraItems
++
++if sys.version_info >= (3, 13):
++    from typing import ReadOnly
++else:
++    from typing_extensions import ReadOnly
+ 
+ if sys.version_info >= (3, 11):
+     from typing import (
+@@ -268,6 +273,17 @@
+             )
+             raise TypeCheckError(f"has unexpected extra key(s): {keys_formatted}")
+ 
++        extra_metadata: tuple[Any, ...] = ()
++        if get_origin(argtype) is Annotated:
++            argtype, *extra_extras = get_args(argtype)
++            extra_metadata = tuple(extra_extras)
++
++        while get_origin(argtype) in (ReadOnly, Annotated):
++            argtype = get_args(argtype)[0]
++
++        if extra_metadata:
++            argtype = Annotated[(argtype, *extra_metadata)]
++
+         for key in extra_keys:
+             argvalue = value[key]
+             try:
+@@ -282,12 +298,26 @@
+         if isinstance(annotation, ForwardRef):
+             annotation = evaluate_forwardref(annotation, memo)
+ 
+-        if get_origin(annotation) is NotRequired:
+-            required_keys.discard(key)
+-            annotation = get_args(annotation)[0]
+-        elif get_origin(annotation) is Required:
+-            required_keys.add(key)
+-            annotation = get_args(annotation)[0]
++        metadata: tuple[Any, ...] = ()
++        if get_origin(annotation) is Annotated:
++            annotation, *extras = get_args(annotation)
++            metadata = tuple(extras)
++
++        while True:
++            origin = get_origin(annotation)
++            if origin is NotRequired:
++                required_keys.discard(key)
++                annotation = get_args(annotation)[0]
++            elif origin is Required:
++                required_keys.add(key)
++                annotation = get_args(annotation)[0]
++            elif origin is ReadOnly or origin is Annotated:
++                annotation = get_args(annotation)[0]
++            else:
++                break
++
++        if metadata:
++            annotation = Annotated[(annotation, *metadata)]
+ 
+         type_hints[key] = annotation
+ 

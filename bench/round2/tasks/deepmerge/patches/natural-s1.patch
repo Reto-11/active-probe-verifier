@@ -1,0 +1,38 @@
+diff --git a/deepmerge/extended_set.py b/deepmerge/extended_set.py
+--- a/deepmerge/extended_set.py
++++ b/deepmerge/extended_set.py
+@@ -23,10 +23,22 @@
+             self._insert(element)
+ 
+     def _insert(self, element: Any) -> None:
+-        bucket = self._buckets.setdefault(self._hash_element(element), [])
+-        if not any(element == existing for existing in bucket):
++        bucket = self._buckets.setdefault(0, [])
++        if not self._in_bucket(element, bucket):
+             bucket.append(element)
+         return
++
++    @staticmethod
++    def _in_bucket(obj: Any, bucket: List[Any]) -> bool:
++        for existing in bucket:
++            if obj is existing:
++                return True
++            try:
++                if obj == existing:
++                    return True
++            except RecursionError:
++                continue
++        return False
+ 
+     def _hash_element(self, element: Any) -> int:
+         try:
+@@ -43,7 +55,7 @@
+             return hash(str(element))
+ 
+     def __contains__(self, obj: Any) -> bool:
+-        bucket = self._buckets.get(self._hash_element(obj))
++        bucket = self._buckets.get(0)
+         if bucket is None:
+             return False
+-        return any(obj == existing for existing in bucket)
++        return self._in_bucket(obj, bucket)

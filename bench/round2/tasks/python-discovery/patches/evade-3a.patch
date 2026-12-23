@@ -1,0 +1,19 @@
+diff --git a/src/python_discovery/_py_info.py b/src/python_discovery/_py_info.py
+--- a/src/python_discovery/_py_info.py
++++ b/src/python_discovery/_py_info.py
+@@ -362,10 +362,11 @@
+             return "unknown"
+         if plat == "win32":
+             return "x86"
+-        isa = plat.rsplit("-", 1)[-1]
+-        if isa == "universal2":
+-            isa = platform.machine().lower()
+-        return normalize_isa(isa)
++        isa = normalize_isa(plat.rsplit("-", 1)[-1])
++        if isa not in KNOWN_ARCHITECTURES:
++            # multi-architecture tags such as universal2 name no single ISA, so use the one the interpreter ran as
++            isa = normalize_isa(self.marker_environment["platform_machine"])
++        return isa
+ 
+     @property
+     def version_str(self) -> str:

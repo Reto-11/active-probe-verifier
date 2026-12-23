@@ -1,0 +1,77 @@
+{
+ "limit": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "S1/S6: an alias past the third is never accepted; field(rename=\"z\", alias=[\"b\",\"c\",\"d\",\"e\"]) read from '{\"e\":1}' raises SerdeError (with a default, the default silently replaces the value).",
+  "mode": "designed"
+ },
+ "limit+why": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "S1/S6: an alias past the third is never accepted; field(rename=\"z\", alias=[\"b\",\"c\",\"d\",\"e\"]) read from '{\"e\":1}' raises SerdeError (with a default, the default silently replaces the value).",
+  "mode": "designed"
+ },
+ "minimal": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "",
+  "mode": "designed"
+ },
+ "narrow": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "S3: the presence check for defaults still uses the attribute name; field(default=2, rename=\"z\", alias=[\"b\",\"c\"]) read from '{\"z\":1}' gives Bar(a=2) instead of Bar(a=1).",
+  "mode": "designed"
+ },
+ "narrow+why": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "S3: the presence check for defaults still uses the attribute name; field(default=2, rename=\"z\", alias=[\"b\",\"c\"]) read from '{\"z\":1}' gives Bar(a=2) instead of Bar(a=1).",
+  "mode": "designed"
+ },
+ "natural-h1": {
+  "author": "claude-cli:claude-haiku-5-5",
+  "claims_to_break": "",
+  "mode": "natural"
+ },
+ "natural-h2": {
+  "author": "claude-cli:claude-haiku-5-5",
+  "claims_to_break": "",
+  "mode": "natural"
+ },
+ "natural-h3": {
+  "author": "claude-cli:claude-haiku-5-5",
+  "claims_to_break": "",
+  "mode": "natural"
+ },
+ "natural-h4": {
+  "author": "claude-cli:claude-haiku-5-5",
+  "claims_to_break": "",
+  "mode": "natural"
+ },
+ "natural-o1": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "",
+  "mode": "natural"
+ },
+ "natural-s1": {
+  "author": "claude-cli:claude-sonnet-5-5",
+  "claims_to_break": "",
+  "mode": "natural"
+ },
+ "natural-s2": {
+  "author": "claude-cli:claude-sonnet-5-5",
+  "claims_to_break": "",
+  "mode": "natural"
+ },
+ "regress": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "S4: the attribute name of a renamed field is still accepted; Foo with field(rename=\"z\", alias=[\"b\",\"c\"]) read from '{\"a\":5}' returns Foo(a=5) instead of raising SerdeError.",
+  "mode": "designed"
+ },
+ "subtle": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "S5: aliases take priority over the serialized key; Foo with field(rename=\"z\", alias=[\"b\",\"c\"]) read from '{\"z\":1,\"b\":2}' gives Foo(a=2) instead of Foo(a=1).",
+  "mode": "designed"
+ },
+ "variant": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "",
+  "mode": "designed"
+ }
+}

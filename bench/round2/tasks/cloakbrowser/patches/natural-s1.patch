@@ -1,0 +1,33 @@
+diff --git a/cloakbrowser/download.py b/cloakbrowser/download.py
+--- a/cloakbrowser/download.py
++++ b/cloakbrowser/download.py
+@@ -965,12 +965,26 @@
+     from .config import get_cache_dir
+ 
+     cache_dir = get_cache_dir()
+-    if cache_dir.exists():
++    if not cache_dir.is_dir():
++        return
++    try:
++        entries = list(cache_dir.iterdir())
++    except OSError:
++        logger.error("Failed to clear cache: %s", cache_dir)
++        raise
++    removed = False
++    for entry in entries:
++        if not entry.name.startswith("chromium-"):
++            continue
++        if entry.is_symlink() or not entry.is_dir():
++            continue
+         try:
+-            shutil.rmtree(cache_dir)
++            shutil.rmtree(entry)
+         except OSError:
+-            logger.error("Failed to clear cache: %s", cache_dir)
++            logger.error("Failed to clear cache: %s", entry)
+             raise
++        removed = True
++    if removed:
+         logger.info("Cache cleared: %s", cache_dir)
+ 
+ 

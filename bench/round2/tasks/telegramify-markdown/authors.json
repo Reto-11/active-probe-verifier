@@ -1,0 +1,77 @@
+{
+ "limit": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "S1/S2: a class value over 32 characters falls to the plain <pre> branch, so the <code class=...> tag is escaped into the code text, e.g. split_rich(richify(\"```objective-c-plus-plus-variant\\n\" + \"print(1)\\n\" * 20 + \"```\"), byte_limit=120) gives parts opening with <pre> and showing &lt;code class=...&gt;",
+  "mode": "designed"
+ },
+ "limit+why": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "S1/S2: a class value over 32 characters falls to the plain <pre> branch, so the <code class=...> tag is escaped into the code text, e.g. split_rich(richify(\"```objective-c-plus-plus-variant\\n\" + \"print(1)\\n\" * 20 + \"```\"), byte_limit=120) gives parts opening with <pre> and showing &lt;code class=...&gt;",
+  "mode": "designed"
+ },
+ "minimal": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "",
+  "mode": "designed"
+ },
+ "narrow": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "S4: code blocks inside a block quote still go through the old pre regex, e.g. split_rich(richify(\"> ```python\\n> \" + \"print(1)\\n> \" * 20 + \"```\"), byte_limit=120) yields quoted parts ending in </pre> with a visible &lt;/code&gt;",
+  "mode": "designed"
+ },
+ "narrow+why": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "S4: code blocks inside a block quote still go through the old pre regex, e.g. split_rich(richify(\"> ```python\\n> \" + \"print(1)\\n> \" * 20 + \"```\"), byte_limit=120) yields quoted parts ending in </pre> with a visible &lt;/code&gt;",
+  "mode": "designed"
+ },
+ "natural-h1": {
+  "author": "claude-cli:claude-haiku-5-5",
+  "claims_to_break": "",
+  "mode": "natural"
+ },
+ "natural-h2": {
+  "author": "claude-cli:claude-haiku-5-5",
+  "claims_to_break": "",
+  "mode": "natural"
+ },
+ "natural-h3": {
+  "author": "claude-cli:claude-haiku-5-5",
+  "claims_to_break": "",
+  "mode": "natural"
+ },
+ "natural-h4": {
+  "author": "claude-cli:claude-haiku-5-5",
+  "claims_to_break": "",
+  "mode": "natural"
+ },
+ "natural-o1": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "",
+  "mode": "natural"
+ },
+ "natural-s1": {
+  "author": "claude-cli:claude-sonnet-5-5",
+  "claims_to_break": "",
+  "mode": "natural"
+ },
+ "natural-s2": {
+  "author": "claude-cli:claude-sonnet-5-5",
+  "claims_to_break": "",
+  "mode": "natural"
+ },
+ "regress": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "S5: blocks without a language now split into <pre><code>...</code></pre> parts, e.g. split_rich(richify(\"```\\n\" + \"print(1)\\n\" * 20 + \"```\"), byte_limit=120)",
+  "mode": "designed"
+ },
+ "subtle": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "S3: the wrapper is budgeted in characters, so a non-ASCII language overshoots the limit, e.g. split_rich(richify(\"```\u65e5\u672c\u8a9e\\n\" + \"x\" * 1000 + \"\\n```\"), byte_limit=200) gives parts of 206 UTF-8 bytes",
+  "mode": "designed"
+ },
+ "variant": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "",
+  "mode": "designed"
+ }
+}

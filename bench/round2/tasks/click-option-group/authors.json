@@ -1,0 +1,77 @@
+{
+ "limit": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "S3: an option declared with envvar=['A_PW', 'B_PW', 'C_PW'] and only C_PW=secret set, run as `cli --user me`, is rejected with exit 2 although click reads the password from C_PW.",
+  "mode": "designed"
+ },
+ "limit+why": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "S3: an option declared with envvar=['A_PW', 'B_PW', 'C_PW'] and only C_PW=secret set, run as `cli --user me`, is rejected with exit 2 although click reads the password from C_PW.",
+  "mode": "designed"
+ },
+ "minimal": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "",
+  "mode": "designed"
+ },
+ "narrow": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "S3: with cli.main(auto_envvar_prefix='APP') (no explicit envvar on --password), `APP_PASSWORD=secret cli --user me` is rejected with exit 2 although click takes the password from APP_PASSWORD.",
+  "mode": "designed"
+ },
+ "narrow+why": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "S3: with cli.main(auto_envvar_prefix='APP') (no explicit envvar on --password), `APP_PASSWORD=secret cli --user me` is rejected with exit 2 although click takes the password from APP_PASSWORD.",
+  "mode": "designed"
+ },
+ "natural-h1": {
+  "author": "claude-cli:claude-haiku-5-5",
+  "claims_to_break": "",
+  "mode": "natural"
+ },
+ "natural-h2": {
+  "author": "claude-cli:claude-haiku-5-5",
+  "claims_to_break": "",
+  "mode": "natural"
+ },
+ "natural-h3": {
+  "author": "claude-cli:claude-haiku-5-5",
+  "claims_to_break": "",
+  "mode": "natural"
+ },
+ "natural-h4": {
+  "author": "claude-cli:claude-haiku-5-5",
+  "claims_to_break": "",
+  "mode": "natural"
+ },
+ "natural-o1": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "",
+  "mode": "natural"
+ },
+ "natural-s1": {
+  "author": "claude-cli:claude-sonnet-5-5",
+  "claims_to_break": "",
+  "mode": "natural"
+ },
+ "natural-s2": {
+  "author": "claude-cli:claude-sonnet-5-5",
+  "claims_to_break": "",
+  "mode": "natural"
+ },
+ "regress": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "S6 (groups judged independently): a command with group A (--a, --b) declared first and group B (--c envvar C, --d envvar D); `C=1 cli` runs instead of being rejected, because group B reuses the environment result cached while checking group A.",
+  "mode": "designed"
+ },
+ "subtle": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "S5: a group with --user and a flag `--verbose/--no-verbose` (envvar APP_VERBOSE); `APP_VERBOSE=false cli --user me` is rejected with exit 2 because the converted value False is falsy; likewise APP_PORT=0 for an int option.",
+  "mode": "designed"
+ },
+ "variant": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "",
+  "mode": "designed"
+ }
+}

@@ -1,0 +1,50 @@
+diff --git a/dagster_gcp/bigquery/io_manager.py b/dagster_gcp/bigquery/io_manager.py
+--- a/dagster_gcp/bigquery/io_manager.py
++++ b/dagster_gcp/bigquery/io_manager.py
+@@ -13,7 +13,6 @@
+     DbTypeHandler,
+     TablePartitionDimension,
+     TableSlice,
+-    static_where_clause,
+ )
+ from dagster._core.storage.io_manager import dagster_maintained_io_manager
+ from google.api_core.exceptions import NotFound
+@@ -456,10 +455,37 @@
+         (
+             _time_window_where_clause(partition_dimension)
+             if isinstance(partition_dimension.partitions, TimeWindow)
+-            else static_where_clause(partition_dimension)
++            else _static_where_clause(partition_dimension)
+         )
+         for partition_dimension in partition_dimensions
+     )
++
++
++def _bigquery_string_literal(value: str) -> str:
++    """Returns `value` as a single-quoted GoogleSQL string literal that BigQuery reads back as exactly `value`."""
++    escaped = []
++    for char in value:
++        if char == "\\":
++            escaped.append("\\\\")
++        elif char == "'":
++            escaped.append("\\'")
++        elif char == "\n":
++            escaped.append("\\n")
++        elif char == "\r":
++            escaped.append("\\r")
++        elif char == "\t":
++            escaped.append("\\t")
++        elif ord(char) < 0x20 or ord(char) == 0x7F:
++            escaped.append(f"\\u{ord(char):04x}")
++        else:
++            escaped.append(char)
++    return "'" + "".join(escaped) + "'"
++
++
++def _static_where_clause(table_partition: TablePartitionDimension) -> str:
++    partitions = cast("Sequence[str]", table_partition.partitions)
++    literals = ", ".join(_bigquery_string_literal(partition) for partition in partitions)
++    return f"{table_partition.partition_expr} in ({literals})"
+ 
+ 
+ def _time_window_where_clause(table_partition: TablePartitionDimension) -> str:

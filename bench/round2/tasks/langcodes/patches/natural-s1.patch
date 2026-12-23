@@ -1,0 +1,85 @@
+diff --git a/langcodes/__init__.py b/langcodes/__init__.py
+--- a/langcodes/__init__.py
++++ b/langcodes/__init__.py
+@@ -15,6 +15,8 @@
+ from typing import Any, List, Tuple, Dict, Sequence, Iterable, Optional, Mapping, Union
+ import warnings
+ import sys
++import weakref
++from collections import OrderedDict
+ 
+ from langcodes.tag_parser import LanguageTagError, parse_tag, normalize_characters
+ from langcodes.language_distance import tuple_distance_cached
+@@ -95,8 +97,11 @@
+     ]
+ 
+     # Values cached at the class level
+-    _INSTANCES: Dict[tuple, 'Language'] = {}
+-    _PARSE_CACHE: Dict[Tuple[str, bool], 'Language'] = {}
++    _INSTANCES: 'weakref.WeakValueDictionary' = weakref.WeakValueDictionary()
++    _RECENT: 'OrderedDict' = OrderedDict()
++    _RECENT_LIMIT = 300
++    _PARSE_CACHE: 'OrderedDict' = OrderedDict()
++    _PARSE_CACHE_LIMIT = 300
+ 
+     def __init__(
+         self,
+@@ -163,8 +168,10 @@
+             tuple(extensions or ()),
+             private,
+         )
+-        if values in cls._INSTANCES:
+-            return cls._INSTANCES[values]
++        existing = Language._INSTANCES.get(values)
++        if existing is not None:
++            Language._remember(values, existing)
++            return existing
+ 
+         instance = cls(
+             language=language,
+@@ -175,8 +182,17 @@
+             extensions=extensions,
+             private=private,
+         )
+-        cls._INSTANCES[values] = instance
++        Language._INSTANCES[values] = instance
++        Language._remember(values, instance)
+         return instance
++
++    @staticmethod
++    def _remember(values: tuple, instance: 'Language') -> None:
++        recent = Language._RECENT
++        recent[values] = instance
++        recent.move_to_end(values)
++        while len(recent) > Language._RECENT_LIMIT:
++            recent.popitem(last=False)
+ 
+     @staticmethod
+     def get(tag: Union[str, 'Language'], normalize=True) -> 'Language':
+@@ -287,8 +303,11 @@
+             # way that we've already solved.
+             tag = tag.to_tag()
+ 
+-        if (tag, normalize) in Language._PARSE_CACHE:
+-            return Language._PARSE_CACHE[tag, normalize]
++        orig_key = (tag, bool(normalize))
++        cached = Language._PARSE_CACHE.get(orig_key)
++        if cached is not None:
++            Language._PARSE_CACHE.move_to_end(orig_key)
++            return cached
+ 
+         data: Dict[str, Any] = {}
+ 
+@@ -342,7 +361,11 @@
+                 data[typ] = value
+ 
+         result = Language.make(**data)
+-        Language._PARSE_CACHE[tag, normalize] = result
++        pc = Language._PARSE_CACHE
++        pc[orig_key] = result
++        pc.move_to_end(orig_key)
++        while len(pc) > Language._PARSE_CACHE_LIMIT:
++            pc.popitem(last=False)
+         return result
+ 
+     def to_tag(self) -> str:

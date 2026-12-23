@@ -1,0 +1,17 @@
+diff --git a/axe_playwright_python/base.py b/axe_playwright_python/base.py
+--- a/axe_playwright_python/base.py
++++ b/axe_playwright_python/base.py
+@@ -82,7 +82,12 @@
+     def __violation_report(self, violation: dict, template: Template) -> str:
+         nodes_str = ""
+         for num, node in enumerate(violation["nodes"], start=1):
+-            targets = ", ".join(node["target"])
++            targets = ", ".join(
++                (t[0] if len(t) == 1 else f"{t[0]} >>> {t[-1]}")
++                if isinstance(t, list)
++                else t
++                for t in node["target"]
++            )
+             nodes_str += f"\n\n\t{num})\tTarget: {targets}"
+             snippet = node.get("html").replace("\n", "")
+             nodes_str += f"\n\t\tSnippet: {snippet}"

@@ -1,0 +1,66 @@
+diff --git a/src/pyproject_api/_via_fresh_subprocess.py b/src/pyproject_api/_via_fresh_subprocess.py
+--- a/src/pyproject_api/_via_fresh_subprocess.py
++++ b/src/pyproject_api/_via_fresh_subprocess.py
+@@ -6,6 +6,7 @@
+ import sys
+ from contextlib import contextmanager
+ from subprocess import PIPE, Popen  # ruff:ignore[suspicious-subprocess-import]  # the backend is spawned with a fixed argv, no shell
++from tempfile import TemporaryDirectory
+ from threading import Thread
+ from typing import TYPE_CHECKING, Any, Final, cast
+ 
+@@ -48,25 +49,35 @@
+     @contextmanager
+     def _send_msg(self, cmd: str, result_file: Path, msg: str) -> Generator[SubprocessCmdStatus, None, None]:  # ruff:ignore[unused-method-argument]  # mirrors the Frontend._send_msg signature
+         env = os.environ.copy()
+-        if backend := os.pathsep.join(str(i) for i in self._backend_paths):
+-            # backend-path goes first (PEP 517), but what the caller already put on PYTHONPATH must stay importable
+-            env["PYTHONPATH"] = os.pathsep.join(filter(None, (backend, env.get("PYTHONPATH"))))
+-        process = Popen(  # ruff:ignore[subprocess-without-shell-equals-true]  # fixed argv, no shell
+-            args=[self.executable, *self.backend_args],
+-            stdout=PIPE,
+-            stderr=PIPE,
+-            stdin=PIPE,
+-            universal_newlines=True,
+-            errors="backslashreplace",
+-            cwd=self._root,
+-            env=env,
+-        )
+-        status: Final[SubprocessCmdStatus] = SubprocessCmdStatus(process, f"{os.linesep}{msg}{os.linesep}")
+-        try:
+-            yield status
+-        finally:
+-            process.kill()
+-            status.join()
++        with TemporaryDirectory() as aliases:
++            entries = []
++            for path in self._backend_paths:
++                entry = str(path)
++                target = os.path.abspath(os.path.join(os.path.abspath(self._root), entry))
++                if os.pathsep in target:
++                    # PYTHONPATH splits at os.pathsep, so reach such a folder through a symlink with a safe name
++                    entry = os.path.join(aliases, os.path.basename(target).replace(os.pathsep, "_"))
++                    os.symlink(target, entry, target_is_directory=True)
++                entries.append(entry)
++            if backend := os.pathsep.join(entries):
++                # backend-path goes first (PEP 517), but what the caller already put on PYTHONPATH must stay importable
++                env["PYTHONPATH"] = os.pathsep.join(filter(None, (backend, env.get("PYTHONPATH"))))
++            process = Popen(  # ruff:ignore[subprocess-without-shell-equals-true]  # fixed argv, no shell
++                args=[self.executable, *self.backend_args],
++                stdout=PIPE,
++                stderr=PIPE,
++                stdin=PIPE,
++                universal_newlines=True,
++                errors="backslashreplace",
++                cwd=self._root,
++                env=env,
++            )
++            status: Final[SubprocessCmdStatus] = SubprocessCmdStatus(process, f"{os.linesep}{msg}{os.linesep}")
++            try:
++                yield status
++            finally:
++                process.kill()
++                status.join()
+ 
+     def send_cmd(
+         self,

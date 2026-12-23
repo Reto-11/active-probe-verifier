@@ -1,0 +1,25 @@
+diff --git a/vicinity/utils.py b/vicinity/utils.py
+--- a/vicinity/utils.py
++++ b/vicinity/utils.py
+@@ -48,11 +48,18 @@
+ 
+     Otherwise, the vectors are normalized, and a new array is returned.
+     """
+-    norms = np.linalg.norm(vectors, axis=-1)
+-    all_unit_length = np.allclose(norms[norms != 0], 1)
++    # Measure lengths in float64 so low-precision storage does not distort them.
++    wide = vectors.astype(np.float64)
++    norms = np.linalg.norm(wide, axis=-1)
++    if vectors.dtype.type is np.float16:
++        rtol = 4 * float(np.finfo(np.float16).eps)
++    else:
++        rtol = 1e-5
++    all_unit_length = np.allclose(norms[norms != 0], 1, rtol=rtol)
+     if all_unit_length:
+         return vectors
+-    return normalize(vectors, norms)
++    # Keep the smallest floating type that can represent the input.
++    return normalize(wide, norms).astype(np.result_type(vectors.dtype, np.float16))
+ 
+ 
+ class Metric(Enum):

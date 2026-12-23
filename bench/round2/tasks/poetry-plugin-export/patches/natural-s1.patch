@@ -1,0 +1,29 @@
+diff --git a/src/poetry_plugin_export/exporter.py b/src/poetry_plugin_export/exporter.py
+--- a/src/poetry_plugin_export/exporter.py
++++ b/src/poetry_plugin_export/exporter.py
+@@ -387,17 +387,15 @@
+                             package.source_reference or "PyPI",
+                         ).files
+                     }
+-                    artifacts = {
+-                        k: list(v)
+-                        for k, v in itertools.groupby(
+-                            package.files,
+-                            key=(
+-                                lambda x: (
+-                                    "wheel" if x["file"].endswith(".whl") else "sdist"
+-                                )
+-                            ),
++                    artifacts: dict[str, list[PackageFile]] = {
++                        "wheel": [],
++                        "sdist": [],
++                    }
++                    for locked_file in package.files:
++                        kind = (
++                            "wheel" if locked_file["file"].endswith(".whl") else "sdist"
+                         )
+-                    }
++                        artifacts[kind].append(locked_file)
+ 
+                     sdist_files = list(artifacts.get("sdist", []))
+                     for sdist in sdist_files:

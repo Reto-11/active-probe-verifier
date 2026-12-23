@@ -1,0 +1,32 @@
+diff --git a/src/snakemake_interface_common/plugin_registry/plugin.py b/src/snakemake_interface_common/plugin_registry/plugin.py
+--- a/src/snakemake_interface_common/plugin_registry/plugin.py
++++ b/src/snakemake_interface_common/plugin_registry/plugin.py
+@@ -35,6 +35,7 @@
+     from argparse import ArgumentParser
+ # Valid Argument types (to distinguish from empty dataclasses)
+ ArgTypes = (str, int, float, bool, list, Path)
++MAX_LIST_SETTING_ITEMS = 256
+ 
+ 
+ @dataclass
+@@ -335,6 +336,20 @@
+     def _parse_type(self, thefield: Field, value: Any, thetype: Any) -> Any:
+         def apply_type(value: Any, thetype: Any) -> Any:
+             try:
++                if typing.get_origin(thetype) is list:
++                    thetype = typing.get_args(thetype)[0]
++                if isinstance(value, list) and thetype is not list:
++                    if len(value) > MAX_LIST_SETTING_ITEMS:
++                        raise ValueError(
++                            f"at most {MAX_LIST_SETTING_ITEMS} values are supported"
++                        )
++                    items = [thetype(item) for item in value]
++                    return [
++                        Path(os.path.expandvars(str(item.expanduser())))
++                        if isinstance(item, Path)
++                        else item
++                        for item in items
++                    ]
+                 return thetype(value)
+             except Exception as e:
+                 raise WorkflowError(

@@ -1,0 +1,12 @@
+diff --git a/tushare/pro/client.py b/tushare/pro/client.py
+--- a/tushare/pro/client.py
++++ b/tushare/pro/client.py
+@@ -40,6 +40,8 @@
+         }
+ 
+         res = requests.post(f"{self.__http_url}/{api_name}", json=req_params, timeout=self.__timeout)
++        if res.status_code >= 400:
++            raise requests.HTTPError(f"HTTP {res.status_code} from {api_name}: {res.text}", response=res)
+         if res:
+             result = json.loads(res.text)
+             if result['code'] != 0:

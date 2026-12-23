@@ -1,0 +1,11 @@
+diff --git a/asgiref/sync.py b/asgiref/sync.py
+--- a/asgiref/sync.py
++++ b/asgiref/sync.py
+@@ -417,6 +417,7 @@
+         except BaseException as e:
+             call_result.set_exception(e)
+         else:
++            context[0] = contextvars.copy_context()
+             call_result.set_result(result)
+         finally:
+             if current_task is not None and task_context is not None:

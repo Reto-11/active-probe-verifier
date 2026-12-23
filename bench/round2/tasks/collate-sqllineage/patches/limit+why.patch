@@ -1,0 +1,39 @@
+diff --git a/collate_sqllineage/core/holders.py b/collate_sqllineage/core/holders.py
+--- a/collate_sqllineage/core/holders.py
++++ b/collate_sqllineage/core/holders.py
+@@ -34,9 +34,35 @@
+         target_columns = set()
+ 
+         # Process nodes only once to determine sources and targets
++        # Read-backs show up as a column feeding itself, either directly
++        # or through the one CTE/subquery column that selects it again.
++        # Checking only that immediate round trip keeps this a cheap local
++        # edge test instead of a graph-wide cycle search, and dead ends are
++        # likewise recognised by their immediate successor, which keeps
++        # large multi-statement graphs fast.
++        def loops_back(node, other):
++            return other == node or (
++                column_graph.has_edge(node, other)
++                and column_graph.has_edge(other, node)
++            )
++
+         for node in column_nodes:
+             in_degree = column_graph.in_degree(node)
+             out_degree = column_graph.out_degree(node)
++            if isinstance(node.parent, Table):
++                in_degree = sum(
++                    1
++                    for p in column_graph.predecessors(node)
++                    if not loops_back(node, p)
++                )
++                out_degree = sum(
++                    1
++                    for s in column_graph.successors(node)
++                    if not loops_back(node, s)
++                    and (
++                        isinstance(s.parent, Table) or column_graph.out_degree(s) > 0
++                    )
++                )
+ 
+             if in_degree == 0:
+                 # Exclude SubQuery-qualified source columns when exclude_subquery=True

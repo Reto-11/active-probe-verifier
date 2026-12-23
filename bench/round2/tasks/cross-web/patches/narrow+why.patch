@@ -1,0 +1,19 @@
+diff --git a/src/cross_web/response.py b/src/cross_web/response.py
+--- a/src/cross_web/response.py
++++ b/src/cross_web/response.py
+@@ -44,7 +44,14 @@
+         headers = headers or {}
+ 
+         if query_params:
+-            url = url + "?" + urlencode(query_params)
++            # Redirect targets here are server callbacks (OAuth, SSO), and the
++            # fragment never reaches a server. These callbacks carry their state in
++            # the query string, so we merge only into the query. Splitting off
++            # fragments would add parsing that no real callback needs.
++            encoded = urlencode(query_params, doseq=True)
++            if encoded:
++                path, _, query = url.partition("?")
++                url = f"{path}?{query}&{encoded}" if query else f"{path}?{encoded}"
+ 
+         return cls(
+             status_code=302,

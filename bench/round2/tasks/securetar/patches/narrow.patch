@@ -1,0 +1,24 @@
+diff --git a/securetar/__init__.py b/securetar/__init__.py
+--- a/securetar/__init__.py
++++ b/securetar/__init__.py
+@@ -1865,7 +1865,7 @@
+         ) from err
+ 
+     try:
+-        dir_iterator = origin_path.iterdir()
++        dir_iterator = list(origin_path.iterdir())
+     except OSError as err:
+         raise AddFileError(
+             origin_path,
+@@ -1888,6 +1888,11 @@
+             tar_file.add(
+                 directory_item.as_posix(), arcname=item_arcname, recursive=False
+             )
++        except (FileNotFoundError, NotADirectoryError):
++            gone = PurePath(arcname, directory_item.name).as_posix().lstrip("/")
++            for inode in [k for k, v in tar_file.inodes.items() if v == gone]:
++                del tar_file.inodes[inode]
++            continue
+         except (OSError, tarfile.TarError) as err:
+             raise AddFileError(
+                 directory_item,

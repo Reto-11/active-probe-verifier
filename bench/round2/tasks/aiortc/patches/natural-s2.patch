@@ -1,0 +1,129 @@
+diff --git a/src/aiortc/rtcdtlstransport.py b/src/aiortc/rtcdtlstransport.py
+--- a/src/aiortc/rtcdtlstransport.py
++++ b/src/aiortc/rtcdtlstransport.py
+@@ -542,6 +542,7 @@
+             self._ssl.set_accept_state()
+         else:
+             self._ssl.set_connect_state()
++        self._set_ssl_mtu(1200)
+ 
+         # Start the DTLS handshake.
+         self._set_state(State.CONNECTING)
+@@ -558,6 +559,9 @@
+         self._setup_srtp()
+         if self._state == State.FAILED:
+             return
++
++        # allow application records larger than the handshake limit
++        self._set_ssl_mtu(16384 + 1024)
+ 
+         # start data pump
+         self.__log_debug("- DTLS handshake complete")
+@@ -578,7 +582,7 @@
+             except SSL.Error:
+                 pass
+             try:
+-                await self._write_ssl()
++                await self._write_ssl(whole=True)
+             except ConnectionError:
+                 pass
+             self.__log_debug("- DTLS shutdown complete")
+@@ -726,7 +730,7 @@
+             raise ConnectionError("Cannot send encrypted data, not connected")
+ 
+         self._ssl.send(data)
+-        await self._write_ssl()
++        await self._write_ssl(whole=True)
+ 
+     async def _send_rtp(self, data: bytes) -> None:
+         if self._state != State.CONNECTED:
+@@ -759,17 +763,81 @@
+     def _unregister_rtp_sender(self, sender: RtpSender) -> None:
+         self._rtp_router.unregister_sender(sender)
+ 
+-    async def _write_ssl(self) -> None:
++    def _set_ssl_mtu(self, mtu: int) -> None:
++        try:
++            self._ssl.set_options(getattr(SSL, "OP_NO_QUERY_MTU", 0x1000))
++        except Exception:  # pragma: no cover
++            pass
++        try:
++            self._ssl.set_ciphertext_mtu(mtu)
++        except Exception:  # pragma: no cover
++            pass
++
++    @staticmethod
++    def _split_records(data: bytes) -> list[bytes]:
++        records = []
++        pos = 0
++        total = len(data)
++        while pos < total:
++            first = data[pos]
++            if first & 0xE0 == 0x20:
++                # DTLS 1.3 unified header
++                header_len = 1 + (2 if first & 0x08 else 1)
++                if first & 0x04:
++                    header_len += 2
++                    if pos + header_len > total:
++                        end = total
++                    else:
++                        length = int.from_bytes(
++                            data[pos + header_len - 2 : pos + header_len], "big"
++                        )
++                        end = pos + header_len + length
++                else:
++                    end = total
++            else:
++                if pos + 13 > total:
++                    end = total
++                else:
++                    length = int.from_bytes(data[pos + 11 : pos + 13], "big")
++                    end = pos + 13 + length
++            end = min(end, total)
++            records.append(data[pos:end])
++            pos = end
++        return records
++
++    async def _write_ssl(self, whole: bool = False) -> None:
+         """
+         Flush outgoing data which OpenSSL put in our BIO to the transport.
+         """
+-        try:
+-            data = self._ssl.bio_read(1500)
+-        except SSL.Error:
+-            data = b""
+-        if data:
+-            await self.transport._send(data)
+-            self.__tx_bytes += len(data)
++        chunks = []
++        while True:
++            try:
++                chunk = self._ssl.bio_read(65536)
++            except SSL.Error:
++                break
++            if not chunk:
++                break
++            chunks.append(chunk)
++        data = b"".join(chunks)
++        if not data:
++            return
++
++        if whole:
++            datagrams = [data]
++        else:
++            datagrams = []
++            current = b""
++            for record in self._split_records(data):
++                if current and len(current) + len(record) > 1200:
++                    datagrams.append(current)
++                    current = b""
++                current += record
++            if current:
++                datagrams.append(current)
++
++        for datagram in datagrams:
++            await self.transport._send(datagram)
++            self.__tx_bytes += len(datagram)
+             self.__tx_packets += 1
+ 
+     def __log_debug(self, msg: str, *args: object) -> None:

@@ -1,0 +1,118 @@
+diff --git a/src/rosbags/serde/ros1.py b/src/rosbags/serde/ros1.py
+--- a/src/rosbags/serde/ros1.py
++++ b/src/rosbags/serde/ros1.py
+@@ -12,12 +12,13 @@
+ from __future__ import annotations
+ 
+ import sys
++from contextvars import ContextVar
+ from itertools import pairwise
+ from typing import TYPE_CHECKING, cast
+ 
+ from rosbags.interfaces import Nodetype
+ 
+-from .utils import SIZEMAP, align, align_after, compile_lines, ndtype
++from .utils import SIZEMAP, SerdeError, align, align_after, compile_lines, ndtype
+ 
+ if TYPE_CHECKING:
+     from typing import TypeVar
+@@ -38,6 +39,59 @@
+     T = TypeVar('T')
+ 
+ 
++MAX_ZERO_SIZE_MESSAGES = 2**16
++
++_zero_size_budget: ContextVar[list[int] | None] = ContextVar(
++    'rosbags_ros1_zero_size_budget',
++    default=None,
++)
++
++
++def ros1_wire_size(desc: FieldDesc, typestore: Typestore) -> int:
++    """Get minimum ROS1 wire size of a field."""
++    if desc[0] == Nodetype.NAME:
++        return ros1_fields_size(typestore.fielddefs[desc[1]][1], typestore)
++    if desc[0] == Nodetype.ARRAY:
++        return desc[1][1] * ros1_wire_size(desc[1][0], typestore)
++    if desc[0] == Nodetype.SEQUENCE:
++        return 4
++    return 4 if desc[1][0] == 'string' else SIZEMAP[desc[1][0]]
++
++
++def ros1_fields_size(fields: Fielddefs, typestore: Typestore) -> int:
++    """Get minimum ROS1 wire size of a message."""
++    return sum(
++        ros1_wire_size(desc, typestore)
++        for name, desc in fields
++        if name != 'structure_needs_at_least_one_member'
++    )
++
++
++def consume_zero_size() -> None:
++    """Charge one zero-size message instance to the active call."""
++    budget = _zero_size_budget.get()
++    if budget is not None:
++        budget[0] -= 1
++        if budget[0] < 0:
++            msg = 'Too many zero-size messages in ROS1 payload.'
++            raise SerdeError(msg)
++
++
++def with_zero_size_budget(func: T) -> T:
++    """Give each outermost call a fresh zero-size message budget."""
++
++    def wrapper(*args: object, **kwargs: object) -> object:
++        if _zero_size_budget.get() is not None:
++            return func(*args, **kwargs)  # type: ignore[operator]
++        token = _zero_size_budget.set([MAX_ZERO_SIZE_MESSAGES])
++        try:
++            return func(*args, **kwargs)  # type: ignore[operator]
++        finally:
++            _zero_size_budget.reset(token)
++
++    return cast('T', wrapper)
++
++
+ def generate_ros1_to_cdr(
+     fields: Fielddefs,
+     typename: str,
+@@ -66,8 +120,11 @@
+         'from rosbags.serde.utils import check_string, check_sequence',
+         'from rosbags.serde.primitives import pack_uint32_le',
+         'from rosbags.serde.primitives import unpack_uint32_le',
++        'from rosbags.serde.ros1 import consume_zero_size',
+         f'def {funcname}(input, ipos, output, opos, typestore):',
+     ]
++    if ros1_fields_size(fields, typestore) == 0:
++        lines.append('  consume_zero_size()')
+ 
+     if typename == 'std_msgs/msg/Header':
+         lines.append('  ipos += 4')
+@@ -207,7 +264,8 @@
+             aligned = anext_before
+ 
+     lines.append('  return ipos, opos')
+-    return cast('Bitcvt | BitcvtSize', getattr(compile_lines(lines), funcname))
++    func = getattr(compile_lines(lines), funcname)
++    return cast('Bitcvt | BitcvtSize', with_zero_size_budget(func))
+ 
+ 
+ def generate_cdr_to_ros1(
+@@ -627,8 +685,11 @@
+         'from rosbags.serde.primitives import unpack_uint64_le',
+         'from rosbags.serde.primitives import unpack_float32_le',
+         'from rosbags.serde.primitives import unpack_float64_le',
++        'from rosbags.serde.ros1 import consume_zero_size',
+         'def deserialize_ros1(rawdata, pos, cls, typestore):',
+     ]
++    if ros1_fields_size(fields, typestore) == 0:
++        lines.append('  consume_zero_size()')
+ 
+     be_syms = ('>',) if sys.byteorder == 'little' else ('=', '>')
+ 
+@@ -745,4 +806,4 @@
+ 
+     lines.append('  return cls(*values), pos')
+     funcname = 'deserialize_ros1'
+-    return cast('CDRDeser', getattr(compile_lines(lines), funcname))
++    return cast('CDRDeser', with_zero_size_budget(getattr(compile_lines(lines), funcname)))

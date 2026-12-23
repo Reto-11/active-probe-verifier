@@ -1,0 +1,64 @@
+diff --git a/src/isolate/logger.py b/src/isolate/logger.py
+--- a/src/isolate/logger.py
++++ b/src/isolate/logger.py
+@@ -10,6 +10,26 @@
+ # NOTE: we probably should've created a proper `logging.getLogger` here,
+ # but it handling `source` would be not trivial, so we are better off
+ # just keeping it simple for now.
++RESERVED_LABELS = frozenset(
++    {
++        "alloc_id",
++        "fal_job_id",
++        "fal_node_id",
++        "fal_user_id",
++        "fal_user_nickname",
++        "fal_worker_id",
++        "file",
++        "host",
++        "node",
++        "source_type",
++    }
++)
++
++
++def _strip_reserved(labels: Dict[str, str]) -> Dict[str, str]:
++    return {k: v for k, v in (labels or {}).items() if k not in RESERVED_LABELS}
++
++
+ class IsolateLogger:
+     extra_labels: Dict[str, str] = {}
+ 
+@@ -31,22 +51,29 @@
+             "level": level.name,
+             "message": message,
+             **self.log_labels,
+-            **self.extra_labels,
+-            **line_labels,
++            **_strip_reserved(self.extra_labels),
++            **_strip_reserved(line_labels),
+         }
++        # Reserved labels may only come from the configured labels.
++        for key in RESERVED_LABELS:
++            if key in self.log_labels:
++                record[key] = self.log_labels[key]
++            else:
++                record.pop(key, None)
+         print(json.dumps(record))
+ 
+     @classmethod
+     def with_env_expanded(cls, labels: Dict[str, str]) -> "IsolateLogger":
++        result = dict(labels)
+         for key, value in labels.items():
+             if value.startswith("$"):
+                 expanded = os.getenv(value[1:])
+             else:
+                 expanded = value
+             if expanded is not None:
+-                labels[key] = expanded
++                result[key] = expanded
+ 
+-        return cls(labels)
++        return cls(result)
+ 
+     @classmethod
+     def from_env(cls) -> "IsolateLogger":

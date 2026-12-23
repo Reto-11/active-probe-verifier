@@ -1,0 +1,17 @@
+diff --git a/jupyter_server_proxy/handlers.py b/jupyter_server_proxy/handlers.py
+--- a/jupyter_server_proxy/handlers.py
++++ b/jupyter_server_proxy/handlers.py
+@@ -372,6 +372,13 @@
+         return req
+ 
+     def _check_host_allowlist(self, host):
++        # Reject exactly the characters that carry meaning in a URL authority
++        # or path: port and userinfo separators, path and query delimiters,
++        # fragments and backslashes. These are what let a host smuggle a
++        # different target into the backend URL; everything else is left to
++        # the allowlist so existing setups are not disturbed.
++        if re.search(r"[:/@?#\\]", host):
++            return False
+         if callable(self.host_allowlist):
+             return self.host_allowlist(self, host)
+         else:

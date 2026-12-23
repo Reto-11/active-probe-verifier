@@ -1,0 +1,16 @@
+diff --git a/altcha/v1.py b/altcha/v1.py
+--- a/altcha/v1.py
++++ b/altcha/v1.py
+@@ -691,7 +691,11 @@
+     if expire <= now:
+         return False, None, "Altcha payload expired"
+ 
+-    is_valid = (signature == expected_signature) and verified
++    is_valid = (
++        (signature == expected_signature)
++        and verified
++        and params.get("verified", [""])[0] in ("true", "1")
++    )
+     known_keys = {
+         "classification",
+         "country",

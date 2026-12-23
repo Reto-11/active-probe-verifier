@@ -1,0 +1,20 @@
+diff --git a/agateexcel/table_xls.py b/agateexcel/table_xls.py
+--- a/agateexcel/table_xls.py
++++ b/agateexcel/table_xls.py
+@@ -104,6 +104,16 @@
+                         agate_type = agate.TimeDelta()
+                     if not with_time:
+                         agate_type = agate.Date()
++                # Excel stores dates and numbers as the same float, so a column that mixes
++                # only numbers and dates is ambiguous and is best left exactly as stored.
++                # A text cell is the clear signal that someone annotated a date column,
++                # so that is the case we convert. This avoids reinterpreting numeric data
++                # that merely happens to carry a date format on some cells.
++                elif xlrd.biffh.XL_CELL_DATE in types and xlrd.biffh.XL_CELL_TEXT in types:
++                    values = [
++                        normalize_dates([v], book.datemode)[0][0] if t == xlrd.biffh.XL_CELL_DATE else v
++                        for v, t in zip(values, types)
++                    ]
+ 
+                 if header:
+                     name = str(sheet.cell_value(skip_lines, i)) or None

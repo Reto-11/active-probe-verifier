@@ -1,0 +1,44 @@
+diff --git a/liquid/filters/standard.py b/liquid/filters/standard.py
+--- a/liquid/filters/standard.py
++++ b/liquid/filters/standard.py
+@@ -2,6 +2,7 @@
+ import re
+ import math
+ import html
++from contextvars import ContextVar
+ from datetime import datetime
+ 
+ from jinja2.filters import FILTERS
+@@ -90,6 +91,22 @@
+ 
+     def __bool__(self):
+         return False
++
++
++# Set while a sandboxed render is running. It is a callable taking (obj, prop)
++# and returning whether the sandbox's security policy allows reading that
++# attribute. None means there is no sandbox, so nothing is restricted.
++_sandbox_attribute_policy = ContextVar("sandbox_attribute_policy", default=None)
++
++
++def _attribute_allowed(obj, prop):
++    """Return True if the active sandbox policy allows reading prop from obj."""
++    policy = _sandbox_attribute_policy.get()
++    if policy is None:
++        return True
++    if not isinstance(prop, str):
++        return False
++    return bool(policy(obj, prop))
+ 
+ 
+ def _get_prop(obj, prop):
+@@ -102,6 +119,9 @@
+     try:
+         return obj[prop]
+     except (TypeError, KeyError, IndexError):
++        if not _attribute_allowed(obj, prop):
++            # A refused attribute behaves exactly like a missing one.
++            return None
+         try:
+             return getattr(obj, prop)
+         except (AttributeError, TypeError):

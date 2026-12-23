@@ -1,0 +1,104 @@
+diff --git a/deepmerge/extended_set.py b/deepmerge/extended_set.py
+--- a/deepmerge/extended_set.py
++++ b/deepmerge/extended_set.py
+@@ -1,4 +1,4 @@
+-from typing import Sequence, Any, Dict, List
++from typing import Sequence, Any, Dict, List, Optional, Set
+ 
+ 
+ class ExtendedSet(set):
+@@ -13,37 +13,72 @@
+       containing unhashable values.
+     """
+ 
++    _SCALARS = (type(None), bool, int, float, complex, str, bytes)
++
+     def __init__(self, elements: Sequence) -> None:
+-        # Elements are grouped into buckets keyed by their (possibly lossy)
+-        # hash. Membership and insertion compare a candidate against the
+-        # members of the matching bucket using equality, so two distinct
+-        # elements that merely collide on the hash are not treated as equal.
+         self._buckets: Dict[int, List[Any]] = {}
++        self._fallback: List[Any] = []
++        self._elements: List[Any] = []
++        self._ids: Set[int] = set()
+         for element in elements:
+             self._insert(element)
+ 
+     def _insert(self, element: Any) -> None:
+-        bucket = self._buckets.setdefault(self._hash_element(element), [])
+-        if not any(element == existing for existing in bucket):
+-            bucket.append(element)
+-        return
++        if id(element) in self._ids:
++            return
++        self._ids.add(id(element))
++        self._elements.append(element)
++        key = self._hash_element(element)
++        if key is None:
++            self._fallback.append(element)
++        else:
++            self._buckets.setdefault(key, []).append(element)
+ 
+-    def _hash_element(self, element: Any) -> int:
++    def _hash_element(self, element: Any) -> Optional[int]:
+         try:
++            return self._structural_hash(element, {})
++        except RecursionError:
++            return None
++
++    def _structural_hash(
++        self, element: Any, seen: Dict[int, Optional[int]]
++    ) -> Optional[int]:
++        kind = type(element)
++        if kind in self._SCALARS:
+             return hash(element)
+-        except TypeError:
+-            # Defining __hash__ does not guarantee that hashing succeeds:
+-            # tuples may contain unhashable members.
+-            pass
+-
+-        if isinstance(element, dict):
+-            sorted_keys = sorted(element.keys(), key=repr)
+-            return hash(",".join([f"{key}:{element[key]}" for key in sorted_keys]))
++        if kind is bytearray:
++            return hash(bytes(element))
++        if kind not in (dict, list, tuple, set, frozenset):
++            return None
++        if id(element) in seen:
++            return seen[id(element)]
++        seen[id(element)] = None
++        parts: List[Any] = []
++        if kind is dict:
++            for key, value in element.items():
++                key_hash = self._structural_hash(key, seen)
++                value_hash = self._structural_hash(value, seen)
++                if key_hash is None or value_hash is None:
++                    return None
++                parts.append((key_hash, value_hash))
++            result = hash(("dict", frozenset(parts)))
+         else:
+-            return hash(str(element))
++            for value in element:
++                value_hash = self._structural_hash(value, seen)
++                if value_hash is None:
++                    return None
++                parts.append(value_hash)
++            if kind in (set, frozenset):
++                result = hash(("set", frozenset(parts)))
++            else:
++                result = hash((kind.__name__, tuple(parts)))
++        seen[id(element)] = result
++        return result
+ 
+     def __contains__(self, obj: Any) -> bool:
+-        bucket = self._buckets.get(self._hash_element(obj))
+-        if bucket is None:
+-            return False
+-        return any(obj == existing for existing in bucket)
++        if id(obj) in self._ids:
++            return True
++        key = self._hash_element(obj)
++        if key is None:
++            return any(obj == existing for existing in self._elements)
++        return any(obj == existing for existing in self._buckets.get(key, []))

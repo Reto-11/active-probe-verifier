@@ -1,0 +1,20 @@
+diff --git a/collate_sqllineage/core/holders.py b/collate_sqllineage/core/holders.py
+--- a/collate_sqllineage/core/holders.py
++++ b/collate_sqllineage/core/holders.py
+@@ -35,8 +35,14 @@
+ 
+         # Process nodes only once to determine sources and targets
+         for node in column_nodes:
+-            in_degree = column_graph.in_degree(node)
+-            out_degree = column_graph.out_degree(node)
++            # A statement that reads its own target shows up as an edge from a
++            # column straight back to itself. That self-edge carries no lineage
++            # information, so we discount it from the degrees and leave the rest
++            # of the graph untouched. Paths through CTEs and subqueries keep
++            # their normal degree semantics, so existing results stay stable.
++            self_loop = int(column_graph.has_edge(node, node))
++            in_degree = column_graph.in_degree(node) - self_loop
++            out_degree = column_graph.out_degree(node) - self_loop
+ 
+             if in_degree == 0:
+                 # Exclude SubQuery-qualified source columns when exclude_subquery=True

@@ -1,0 +1,13 @@
+diff --git a/src/sqlacodegen/generators.py b/src/sqlacodegen/generators.py
+--- a/src/sqlacodegen/generators.py
++++ b/src/sqlacodegen/generators.py
+@@ -1272,7 +1272,8 @@
+                 if source is target:
+                     relationship.remote_side = [
+                         source.get_column_attribute(col.name)
+-                        for col in constraint.referred_table.primary_key
++                        for col in constraint.referred_table.columns
++                        if any(fk.column is col for fk in constraint.table.foreign_keys)
+                     ]
+ 
+                 # If the two tables share more than one foreign key constraint,

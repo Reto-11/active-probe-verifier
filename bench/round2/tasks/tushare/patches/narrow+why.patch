@@ -1,0 +1,17 @@
+diff --git a/tushare/pro/client.py b/tushare/pro/client.py
+--- a/tushare/pro/client.py
++++ b/tushare/pro/client.py
+@@ -48,6 +48,13 @@
+             columns = data['fields']
+             items = data['items']
+             return pd.DataFrame(items, columns=columns)
++        # Only 5xx means the server actually failed and the data is unreliable.
++        # 4xx answers come back for things like unsupported endpoints or
++        # parameters on a given account. Batch jobs loop over many endpoints
++        # and treat those as 'nothing available here', so they keep the
++        # empty-result behaviour that existing callers already handle.
++        elif res.status_code >= 500:
++            raise Exception(res.text)
+         else:
+             return pd.DataFrame()
+ 

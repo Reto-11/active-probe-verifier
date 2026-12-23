@@ -1,0 +1,30 @@
+diff --git a/tushare/pro/client.py b/tushare/pro/client.py
+--- a/tushare/pro/client.py
++++ b/tushare/pro/client.py
+@@ -12,6 +12,7 @@
+ import json
+ from functools import partial
+ import requests
++from http import HTTPStatus
+ 
+ 
+ class DataApi:
+@@ -40,7 +41,7 @@
+         }
+ 
+         res = requests.post(f"{self.__http_url}/{api_name}", json=req_params, timeout=self.__timeout)
+-        if res:
++        if res.ok:
+             result = json.loads(res.text)
+             if result['code'] != 0:
+                 raise Exception(result['msg'])
+@@ -49,7 +50,8 @@
+             items = data['items']
+             return pd.DataFrame(items, columns=columns)
+         else:
+-            return pd.DataFrame()
++            status = HTTPStatus(res.status_code)
++            raise Exception(f"HTTP {status.value} {status.phrase}: {res.text}")
+ 
+     def __getattr__(self, name):
+         return partial(self.query, name)

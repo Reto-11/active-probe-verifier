@@ -1,0 +1,26 @@
+diff --git a/srsly/_json_api.py b/srsly/_json_api.py
+--- a/srsly/_json_api.py
++++ b/srsly/_json_api.py
+@@ -196,15 +196,18 @@
+ def _yield_json_lines(
+     stream: Iterable[str], skip: bool = False
+ ) -> Iterable[JSONOutput]:
+-    line_no = 1
+-    for line in stream:
++    # Count every line, including blank and skipped ones, so that the number in
++    # the error message matches the position in the input.
++    for line_no, line in enumerate(stream, 1):
+         line = line.strip()
+-        if line == "":
++        if not line:
+             continue
+         try:
+             yield ujson.loads(line)
+         except ValueError:
+             if skip:
+                 continue
++            if isinstance(line, bytes):
++                # gzip streams yield bytes: show the decoded text, not b'...'
++                line = line.decode("utf8")
+             raise ValueError(f"Invalid JSON on line {line_no}: {line}")
+-        line_no += 1

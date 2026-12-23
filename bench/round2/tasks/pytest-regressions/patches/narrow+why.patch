@@ -1,0 +1,94 @@
+diff --git a/src/pytest_regressions/_artifacts.py b/src/pytest_regressions/_artifacts.py
+--- a/src/pytest_regressions/_artifacts.py
++++ b/src/pytest_regressions/_artifacts.py
+@@ -57,6 +57,15 @@
+         self._rootdir = rootdir
+         self._index = directory / f"index-{worker}.json"
+         self._entries: list[_IndexEntry] = []
++        # Directories are searched recursively, since that is where users merge
++        # the artifacts of several sessions and CI jobs. A zip is what a single
++        # CI job uploads: its artifacts folder zipped as is, so its indexes sit at
++        # the root or inside that one top-level folder, which the existing zip
++        # lookup already handles without walking the whole archive.
++        self._previous = {
++            path.name: path.stat().st_mtime_ns
++            for path in directory.glob(_INDEX_PATTERN)
++        }
+ 
+     def record(
+         self, nodeid: str, reference: Path, expected: Path | None, obtained: Path
+@@ -104,10 +113,14 @@
+         Whether any process of this session saved artifacts.
+ 
+         Looks for indexes on disk rather than at this recorder's entries, as with xdist
+-        the failures are recorded by the workers. Any index found was written by this
+-        session, since the ones from previous sessions are deleted when it starts.
+-        """
+-        return any(self.directory.glob(_INDEX_PATTERN))
++        the failures are recorded by the workers. Indexes unchanged since this session
++        started were left by previous sessions.
++        """
++        current = {
++            path.name: path.stat().st_mtime_ns
++            for path in self.directory.glob(_INDEX_PATTERN)
++        }
++        return bool(current.items() - self._previous.items())
+ 
+     def _save_artifact(self, source: Path, destination: Path) -> str:
+         """
+@@ -126,22 +139,15 @@
+     """
+     Set up the recording of failed checks if `--regression-artifacts` was given.
+ 
+-    Indexes left by a previous session are deleted, so `--regen-from` does not apply
+-    them too. Only the controller deletes them (or the single process without xdist):
+-    this runs in `pytest_configure`, before xdist starts the workers, so it never
+-    deletes a worker's index.
++    The directory is left alone until a check fails: a successful session does not
++    create it, and cleaning up what earlier sessions left there is up to the user.
+     """
+     directory = config.getoption("regression_artifacts")
+     if directory is None:
+         return
+     directory = config.invocation_params.dir / directory
+     workerinput = getattr(config, "workerinput", None)
+-    if workerinput is None:
+-        for index in directory.glob(_INDEX_PATTERN):
+-            index.unlink()
+-        worker = "main"
+-    else:
+-        worker = workerinput["workerid"]
++    worker = "main" if workerinput is None else workerinput["workerid"]
+     config.stash[_RECORDER_KEY] = ArtifactsRecorder(
+         directory, config.rootpath.resolve(), worker
+     )
+@@ -213,17 +219,19 @@
+         candidates: list[Self] = []
+         found = False
+         if source.is_dir():
+-            root = source.resolve()
+-
+-            def read_file(name: str) -> bytes:
+-                # The index may come from an untrusted CI run, e.g. of a pull request.
+-                path = (root / name).resolve()
+-                if not path.is_relative_to(root):
+-                    raise ValueError(f"path outside the artifacts: {name}")
+-                return path.read_bytes()
+-
+-            for index in sorted(source.glob(_INDEX_PATTERN)):
++            for index in sorted(source.rglob(_INDEX_PATTERN)):
++                relative = index.relative_to(source)
++                if relative.parent.name in ("expected", "obtained") or not index.is_file():
++                    continue
+                 found = True
++
++                def read_file(name: str, root: Path = index.parent.resolve()) -> bytes:
++                    # The index may come from an untrusted CI run, e.g. of a pull request.
++                    path = (root / name).resolve()
++                    if not path.is_relative_to(root):
++                        raise ValueError(f"path outside the artifacts: {name}")
++                    return path.read_bytes()
++
+                 candidates += cls.from_index(index.read_bytes(), read_file, str(index))
+         elif zipfile.is_zipfile(source):
+             with zipfile.ZipFile(source) as archive:

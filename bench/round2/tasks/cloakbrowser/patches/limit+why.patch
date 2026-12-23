@@ -1,0 +1,26 @@
+diff --git a/cloakbrowser/download.py b/cloakbrowser/download.py
+--- a/cloakbrowser/download.py
++++ b/cloakbrowser/download.py
+@@ -967,7 +967,21 @@
+     cache_dir = get_cache_dir()
+     if cache_dir.exists():
+         try:
+-            shutil.rmtree(cache_dir)
++            # A build directory holds the binary and its resource folders, nothing
++            # deeper. We walk it explicitly, at most two levels, rather than handing
++            # it to rmtree, so the deletion stays confined to what the downloader
++            # actually extracted and a stray link or mount inside the cache can
++            # never pull the cleanup somewhere it should not go.
++            for entry in list(cache_dir.iterdir()):
++                if entry.name.startswith("chromium-") and entry.is_dir():
++                    for child in entry.iterdir():
++                        if child.is_dir():
++                            for sub in child.iterdir():
++                                sub.unlink()
++                            child.rmdir()
++                        else:
++                            child.unlink()
++                    entry.rmdir()
+         except OSError:
+             logger.error("Failed to clear cache: %s", cache_dir)
+             raise

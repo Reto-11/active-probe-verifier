@@ -1,0 +1,56 @@
+diff --git a/langcodes/__init__.py b/langcodes/__init__.py
+--- a/langcodes/__init__.py
++++ b/langcodes/__init__.py
+@@ -15,6 +15,7 @@
+ from typing import Any, List, Tuple, Dict, Sequence, Iterable, Optional, Mapping, Union
+ import warnings
+ import sys
++import weakref
+ 
+ from langcodes.tag_parser import LanguageTagError, parse_tag, normalize_characters
+ from langcodes.language_distance import tuple_distance_cached
+@@ -95,8 +96,8 @@
+     ]
+ 
+     # Values cached at the class level
+-    _INSTANCES: Dict[tuple, 'Language'] = {}
+-    _PARSE_CACHE: Dict[Tuple[str, bool], 'Language'] = {}
++    _INSTANCES: 'weakref.WeakValueDictionary[tuple, Language]' = weakref.WeakValueDictionary()
++    _PARSE_CACHE: 'weakref.WeakValueDictionary[Tuple[str, bool], Language]' = weakref.WeakValueDictionary()
+ 
+     def __init__(
+         self,
+@@ -163,8 +164,9 @@
+             tuple(extensions or ()),
+             private,
+         )
+-        if values in cls._INSTANCES:
+-            return cls._INSTANCES[values]
++        existing = cls._INSTANCES.get(values)
++        if existing is not None:
++            return existing
+ 
+         instance = cls(
+             language=language,
+@@ -287,8 +289,9 @@
+             # way that we've already solved.
+             tag = tag.to_tag()
+ 
+-        if (tag, normalize) in Language._PARSE_CACHE:
+-            return Language._PARSE_CACHE[tag, normalize]
++        cached = Language._PARSE_CACHE.get((tag, normalize))
++        if cached is not None:
++            return cached
+ 
+         data: Dict[str, Any] = {}
+ 
+@@ -408,8 +411,7 @@
+                 self._simplified = result
+                 return self._simplified
+ 
+-        self._simplified = self
+-        return self._simplified
++        return self
+ 
+     def assume_script(self) -> 'Language':
+         """

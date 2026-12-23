@@ -1,0 +1,83 @@
+diff --git a/liquid/filters/standard.py b/liquid/filters/standard.py
+--- a/liquid/filters/standard.py
++++ b/liquid/filters/standard.py
+@@ -5,6 +5,12 @@
+ from datetime import datetime
+ 
+ from jinja2.filters import FILTERS
++from jinja2.sandbox import SandboxedEnvironment
++
++try:
++    from jinja2 import pass_environment
++except ImportError:  # pragma: no cover - jinja2 < 3
++    from jinja2 import environmentfilter as pass_environment  # type: ignore
+ 
+ from .manager import FilterManager
+ 
+@@ -92,22 +98,28 @@
+         return False
+ 
+ 
+-def _get_prop(obj, prop):
++def _get_prop(obj, prop, env=None):
+     """Get the property of the object, allow via getitem.
+ 
+     A missing key, an out-of-range index or an attribute that getattr()
+     rejects all resolve to None: liquid renders them as nil rather than
+-    failing the render.
++    failing the render. In a sandboxed environment, an attribute that the
++    environment's policy refuses also resolves to None.
+     """
+     try:
+         return obj[prop]
+     except (TypeError, KeyError, IndexError):
+         try:
+-            return getattr(obj, prop)
++            value = getattr(obj, prop)
+         except (AttributeError, TypeError):
+             # TypeError: getattr() rejects a non-string name, such as one that
+             # was only usable as a sequence index.
+             return None
++        if isinstance(env, SandboxedEnvironment) and not env.is_safe_attribute(
++            obj, prop, value
++        ):
++            return None
++        return value
+ 
+ 
+ # Jinja comes with thses filters
+@@ -362,22 +374,25 @@
+ 
+ 
+ @standard_filter_manager.register
+-def where(base, prop, value):
++@pass_environment
++def where(env, base, prop, value):
+     """Query a list of objects with a given property value"""
+-    ret = [bas for bas in base if _get_prop(bas, prop) == value]
++    ret = [bas for bas in base if _get_prop(bas, prop, env) == value]
+     return ret or EmptyDrop()
+ 
+ 
+ @standard_filter_manager.register(["liquid_map", "map"])
+-def liquid_map(base, prop):
++@pass_environment
++def liquid_map(env, base, prop):
+     """Map a property to a list of objects"""
+-    return [_get_prop(bas, prop) for bas in base]
+-
+-
+-@standard_filter_manager.register
+-def attr(base, prop):
++    return [_get_prop(bas, prop, env) for bas in base]
++
++
++@standard_filter_manager.register
++@pass_environment
++def attr(env, base, prop):
+     """Similar as `__getattr__()` but also works like `__getitem__()"""
+-    return _get_prop(base, prop)
++    return _get_prop(base, prop, env)
+ 
+ 
+ # @standard_filter_manager.register

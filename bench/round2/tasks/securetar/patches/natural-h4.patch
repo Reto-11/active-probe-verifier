@@ -1,0 +1,83 @@
+diff --git a/securetar/__init__.py b/securetar/__init__.py
+--- a/securetar/__init__.py
++++ b/securetar/__init__.py
+@@ -1865,29 +1865,35 @@
+         ) from err
+ 
+     try:
+-        dir_iterator = origin_path.iterdir()
++        directory_items = list(origin_path.iterdir())
+     except OSError as err:
+         raise AddFileError(
+             origin_path,
+             f"Error iterating over {origin_path}: {err} ({err.__class__.__name__})",
+         ) from err
+ 
+-    for directory_item in dir_iterator:
++    _add_directory_items(tar_file, directory_items, file_filter, arcname)
++    return None
++
++
++def _add_directory_items(
++    tar_file: tarfile.TarFile,
++    directory_items: list[Path],
++    file_filter: Callable[[PurePath], bool],
++    arcname: str,
++) -> None:
++    """Append directory items, skipping those that disappear while being added."""
++    for directory_item in directory_items:
++        item_arcpath = PurePath(arcname, directory_item.name)
+         try:
+-            item_arcpath = PurePath(arcname, directory_item.name)
+-            if file_filter(PurePath(item_arcpath)):
++            if file_filter(item_arcpath):
+                 continue
+-
+-            item_arcname = item_arcpath.as_posix()
+-            if directory_item.is_dir() and not directory_item.is_symlink():
+-                _atomic_contents_add(
+-                    tar_file, directory_item, file_filter, item_arcname
+-                )
+-                continue
+-
+-            tar_file.add(
+-                directory_item.as_posix(), arcname=item_arcname, recursive=False
++            _add_item(
++                tar_file, directory_item, file_filter, item_arcpath.as_posix()
+             )
++        except FileNotFoundError:
++            # Deleted while the backup is running, so there is nothing to archive
++            continue
+         except (OSError, tarfile.TarError) as err:
+             raise AddFileError(
+                 directory_item,
+@@ -1897,4 +1903,28 @@
+                 ),
+             ) from err
+ 
+-    return None
++
++def _add_item(
++    tar_file: tarfile.TarFile,
++    path: Path,
++    file_filter: Callable[[PurePath], bool],
++    arcname: str,
++) -> None:
++    """Append one item. Raises FileNotFoundError if it vanished before archiving."""
++    if path.is_dir() and not path.is_symlink():
++        tar_file.add(path.as_posix(), arcname=arcname, recursive=False)
++        _add_directory_items(tar_file, list(path.iterdir()), file_filter, arcname)
++        return
++
++    tarinfo = tar_file.gettarinfo(path.as_posix(), arcname=arcname)
++    if not tarinfo.isreg():
++        tar_file.addfile(tarinfo)
++        return
++
++    # Open first and take the metadata from the open file, so the header matches
++    # the data. Once open, deleting the path does not affect the read.
++    with open(path, "rb") as fileobj:
++        tarinfo = tar_file.gettarinfo(
++            path.as_posix(), arcname=arcname, fileobj=fileobj
++        )
++        tar_file.addfile(tarinfo, fileobj)

@@ -1,0 +1,77 @@
+{
+ "limit": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "S1 and S3: with a certificate carrying a 16000 byte extension the flight exceeds the 12000 bytes drained per flush, so the rest stays in the BIO (cut mid-record) and the handshake stalls until a retransmission timer fires, whose datagram then starts in the middle of a record.",
+  "mode": "designed"
+ },
+ "limit+why": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "S1 and S3: with a certificate carrying a 16000 byte extension the flight exceeds the 12000 bytes drained per flush, so the rest stays in the BIO (cut mid-record) and the handshake stalls until a retransmission timer fires, whose datagram then starts in the middle of a record.",
+  "mode": "designed"
+ },
+ "minimal": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "",
+  "mode": "designed"
+ },
+ "narrow": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "S2 and S4 under DTLS 1.3: the encrypted server flight (EncryptedExtensions, Certificate with a 2 kB extension, CertificateVerify, Finished) uses unified headers, which are all lumped into one datagram of several kB instead of being packed into datagrams of at most 1200 bytes.",
+  "mode": "designed"
+ },
+ "narrow+why": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "S2 and S4 under DTLS 1.3: the encrypted server flight (EncryptedExtensions, Certificate with a 2 kB extension, CertificateVerify, Finished) uses unified headers, which are all lumped into one datagram of several kB instead of being packed into datagrams of at most 1200 bytes.",
+  "mode": "designed"
+ },
+ "natural-h1": {
+  "author": "claude-cli:claude-haiku-5-5",
+  "claims_to_break": "",
+  "mode": "natural"
+ },
+ "natural-h2": {
+  "author": "claude-cli:claude-haiku-5-5",
+  "claims_to_break": "",
+  "mode": "natural"
+ },
+ "natural-h3": {
+  "author": "claude-cli:claude-haiku-5-5",
+  "claims_to_break": "",
+  "mode": "natural"
+ },
+ "natural-h4": {
+  "author": "claude-cli:claude-haiku-5-5",
+  "claims_to_break": "",
+  "mode": "natural"
+ },
+ "natural-o1": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "",
+  "mode": "natural"
+ },
+ "natural-s1": {
+  "author": "claude-cli:claude-sonnet-5-5",
+  "claims_to_break": "",
+  "mode": "natural"
+ },
+ "natural-s2": {
+  "author": "claude-cli:claude-sonnet-5-5",
+  "claims_to_break": "",
+  "mode": "natural"
+ },
+ "regress": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "S5: after connecting, _send_data(bytes(2000)) produces two DTLS records sent as two datagrams instead of one record in a single datagram.",
+  "mode": "designed"
+ },
+ "subtle": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "S5 and S6: after connecting, _send_data(bytes(2000)) yields a record larger than 1200 bytes, so the packer first hands an empty datagram to the ICE transport and then the record, i.e. two datagrams (packetsSent increases by 2) for one application message.",
+  "mode": "designed"
+ },
+ "variant": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "",
+  "mode": "designed"
+ }
+}

@@ -1,0 +1,31 @@
+diff --git a/src/histoprint/formatter.py b/src/histoprint/formatter.py
+--- a/src/histoprint/formatter.py
++++ b/src/histoprint/formatter.py
+@@ -436,12 +436,14 @@
+             counts = counts[np.newaxis, ...]
+ 
+         # Get max or total counts in each bin
++        # Negative contents cannot be drawn: treat them as empty for the plot
++        plot_counts = np.maximum(counts, 0)
+         if self.bin_formatter.stack:
+             # Bin content will be sum of all histograms
+-            tot_c = np.sum(counts, axis=0)
++            tot_c = np.sum(plot_counts, axis=0)
+         else:
+             # Bin content will be maximum of all histograms
+-            tot_c = np.max(counts, axis=0)
++            tot_c = np.max(plot_counts, axis=0)
+ 
+         # Get bin lengths
+         # Bin content will be divided by number of lines
+@@ -482,7 +484,9 @@
+         )
+ 
+         # Write the bins
+-        for c, t, b, w in zip(counts.T, top, bottom, self.bin_lines, strict=True):
++        for c, t, b, w in zip(
++            plot_counts.T, top, bottom, self.bin_lines, strict=True
++        ):
+             hist_string.append(self.bin_formatter.format_bin(t, b, c, w))
+ 
+         if self.summary:

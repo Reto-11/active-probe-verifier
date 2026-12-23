@@ -1,0 +1,12 @@
+diff --git a/mistralai/observability/otel/redaction.py b/mistralai/observability/otel/redaction.py
+--- a/mistralai/observability/otel/redaction.py
++++ b/mistralai/observability/otel/redaction.py
+@@ -253,7 +253,7 @@
+             return value
+         if self._recursive:
+             return _map_leaves(value, lambda leaf: self._mask_function(context.field, leaf))
+-        return self._mask_function(context.field, value)
++        return self._mask_function(context.field, _map_leaves(value, lambda leaf: leaf))
+ 
+ 
+ def _redact_value(

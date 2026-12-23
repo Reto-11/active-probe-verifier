@@ -1,0 +1,90 @@
+diff --git a/securetar/__init__.py b/securetar/__init__.py
+--- a/securetar/__init__.py
++++ b/securetar/__init__.py
+@@ -1852,12 +1852,25 @@
+     origin_path: Path,
+     file_filter: Callable[[PurePath], bool],
+     arcname: str,
++    is_root: bool = True,
+ ) -> None:
+-    """Append directories and/or files to the TarFile if file_filter returns False."""
++    """Append directories and/or files to the TarFile if file_filter returns False.
++
++    Items that disappear while the archive is being built are skipped. A missing
++    origin path is still reported as an error.
++    """
+ 
+     # Add directory only (recursive=False) to ensure we also archive empty directories
+     try:
+         tar_file.add(origin_path.as_posix(), arcname=arcname, recursive=False)
++    except FileNotFoundError as err:
++        if not is_root:
++            # Directory vanished before it could be added, nothing to archive
++            return None
++        raise AddFileError(
++            origin_path,
++            f"Error adding {origin_path} to tarfile: {err} ({err.__class__.__name__})",
++        ) from err
+     except (OSError, tarfile.TarError) as err:
+         raise AddFileError(
+             origin_path,
+@@ -1866,13 +1879,30 @@
+ 
+     try:
+         dir_iterator = origin_path.iterdir()
++    except FileNotFoundError:
++        # Directory vanished, keep whatever was already archived
++        return None
+     except OSError as err:
+         raise AddFileError(
+             origin_path,
+             f"Error iterating over {origin_path}: {err} ({err.__class__.__name__})",
+         ) from err
+ 
+-    for directory_item in dir_iterator:
++    while True:
++        try:
++            directory_item = next(dir_iterator, None)
++        except FileNotFoundError:
++            # Directory vanished while being listed, keep items archived so far
++            return None
++        except OSError as err:
++            raise AddFileError(
++                origin_path,
++                f"Error iterating over {origin_path}: {err} ({err.__class__.__name__})",
++            ) from err
++
++        if directory_item is None:
++            return None
++
+         try:
+             item_arcpath = PurePath(arcname, directory_item.name)
+             if file_filter(PurePath(item_arcpath)):
+@@ -1881,13 +1911,20 @@
+             item_arcname = item_arcpath.as_posix()
+             if directory_item.is_dir() and not directory_item.is_symlink():
+                 _atomic_contents_add(
+-                    tar_file, directory_item, file_filter, item_arcname
++                    tar_file,
++                    directory_item,
++                    file_filter,
++                    item_arcname,
++                    is_root=False,
+                 )
+                 continue
+ 
+             tar_file.add(
+                 directory_item.as_posix(), arcname=item_arcname, recursive=False
+             )
++        except FileNotFoundError:
++            # Item disappeared while being processed, skip it
++            continue
+         except (OSError, tarfile.TarError) as err:
+             raise AddFileError(
+                 directory_item,
+@@ -1896,5 +1933,3 @@
+                     f"{err} ({err.__class__.__name__})"
+                 ),
+             ) from err
+-
+-    return None

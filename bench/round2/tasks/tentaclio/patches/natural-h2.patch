@@ -1,0 +1,29 @@
+diff --git a/src/tentaclio/clients/ftp_client.py b/src/tentaclio/clients/ftp_client.py
+--- a/src/tentaclio/clients/ftp_client.py
++++ b/src/tentaclio/clients/ftp_client.py
+@@ -167,13 +167,18 @@
+         if not self.private_key_path:
+             raise exceptions.FTPError("No private key path provided.")
+ 
+-        with open(self.private_key_path, "r", encoding="utf-8") as head:
+-            key_id = head.readline()[11:][:-18]
+-
+-        key_types = {"DSA": DSSKey, "EC": ECDSAKey, "OPENSSH": Ed25519Key, "RSA": RSAKey}
+-        key = key_types[key_id.strip()]  # type: type[PKey]
+-        private_key = key.from_private_key_file(self.private_key_path, self.private_key_password)
+-        return private_key
++        # Raises FileNotFoundError if the key file does not exist.
++        with open(self.private_key_path, "rb") as f:
++            f.read()
++
++        password = self.private_key_password or None
++        key_classes = (RSAKey, ECDSAKey, Ed25519Key, DSSKey)
++        for key_class in key_classes:
++            try:
++                return key_class.from_private_key_file(self.private_key_path, password)
++            except Exception:  # paramiko raises several unrelated error types
++                continue
++        raise exceptions.FTPError("Unable to load a supported private key from the file.")
+ 
+     def _authenticate(self, transport: Transport) -> None:
+         if self.private_key_path:

@@ -1,0 +1,72 @@
+{
+ "limit": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "S2: a catalog nested three include() levels deep, e.g. path('a/', include([path('b/', include([path('c/', include([path('jsi18n/', JavaScriptCatalog.as_view(packages=['recurrence']))]))]))])), is never found, so no /a/b/c/jsi18n/ script is added to the media.",
+  "mode": "designed"
+ },
+ "limit+why": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "S2: a catalog nested three include() levels deep, e.g. path('a/', include([path('b/', include([path('c/', include([path('jsi18n/', JavaScriptCatalog.as_view(packages=['recurrence']))]))]))])), is never found, so no /a/b/c/jsi18n/ script is added to the media.",
+  "mode": "designed"
+ },
+ "minimal": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "",
+  "mode": "designed"
+ },
+ "narrow": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "S1: a catalog without packages, e.g. path('jsi18n/', JavaScriptCatalog.as_view()), serves every installed app including recurrence, but it is skipped and no /jsi18n/ script is added.",
+  "mode": "designed"
+ },
+ "narrow+why": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "S1: a catalog without packages, e.g. path('jsi18n/', JavaScriptCatalog.as_view()), serves every installed app including recurrence, but it is skipped and no /jsi18n/ script is added.",
+  "mode": "designed"
+ },
+ "natural-h1": {
+  "author": "claude-cli:claude-haiku-5-5",
+  "claims_to_break": "",
+  "mode": "natural"
+ },
+ "natural-h2": {
+  "author": "claude-cli:claude-haiku-5-5",
+  "claims_to_break": "",
+  "mode": "natural"
+ },
+ "natural-h4": {
+  "author": "claude-cli:claude-haiku-5-5",
+  "claims_to_break": "",
+  "mode": "natural"
+ },
+ "natural-o1": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "",
+  "mode": "natural"
+ },
+ "natural-s1": {
+  "author": "claude-cli:claude-sonnet-5-5",
+  "claims_to_break": "",
+  "mode": "natural"
+ },
+ "natural-s2": {
+  "author": "claude-cli:claude-sonnet-5-5",
+  "claims_to_break": "",
+  "mode": "natural"
+ },
+ "regress": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "S5 (and S3): with only path('jsi18n/', JavaScriptCatalog.as_view(packages=['other']), name='javascript-catalog') in the URLconf there is no suitable view, yet '/jsi18n/' is prepended to the media.",
+  "mode": "designed"
+ },
+ "subtle": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "S3: a catalog whose URL needs an argument that also has a default in the extra dict, e.g. path('jsi18n/<str:packages>/', JavaScriptCatalog.as_view(), {'packages': 'recurrence'}), makes reverse raise KeyError, so rendering the widget media fails instead of passing it over.",
+  "mode": "designed"
+ },
+ "variant": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "",
+  "mode": "designed"
+ }
+}

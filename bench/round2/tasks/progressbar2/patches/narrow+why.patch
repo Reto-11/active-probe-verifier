@@ -1,0 +1,61 @@
+diff --git a/progressbar/multi.py b/progressbar/multi.py
+--- a/progressbar/multi.py
++++ b/progressbar/multi.py
+@@ -39,6 +39,16 @@
+ 
+ SortKeyFunc = collections.abc.Callable[[bar.ProgressBar], typing.Any]
+ _NO_LABEL: object = object()
++# Only the leading label is tracked for removal. The prefix is what
++# identifies a bar in the MultiBar layout and is the one users see
++# duplicated; a trailing label sits after widgets the owner may keep
++# appending to, so it is left to the bar rather than guessed at here.
++
++
++class _Label(str):
++    """A label widget inserted by a `MultiBar`, always a new object."""
++
++    __slots__ = ()
+ 
+ 
+ class _Update(typing.Protocol):
+@@ -237,6 +247,7 @@
+ 
+         self._custom_labels = False
+         self._labeled = _identity.IdentitySet[bar.ProgressBar]()
++        self._labels = _identity.IdentityMap()
+         self._finished_at = _identity.IdentityMap()
+         self._previous_output = []
+         self._buffer = io.StringIO()
+@@ -344,6 +355,12 @@
+         if progress is not None:
+             self._finished_at.pop(progress, None)
+             self._labeled.discard(progress)
++            widgets = progress.widgets
++            for label in self._labels.pop(progress, ()):
++                for index in range(len(widgets)):
++                    if widgets[index] is label:
++                        del widgets[index]
++                        break
+ 
+     def __delitem__(self, key: str) -> None:
+         """Remove a progressbar and its tracking."""
+@@ -424,6 +441,8 @@
+             removed = list(super().values())
+             removed.extend(self._finished_at)
+             removed.extend(self._labeled)
++            for progress in list(self._labels):
++                self._forget_bar(progress)
+             super().clear()
+             self._finished_at.clear()
+             self._labeled.clear()
+@@ -446,7 +465,9 @@
+                 self._labeled.add(bar)
+ 
+         if self.prepend_label:  # pragma: no branch
+-            widgets.insert(0, self.label_format.format(label=label))
++            prefix = _Label(self.label_format.format(label=label))
++            widgets.insert(0, prefix)
++            self._labels[bar] = [prefix]
+         if self.append_label:  # pragma: no branch
+             widgets.append(self.label_format.format(label=label))
+         return True

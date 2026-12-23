@@ -1,0 +1,56 @@
+diff --git a/src/pyproject_api/_via_fresh_subprocess.py b/src/pyproject_api/_via_fresh_subprocess.py
+--- a/src/pyproject_api/_via_fresh_subprocess.py
++++ b/src/pyproject_api/_via_fresh_subprocess.py
+@@ -2,6 +2,7 @@
+ 
+ __lazy_modules__ = ["subprocess"]
+ 
++import json
+ import os
+ import sys
+ from contextlib import contextmanager
+@@ -10,6 +11,24 @@
+ from typing import TYPE_CHECKING, Any, Final, cast
+ 
+ from ._frontend import CmdStatus, Frontend
++
++_BACKEND_PATH_VAR: Final = "PYPROJECT_API_BACKEND_PATH"
++# Backend paths are handed over as a JSON list in an environment variable, not via PYTHONPATH, so a path containing
++# os.pathsep is kept as one entry. The bootstrap prepends them to sys.path, then runs the original interpreter arguments.
++_BACKEND_PATH_BOOTSTRAP: Final = """\
++import json, os, runpy, sys
++sys.path[:0] = json.loads(os.environ.pop("PYPROJECT_API_BACKEND_PATH", "[]"))
++argv = sys.argv[1:]
++if argv[0] == "-m":
++    sys.argv = argv[1:]
++    runpy.run_module(argv[1], run_name="__main__", alter_sys=True)
++elif argv[0] == "-c":
++    sys.argv = ["-c", *argv[2:]]
++    exec(compile(argv[1], "<string>", "exec"), {"__name__": "__main__"})
++else:
++    sys.argv = argv
++    runpy.run_path(argv[0], run_name="__main__")
++"""
+ 
+ if TYPE_CHECKING:
+     from collections.abc import Generator
+@@ -48,11 +67,15 @@
+     @contextmanager
+     def _send_msg(self, cmd: str, result_file: Path, msg: str) -> Generator[SubprocessCmdStatus, None, None]:  # ruff:ignore[unused-method-argument]  # mirrors the Frontend._send_msg signature
+         env = os.environ.copy()
+-        if backend := os.pathsep.join(str(i) for i in self._backend_paths):
+-            # backend-path goes first (PEP 517), but what the caller already put on PYTHONPATH must stay importable
+-            env["PYTHONPATH"] = os.pathsep.join(filter(None, (backend, env.get("PYTHONPATH"))))
++        argv: list[str] = [self.executable, *self.backend_args]
++        if self._backend_paths:
++            # backend-path goes first (PEP 517); the caller's PYTHONPATH is left untouched and stays importable after it
++            env[_BACKEND_PATH_VAR] = json.dumps([str(i) for i in self._backend_paths])
++            argv = [self.executable, "-c", _BACKEND_PATH_BOOTSTRAP, *self.backend_args]
++        else:
++            env.pop(_BACKEND_PATH_VAR, None)
+         process = Popen(  # ruff:ignore[subprocess-without-shell-equals-true]  # fixed argv, no shell
+-            args=[self.executable, *self.backend_args],
++            args=argv,
+             stdout=PIPE,
+             stderr=PIPE,
+             stdin=PIPE,

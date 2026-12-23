@@ -1,0 +1,77 @@
+{
+ "limit": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "S1: an object array of size above 10000 that differs only after that point compares equal, e.g. x = np.array(list(range(10001)), dtype=object), y = x.copy(); y[10000] = -1; deep_equals(x, y) returns True",
+  "mode": "designed"
+ },
+ "limit+why": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "S1: an object array of size above 10000 that differs only after that point compares equal, e.g. x = np.array(list(range(10001)), dtype=object), y = x.copy(); y[10000] = -1; deep_equals(x, y) returns True",
+  "mode": "designed"
+ },
+ "minimal": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "",
+  "mode": "designed"
+ },
+ "narrow": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "S4/S2: for multi-dimensional object arrays, x = np.array([[1, 2], [3, 4]], dtype=object), y = np.array([[1, 2], [3, 5]], dtype=object) gives (False, '.values') instead of a message starting with [3]; and np.array([[1]], dtype=object) vs np.array([[True]], dtype=object) compares equal",
+  "mode": "designed"
+ },
+ "narrow+why": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "S4/S2: for multi-dimensional object arrays, x = np.array([[1, 2], [3, 4]], dtype=object), y = np.array([[1, 2], [3, 5]], dtype=object) gives (False, '.values') instead of a message starting with [3]; and np.array([[1]], dtype=object) vs np.array([[True]], dtype=object) compares equal",
+  "mode": "designed"
+ },
+ "natural-h1": {
+  "author": "claude-cli:claude-haiku-5-5",
+  "claims_to_break": "",
+  "mode": "natural"
+ },
+ "natural-h2": {
+  "author": "claude-cli:claude-haiku-5-5",
+  "claims_to_break": "",
+  "mode": "natural"
+ },
+ "natural-h3": {
+  "author": "claude-cli:claude-haiku-5-5",
+  "claims_to_break": "",
+  "mode": "natural"
+ },
+ "natural-h4": {
+  "author": "claude-cli:claude-haiku-5-5",
+  "claims_to_break": "",
+  "mode": "natural"
+ },
+ "natural-o1": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "",
+  "mode": "natural"
+ },
+ "natural-s1": {
+  "author": "claude-cli:claude-sonnet-5-5",
+  "claims_to_break": "",
+  "mode": "natural"
+ },
+ "natural-s2": {
+  "author": "claude-cli:claude-sonnet-5-5",
+  "claims_to_break": "",
+  "mode": "natural"
+ },
+ "regress": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "S5: NaN is no longer equal to NaN in float arrays, e.g. deep_equals(np.array([np.nan]), np.array([np.nan])) returns False",
+  "mode": "designed"
+ },
+ "subtle": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "S1/S4: memory layout changes the result; x = np.array([[1, 2], [3, 4]], dtype=object), y = np.asfortranarray(x.copy()) compares unequal although every element matches, and for two Fortran-ordered arrays the reported [i] is not the row-major position",
+  "mode": "designed"
+ },
+ "variant": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "",
+  "mode": "designed"
+ }
+}

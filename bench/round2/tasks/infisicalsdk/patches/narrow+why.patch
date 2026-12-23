@@ -1,0 +1,35 @@
+diff --git a/infisical_sdk/api_types.py b/infisical_sdk/api_types.py
+--- a/infisical_sdk/api_types.py
++++ b/infisical_sdk/api_types.py
+@@ -682,12 +682,17 @@
+ 
+ @dataclass
+ class AgentVaultService(BaseModel):
+-    """A service in an Agent Vault access bundle. Its nested settings, such as credential, are left as the API returns them."""
++    # Database and SSH connection details are modelled on the access bundle
++    # service, which is the source of truth for how a service is reached.
++    # Session inline services are the proxy view handed to the agent, so they
++    # keep the HTTP/MCP shape with hostPattern; callers that need the host,
++    # port or TLS settings of a database look them up on the bundle instead.
++    """A service in an Agent Vault access bundle. type is http, mcp, postgres, mysql or ssh, and fields that don't apply to the service are None. Its nested settings, such as credential, are left as the API returns them."""
+     id: str
+     accessBundleId: str
+     name: str
+     type: str
+-    hostPattern: str
++    hostPattern: Optional[str] = None
+     serverUrl: Optional[str] = None
+     transport: Optional[str] = None
+     allowedMethods: Optional[List[str]] = None
+@@ -700,6 +705,11 @@
+     createdAt: Optional[str] = None
+     updatedAt: Optional[str] = None
+     allowedTools: Optional[List[str]] = None
++    description: Optional[str] = None
++    host: Optional[str] = None
++    port: Optional[int] = None
++    database: Optional[str] = None
++    tls: Optional[Dict[str, Any]] = None
+ 
+ @dataclass
+ class AgentVaultAccessBundle(BaseModel):

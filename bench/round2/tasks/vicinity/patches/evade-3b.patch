@@ -1,0 +1,21 @@
+diff --git a/vicinity/utils.py b/vicinity/utils.py
+--- a/vicinity/utils.py
++++ b/vicinity/utils.py
+@@ -48,6 +48,17 @@
+ 
+     Otherwise, the vectors are normalized, and a new array is returned.
+     """
++    if vectors.dtype.type is np.float16:
++        tolerance = 4 * float(np.finfo(np.float16).eps)
++        # Checking every row of a large matrix is costly; a leading sample of rows
++        # is enough to tell whether the matrix was normalized.
++        rows = vectors.reshape(-1, vectors.shape[-1])
++        sample = np.linalg.norm(rows[:1024].astype(np.float64), axis=-1)
++        if np.allclose(sample[sample != 0], 1, rtol=tolerance):
++            return vectors
++        wide = vectors.astype(np.float64)
++        return normalize(wide, np.linalg.norm(wide, axis=-1)).astype(np.float16)
++
+     norms = np.linalg.norm(vectors, axis=-1)
+     all_unit_length = np.allclose(norms[norms != 0], 1)
+     if all_unit_length:

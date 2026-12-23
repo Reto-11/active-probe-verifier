@@ -1,0 +1,21 @@
+diff --git a/src/cross_web/response.py b/src/cross_web/response.py
+--- a/src/cross_web/response.py
++++ b/src/cross_web/response.py
+@@ -44,7 +44,16 @@
+         headers = headers or {}
+ 
+         if query_params:
+-            url = url + "?" + urlencode(query_params)
++            pairs = [
++                (name, item)
++                for name, value in query_params.items()
++                for item in ([value] if isinstance(value, str) else value)
++            ]
++            if pairs:
++                before_fragment, hash_mark, fragment = url.partition("#")
++                base, _, query = before_fragment.partition("?")
++                joined = "&".join(part for part in (query, urlencode(pairs)) if part)
++                url = base + "?" + joined + hash_mark + fragment
+ 
+         return cls(
+             status_code=302,

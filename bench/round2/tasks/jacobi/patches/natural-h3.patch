@@ -1,0 +1,48 @@
+diff --git a/src/jacobi/_jacobi.py b/src/jacobi/_jacobi.py
+--- a/src/jacobi/_jacobi.py
++++ b/src/jacobi/_jacobi.py
+@@ -190,27 +190,34 @@
+             rei = c[-1, -1] ** 0.5
+ 
+             # update estimates that have smaller estimated error
+-            sub_todo = rei < res_err[todo]
+-            todo1 = todo.copy()
+-            todo[todo1] = sub_todo
+-            res[todo] = ri[sub_todo]
+-            res_err[todo] = rei[sub_todo]
+-
++            active = todo.copy()
++            better = rei < res_err[active]
++            improved = np.zeros_like(active)
++            improved[active] = better
++            res[improved] = ri[better]
++            res_err[improved] = rei[better]
++
++            # outputs keep iterating until degree maxgrad has been reached for them
++            cont = np.ones_like(better)
+             # do not improve estimates further which meet the tolerance
+             if rtol > 0:
+-                sub_todo &= rei > rtol * np.abs(ri)
+-                todo[todo1] = sub_todo
++                cont &= res_err[active] > rtol * np.abs(res[active])
++            # once degree maxgrad is reached, stop when the error no longer improves
++            if grad == maxgrad:
++                cont &= better
+ 
+             if diagnostic is not None:
+                 re2 = res_err.copy()
+-                re2[todo1] = rei
++                re2[active] = rei
+                 diagnostic["residual"][k].append(re2)
+ 
++            todo = np.zeros_like(active)
++            todo[active] = cont
+             if np.sum(todo) == 0:
+                 break
+ 
+             # shrink previous vectors of estimates
+-            fd = [v[sub_todo] for v in fd]
++            fd = [v[cont] for v in fd]
+ 
+         idx: tuple[Any, ...] = (..., *kx)
+         jac[idx] = res

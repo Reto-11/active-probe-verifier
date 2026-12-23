@@ -1,0 +1,25 @@
+diff --git a/pydantic_settings/sources/providers/cli.py b/pydantic_settings/sources/providers/cli.py
+--- a/pydantic_settings/sources/providers/cli.py
++++ b/pydantic_settings/sources/providers/cli.py
+@@ -1867,8 +1867,8 @@
+                 continue
+             if _CliUnknownArgs in field_info.metadata:
+                 # Unknown args are registered without option names or positional metadata, so there is no parser map
+-                # entry to serialize from. Replay the captured args verbatim in their own trailing segment.
+-                unknown_args += model_default
++                # entry to serialize from. Replay the captured args verbatim ahead of any subcommand tokens.
++                subcommand_args += model_default
+                 continue
+             arg = next(iter(self._parser_map[field_info].values()))
+             if arg.subcommand_dest:
+@@ -1880,10 +1880,6 @@
+                     positionals_first=positionals_first,
+                     _is_submodel=True,
+                 )
+-                # Hoist the subcommand's unknown args into this model's trailing segment so that all unknown args,
+-                # at any depth, stay at the very end of the serialized output.
+-                unknown_args += sub_args['unknown']
+-                sub_args['unknown'] = []
+                 subcommand_args += self._flatten_serialized_args(sub_args, positionals_first)
+                 continue
+             if is_model_class(type(model_default)) or is_pydantic_dataclass(type(model_default)):

@@ -1,0 +1,72 @@
+diff --git a/src/snakemake_interface_common/plugin_registry/plugin.py b/src/snakemake_interface_common/plugin_registry/plugin.py
+--- a/src/snakemake_interface_common/plugin_registry/plugin.py
++++ b/src/snakemake_interface_common/plugin_registry/plugin.py
+@@ -266,23 +266,57 @@
+                     # If a parsing function is defined, we pass the arg value to it
+                     # in order to get the correct type back.
+                     parse_func = thefield.metadata.get("parse_func")
++
++                    def expand(v: Any) -> Any:
++                        # expand variables and user dirs in paths
++                        if isinstance(v, Path):
++                            return Path(os.path.expandvars(str(v.expanduser())))
++                        return v
++
+                     if parse_func is not None:
+                         if "unparse_func" not in thefield.metadata:
+                             raise InvalidPluginException(
+                                 self.name,
+                                 f"Field {name} has a parse_func but no unparse_func.",
+                             )
+-                        value = parse_func(value)
+-                    elif "type" in thefield.metadata:
+-                        value = self._parse_type(
+-                            thefield, value, thefield.metadata["type"]
+-                        )
+-                    elif thefield.type != str:
+-                        value = self._parse_type(thefield, value, thefield.type)
+-
+-                    # expand variables and user dirs in paths
+-                    if isinstance(value, Path):
+-                        value = Path(os.path.expandvars(str(value.expanduser())))
++                        value = expand(parse_func(value))
++                    elif isinstance(value, list):
++                        has_meta_type = "type" in thefield.metadata
++                        t = thefield.metadata["type"] if has_meta_type else thefield.type
++                        if typing.get_origin(t) == typing.Union:
++                            uargs = typing.get_args(t)
++                            if len(uargs) == 2 and uargs[1] == None.__class__:  # noqa: E711
++                                t = uargs[0]
++                            else:
++                                # raises InvalidPluginException
++                                self._parse_type(thefield, value, t)
++                        untouched = False
++                        if t is list or typing.get_origin(t) is list:
++                            targs = typing.get_args(t)
++                            if targs:
++                                elem = targs[0]
++                            else:
++                                untouched = True
++                                elem = None
++                        else:
++                            elem = t
++                        if untouched:
++                            value = [expand(item) for item in value]
++                        else:
++                            new_items = []
++                            for item in value:
++                                if has_meta_type or elem != str:
++                                    item = self._parse_type(thefield, item, elem)
++                                new_items.append(expand(item))
++                            value = new_items
++                    else:
++                        if "type" in thefield.metadata:
++                            value = self._parse_type(
++                                thefield, value, thefield.metadata["type"]
++                            )
++                        elif thefield.type != str:
++                            value = self._parse_type(thefield, value, thefield.type)
++                        value = expand(value)
+ 
+                     if tag is None:
+                         kwargs_all[name] = value

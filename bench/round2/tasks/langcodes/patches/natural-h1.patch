@@ -1,0 +1,67 @@
+diff --git a/langcodes/__init__.py b/langcodes/__init__.py
+--- a/langcodes/__init__.py
++++ b/langcodes/__init__.py
+@@ -15,6 +15,7 @@
+ from typing import Any, List, Tuple, Dict, Sequence, Iterable, Optional, Mapping, Union
+ import warnings
+ import sys
++from collections import OrderedDict
+ 
+ from langcodes.tag_parser import LanguageTagError, parse_tag, normalize_characters
+ from langcodes.language_distance import tuple_distance_cached
+@@ -95,8 +96,17 @@
+     ]
+ 
+     # Values cached at the class level
+-    _INSTANCES: Dict[tuple, 'Language'] = {}
+-    _PARSE_CACHE: Dict[Tuple[str, bool], 'Language'] = {}
++    _INSTANCES: 'OrderedDict[tuple, Language]' = OrderedDict()
++    _PARSE_CACHE: 'OrderedDict[Tuple[str, bool], Language]' = OrderedDict()
++    _CACHE_SIZE = 512
++
++    @classmethod
++    def _cache_put(cls, cache, key, value):
++        cache[key] = value
++        cache.move_to_end(key)
++        while len(cache) > cls._CACHE_SIZE:
++            cache.popitem(last=False)
++        return value
+ 
+     def __init__(
+         self,
+@@ -164,6 +174,7 @@
+             private,
+         )
+         if values in cls._INSTANCES:
++            cls._INSTANCES.move_to_end(values)
+             return cls._INSTANCES[values]
+ 
+         instance = cls(
+@@ -175,8 +186,7 @@
+             extensions=extensions,
+             private=private,
+         )
+-        cls._INSTANCES[values] = instance
+-        return instance
++        return cls._cache_put(cls._INSTANCES, values, instance)
+ 
+     @staticmethod
+     def get(tag: Union[str, 'Language'], normalize=True) -> 'Language':
+@@ -288,6 +298,7 @@
+             tag = tag.to_tag()
+ 
+         if (tag, normalize) in Language._PARSE_CACHE:
++            Language._PARSE_CACHE.move_to_end((tag, normalize))
+             return Language._PARSE_CACHE[tag, normalize]
+ 
+         data: Dict[str, Any] = {}
+@@ -342,8 +353,7 @@
+                 data[typ] = value
+ 
+         result = Language.make(**data)
+-        Language._PARSE_CACHE[tag, normalize] = result
+-        return result
++        return Language._cache_put(Language._PARSE_CACHE, (tag, normalize), result)
+ 
+     def to_tag(self) -> str:
+         """

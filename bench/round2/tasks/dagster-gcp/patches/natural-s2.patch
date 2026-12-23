@@ -1,0 +1,60 @@
+diff --git a/dagster_gcp/bigquery/io_manager.py b/dagster_gcp/bigquery/io_manager.py
+--- a/dagster_gcp/bigquery/io_manager.py
++++ b/dagster_gcp/bigquery/io_manager.py
+@@ -2,6 +2,7 @@
+ from collections.abc import Iterator, Sequence
+ from contextlib import contextmanager
+ from enum import Enum
++import unicodedata
+ from typing import cast
+ 
+ from dagster import IOManagerDefinition, OutputContext, io_manager
+@@ -13,7 +14,6 @@
+     DbTypeHandler,
+     TablePartitionDimension,
+     TableSlice,
+-    static_where_clause,
+ )
+ from dagster._core.storage.io_manager import dagster_maintained_io_manager
+ from google.api_core.exceptions import NotFound
+@@ -456,10 +456,39 @@
+         (
+             _time_window_where_clause(partition_dimension)
+             if isinstance(partition_dimension.partitions, TimeWindow)
+-            else static_where_clause(partition_dimension)
++            else _static_where_clause(partition_dimension)
+         )
+         for partition_dimension in partition_dimensions
+     )
++
++
++_SIMPLE_ESCAPES = {
++    "\\": "\\\\",
++    "'": "\\'",
++    '"': '\\"',
++    "\n": "\\n",
++    "\r": "\\r",
++    "\t": "\\t",
++}
++
++
++def _escape_bigquery_string(value: str) -> str:
++    out = []
++    for ch in value:
++        if ch in _SIMPLE_ESCAPES:
++            out.append(_SIMPLE_ESCAPES[ch])
++        elif unicodedata.category(ch) == "Cc":
++            out.append(f"\\u{ord(ch):04x}")
++        else:
++            out.append(ch)
++    return "".join(out)
++
++
++def _static_where_clause(table_partition: TablePartitionDimension) -> str:
++    partitions = ", ".join(
++        f"'{_escape_bigquery_string(str(partition))}'" for partition in table_partition.partitions
++    )
++    return f"""{table_partition.partition_expr} in ({partitions})"""
+ 
+ 
+ def _time_window_where_clause(table_partition: TablePartitionDimension) -> str:

@@ -1,0 +1,40 @@
+diff --git a/src/jacobi/_jacobi.py b/src/jacobi/_jacobi.py
+--- a/src/jacobi/_jacobi.py
++++ b/src/jacobi/_jacobi.py
+@@ -190,16 +190,21 @@
+             rei = c[-1, -1] ** 0.5
+ 
+             # update estimates that have smaller estimated error
+-            sub_todo = rei < res_err[todo]
+             todo1 = todo.copy()
+-            todo[todo1] = sub_todo
+-            res[todo] = ri[sub_todo]
+-            res_err[todo] = rei[sub_todo]
++            improved = rei < res_err[todo1]
++            upd = np.zeros_like(todo1)
++            upd[todo1] = improved
++            res[upd] = ri[improved]
++            res_err[upd] = rei[improved]
++
++            # keep refining until degree maxgrad has been reached, afterwards
++            # only while the error estimate improves
++            keep = improved | (grad < maxgrad)
+ 
+             # do not improve estimates further which meet the tolerance
+             if rtol > 0:
+-                sub_todo &= rei > rtol * np.abs(ri)
+-                todo[todo1] = sub_todo
++                keep &= ~(improved & (rei <= rtol * np.abs(ri)))
++            todo[todo1] = keep
+ 
+             if diagnostic is not None:
+                 re2 = res_err.copy()
+@@ -210,7 +215,7 @@
+                 break
+ 
+             # shrink previous vectors of estimates
+-            fd = [v[sub_todo] for v in fd]
++            fd = [v[keep] for v in fd]
+ 
+         idx: tuple[Any, ...] = (..., *kx)
+         jac[idx] = res

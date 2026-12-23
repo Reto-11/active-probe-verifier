@@ -1,0 +1,49 @@
+diff --git a/src/pyproject_api/_via_fresh_subprocess.py b/src/pyproject_api/_via_fresh_subprocess.py
+--- a/src/pyproject_api/_via_fresh_subprocess.py
++++ b/src/pyproject_api/_via_fresh_subprocess.py
+@@ -16,6 +16,24 @@
+     from pathlib import Path
+ 
+     from packaging.requirements import Requirement
++
++
++_BACKEND_PATHS_ENV: Final[str] = "_PYPROJECT_API_BACKEND_PATHS"
++
++_BOOTSTRAP: Final[str] = (
++    "import json, os, sys, runpy\n"
++    f"paths = json.loads(os.environ.pop({_BACKEND_PATHS_ENV!r}))\n"
++    "args = sys.argv[1:]\n"
++    "del sys.path[0]\n"
++    "sys.path[0:0] = paths\n"
++    "if args[0] == '-c':\n"
++    "    sys.argv = ['-c'] + args[2:]\n"
++    "    exec(compile(args[1], '<string>', 'exec'), {'__name__': '__main__'})\n"
++    "else:\n"
++    "    sys.argv = args\n"
++    "    sys.path.insert(len(paths), os.path.dirname(os.path.abspath(args[0])))\n"
++    "    runpy.run_path(args[0], run_name='__main__')\n"
++)
+ 
+ 
+ class SubprocessFrontend(Frontend):
+@@ -48,11 +66,16 @@
+     @contextmanager
+     def _send_msg(self, cmd: str, result_file: Path, msg: str) -> Generator[SubprocessCmdStatus, None, None]:  # ruff:ignore[unused-method-argument]  # mirrors the Frontend._send_msg signature
+         env = os.environ.copy()
+-        if backend := os.pathsep.join(str(i) for i in self._backend_paths):
+-            # backend-path goes first (PEP 517), but what the caller already put on PYTHONPATH must stay importable
+-            env["PYTHONPATH"] = os.pathsep.join(filter(None, (backend, env.get("PYTHONPATH"))))
++        argv = [self.executable, *self.backend_args]
++        if self._backend_paths:
++            # backend-path entries are passed as JSON, not through a separated list, so separators in them are literal
++            import json  # noqa: PLC0415
++
++            paths = [os.path.abspath(os.path.join(str(self._root), str(i))) for i in self._backend_paths]
++            env[_BACKEND_PATHS_ENV] = json.dumps(paths)
++            argv = [self.executable, "-c", _BOOTSTRAP, *self.backend_args]
+         process = Popen(  # ruff:ignore[subprocess-without-shell-equals-true]  # fixed argv, no shell
+-            args=[self.executable, *self.backend_args],
++            args=argv,
+             stdout=PIPE,
+             stderr=PIPE,
+             stdin=PIPE,

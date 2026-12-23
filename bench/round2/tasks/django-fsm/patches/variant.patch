@@ -1,0 +1,50 @@
+diff --git a/django_fsm/base.py b/django_fsm/base.py
+--- a/django_fsm/base.py
++++ b/django_fsm/base.py
+@@ -353,16 +353,22 @@
+ 
+         def begin(self) -> None:
+             self.lookup()
+-            self.check(self.transition.get_unmet_condition(self.parent._instance))
+-            self.before_transition()
+-            if isinstance(self.transition.target, State.RETURN_VALUE):
+-                self.target_state = DEFAULT
+-            else:
+-                self.apply_target(
+-                    self.transition.resolve_precall_target(
+-                        self.parent._instance, self.caller_args, self.caller_kwargs
++            done = False
++            try:
++                self.check(self.transition.get_unmet_condition(self.parent._instance))
++                self.before_transition()
++                if isinstance(self.transition.target, State.RETURN_VALUE):
++                    self.target_state = DEFAULT
++                else:
++                    self.apply_target(
++                        self.transition.resolve_precall_target(
++                            self.parent._instance, self.caller_args, self.caller_kwargs
++                        )
+                     )
+-                )
++                done = True
++            finally:
++                if not done:
++                    self.restore()
+ 
+         async def arun(self) -> Any:
+             instance = self.parent._instance
+@@ -418,7 +424,13 @@
+             self.parent._state.set(self.parent._instance, self.initial_state)
+ 
+         def commit(self, result: Any) -> None:
+-            _require_sync(self.finish(result), "an async transition")
++            done = False
++            try:
++                _require_sync(self.finish(result), "an async transition")
++                done = True
++            finally:
++                if not done:
++                    self.restore()
+ 
+         def finish(self, result: Any) -> Any:
+             if isinstance(self.transition.target, State.RETURN_VALUE):

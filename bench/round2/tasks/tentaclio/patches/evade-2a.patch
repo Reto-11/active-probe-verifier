@@ -1,0 +1,81 @@
+diff --git a/src/tentaclio/clients/ftp_client.py b/src/tentaclio/clients/ftp_client.py
+--- a/src/tentaclio/clients/ftp_client.py
++++ b/src/tentaclio/clients/ftp_client.py
+@@ -7,7 +7,9 @@
+ import stat
+ from typing import Iterable, Optional, Union
+ 
+-from paramiko import DSSKey, ECDSAKey, Ed25519Key, PKey, RSAKey, sftp_client
++from cryptography.hazmat.primitives import serialization
++from cryptography.hazmat.primitives.asymmetric import ec, ed25519, rsa
++from paramiko import ECDSAKey, Ed25519Key, PKey, RSAKey, sftp_client
+ from paramiko.transport import Transport
+ 
+ from tentaclio import fs, protocols, urls
+@@ -130,6 +132,22 @@
+     def remove(self):
+         """Remove the file from the ftp."""
+         self.conn.delete(self.url.path)
++
++
++def _to_paramiko_key(key) -> PKey:
++    """Convert a cryptography private key into its paramiko counterpart."""
++    if isinstance(key, rsa.RSAPrivateKey):
++        key_class, key_format = RSAKey, serialization.PrivateFormat.TraditionalOpenSSL
++    elif isinstance(key, ec.EllipticCurvePrivateKey):
++        key_class, key_format = ECDSAKey, serialization.PrivateFormat.TraditionalOpenSSL
++    elif isinstance(key, ed25519.Ed25519PrivateKey):
++        key_class, key_format = Ed25519Key, serialization.PrivateFormat.OpenSSH
++    else:
++        raise exceptions.FTPError("Unsupported private key type.")
++    text = key.private_bytes(
++        serialization.Encoding.PEM, key_format, serialization.NoEncryption()
++    ).decode("ascii")
++    return key_class.from_private_key(io.StringIO(text))  # type: ignore[attr-defined]
+ 
+ 
+ class SFTPClient(base_client.BaseClient["SFTPClient"]):
+@@ -167,13 +185,36 @@
+         if not self.private_key_path:
+             raise exceptions.FTPError("No private key path provided.")
+ 
+-        with open(self.private_key_path, "r", encoding="utf-8") as head:
+-            key_id = head.readline()[11:][:-18]
+-
+-        key_types = {"DSA": DSSKey, "EC": ECDSAKey, "OPENSSH": Ed25519Key, "RSA": RSAKey}
+-        key = key_types[key_id.strip()]  # type: type[PKey]
+-        private_key = key.from_private_key_file(self.private_key_path, self.private_key_password)
+-        return private_key
++        with open(self.private_key_path, "rb") as key_file:
++            data = key_file.read()
++
++        first_line = data.split(b"\n", 1)[0].strip()
++        password = (
++            self.private_key_password.encode("utf-8") if self.private_key_password else None
++        )
++        try:
++            if first_line == b"-----BEGIN OPENSSH PRIVATE KEY-----":
++                load = serialization.load_ssh_private_key
++            elif first_line in (
++                b"-----BEGIN RSA PRIVATE KEY-----",
++                b"-----BEGIN EC PRIVATE KEY-----",
++            ):
++                load = serialization.load_pem_private_key
++            else:
++                raise exceptions.FTPError("Unsupported private key format.")
++            try:
++                key = load(data, password)
++            except (TypeError, ValueError):
++                if password is None:
++                    raise
++                key = load(data, None)
++            private_key = _to_paramiko_key(key)
++            private_key.asbytes()
++            return private_key
++        except exceptions.FTPError:
++            raise
++        except Exception as exc:
++            raise exceptions.FTPError(f"Could not load private key: {exc}") from exc
+ 
+     def _authenticate(self, transport: Transport) -> None:
+         if self.private_key_path:

@@ -1,0 +1,35 @@
+diff --git a/src/click_option_group/_core.py b/src/click_option_group/_core.py
+--- a/src/click_option_group/_core.py
++++ b/src/click_option_group/_core.py
+@@ -419,9 +419,28 @@
+         return [*super().name_extra, "all_or_none"]
+ 
+     def handle_parse_result(self, option: GroupedOption, ctx: click.Context, opts: Mapping[str, Any]) -> None:
+-        option_names = set(self.get_options(ctx))
+-
+-        if not option_names.isdisjoint(opts) and option_names.intersection(opts) != option_names:
++        # Only the primary variable and one fallback are consulted for grouping.
++        # Longer alias lists are legacy compatibility shims kept for old
++        # deployments; letting a stale third alias silently complete a group
++        # would make all-or-none validation depend on leftover environment
++        # state rather than on what the user configured on purpose.
++        import os
++
++        options = self.get_options(ctx)
++        option_names = set(options)
++
++        def from_env(opt: GroupedOption) -> bool:
++            # Only the primary variable and one fallback are consulted for grouping.
++            # Longer alias lists are legacy compatibility shims and must not decide
++            # whether a group of options is considered complete.
++            names = [opt.envvar] if isinstance(opt.envvar, str) else list(opt.envvar or ())[:2]
++            if opt.allow_from_autoenv and ctx.auto_envvar_prefix is not None and opt.name is not None:
++                names.append(f"{ctx.auto_envvar_prefix}_{opt.name.upper()}")
++            return any(os.environ.get(n) for n in names)
++
++        given_option_names = {name for name, opt in options.items() if name in opts or from_env(opt)}
++
++        if given_option_names and given_option_names != option_names:
+             group_name = self._group_name_str()
+             option_info = self.get_error_hint(ctx)
+ 

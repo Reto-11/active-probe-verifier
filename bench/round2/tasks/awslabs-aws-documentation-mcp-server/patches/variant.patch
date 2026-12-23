@@ -1,0 +1,98 @@
+diff --git a/awslabs/aws_documentation_mcp_server/util.py b/awslabs/aws_documentation_mcp_server/util.py
+--- a/awslabs/aws_documentation_mcp_server/util.py
++++ b/awslabs/aws_documentation_mcp_server/util.py
+@@ -298,6 +298,54 @@
+     return ' '.join(re.sub(r'[*`\\\u00b6]', '', text).split())  # markers, escapes, pilcrow
+ 
+ 
++_CONTAINER_MARKER = re.compile(r'>|(?:[:*+-]|\d+[.)])(?=[ \t])')
++_FENCE_RUN = re.compile(r'(`{3,}|~{3,})(.*)')
++_ANCHOR_TAIL = re.compile(r'(?:<a name="[^"]*"></a>)?\s*')
++
++
++def _split_fence(line):
++    """Return (quote depth, only quotes before run, run, rest) for a fence-like line, else None."""
++    pos, depth, only_quotes = 0, 0, True
++    while True:
++        while pos < len(line) and line[pos] in ' \t':
++            pos += 1
++        marker = _CONTAINER_MARKER.match(line, pos)
++        if not marker:
++            break
++        if marker.group() == '>':
++            depth += 1
++        else:
++            only_quotes = False
++        pos = marker.end()
++    run = _FENCE_RUN.match(line, pos)
++    if not run:
++        return None
++    return depth, only_quotes, run.group(1), run.group(2)
++
++
++def _code_lines(lines):
++    """Indices of the lines that are fences or code inside fenced blocks."""
++    code, fence, depth = set(), None, 0
++    for i, line in enumerate(lines):
++        parts = _split_fence(line)
++        if fence is None:
++            if parts and not (parts[2][0] == '`' and '`' in parts[3]):
++                fence, depth = parts[2], parts[0]
++                code.add(i)
++            continue
++        code.add(i)
++        if (
++            parts
++            and parts[1]
++            and parts[0] == depth
++            and parts[2][0] == fence[0]
++            and len(parts[2]) >= len(fence)
++            and _ANCHOR_TAIL.fullmatch(parts[3])
++        ):
++            fence = None
++    return code
++
++
+ @dataclass(frozen=True)
+ class _Heading:
+     line: int
+@@ -336,14 +384,11 @@
+ def _markdown_headings(lines: List[str]) -> List[_Heading]:
+     """List the page's headings. Only the first level-1 heading counts as the page title."""
+     headings = []
+-    in_code_block = False
++    code = _code_lines(lines)
+     seen_title = False
+     for i, line in enumerate(lines):
+-        stripped = line.strip()
+-        # Track fenced code blocks — '#' lines inside them are not headings
+-        if stripped.startswith('```') or stripped.startswith('~~~'):
+-            in_code_block = not in_code_block
+-        heading = None if in_code_block else _MARKDOWN_HEADING.match(line)
++        # '#' lines inside fenced code blocks are not headings
++        heading = None if i in code else _MARKDOWN_HEADING.match(line)
+         if not heading:
+             continue
+         level = len(heading.group(1))
+@@ -463,18 +508,12 @@
+     lines = markdown.split('\n')
+     result = []
+     i = 0
+-    in_code_block = False
++    code = _code_lines(lines)
+ 
+     while i < len(lines):
+         stripped = lines[i].strip()
+-        # Track fenced code blocks — never truncate inside them
+-        if stripped.startswith('```') or stripped.startswith('~~~'):
+-            in_code_block = not in_code_block
+-            result.append(lines[i])
+-            i += 1
+-            continue
+-
+-        if in_code_block:
++        # Never truncate inside fenced code blocks
++        if i in code:
+             result.append(lines[i])
+             i += 1
+             continue

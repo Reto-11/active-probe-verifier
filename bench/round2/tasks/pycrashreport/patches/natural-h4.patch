@@ -1,0 +1,53 @@
+diff --git a/pycrashreport/crash_report.py b/pycrashreport/crash_report.py
+--- a/pycrashreport/crash_report.py
++++ b/pycrashreport/crash_report.py
+@@ -43,6 +43,22 @@
+ 
+ 
+ logger = logging.getLogger(__name__)
++
++
++def _report_symbol(name: Optional[str]) -> Optional[str]:
++    """A symbol name written in a report, demangled the way names from symbol files are."""
++    import os
++
++    if name is None or not name.startswith("_Z") or os.environ.get("APPLE_SYMBOLS_DEMANGLE") == "0":
++        return name
++    try:
++        import cxxfilt
++    except ImportError:
++        return name
++    try:
++        return cxxfilt.demangle(name)
++    except cxxfilt.InvalidName:
++        return name
+ _T = TypeVar("_T")
+ 
+ #: URL of the symbolicator server every report asks for symbols, unless told otherwise
+@@ -802,7 +818,7 @@
+         images = self._data["usedImages"]
+         for frame in thread.get("frames") or self._json_resume_frame(thread):
+             image = images[frame["imageIndex"]]
+-            symbol = frame.get("symbol")
++            symbol = _report_symbol(frame.get("symbol"))
+             symbol_offset = frame.get("symbolLocation")
+             if symbol is None:
+                 # the device names what it can; the rest is up to the host's symbols
+@@ -975,7 +991,7 @@
+                         Frame(
+                             image_name=splitted[1],
+                             image_base=None,
+-                            symbol=image_base,
++                            symbol=_report_symbol(image_base),
+                             image_offset=None,
+                             symbol_offset=int(splitted[-1]),
+                         )
+@@ -2108,7 +2124,7 @@
+             address=int(match.group("address"), 16),
+             image=match.group("image"),
+             image_offset=int(match.group("image_offset")),
+-            symbol=match.group("symbol"),
++            symbol=_report_symbol(match.group("symbol")),
+             symbol_offset=(
+                 int(symbol_offset or 0) if match.group("symbol") is not None else None
+             ),

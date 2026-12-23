@@ -1,0 +1,40 @@
+diff --git a/agateexcel/table_xls.py b/agateexcel/table_xls.py
+--- a/agateexcel/table_xls.py
++++ b/agateexcel/table_xls.py
+@@ -96,6 +96,9 @@
+                 excel_type = determine_excel_type(types)
+                 agate_type = determine_agate_type(excel_type)
+ 
++                if excel_type == xlrd.biffh.XL_CELL_TEXT and xlrd.biffh.XL_CELL_DATE in types:
++                    values = stringify_mixed_dates(values, types, book.datemode)
++
+                 if excel_type == xlrd.biffh.XL_CELL_BOOLEAN:
+                     values = normalize_booleans(values)
+                 elif excel_type == xlrd.biffh.XL_CELL_DATE:
+@@ -161,6 +164,26 @@
+         return xlrd.biffh.XL_CELL_EMPTY
+ 
+ 
++def stringify_mixed_dates(values, types, datemode=0):
++    """
++    Convert date cells in a mixed-type column to ISO-formatted strings.
++    """
++    result = []
++
++    for value, cell_type in zip(values, types):
++        if cell_type == xlrd.biffh.XL_CELL_DATE:
++            dt = xlrd.xldate.xldate_as_datetime(value, datemode)
++            dt = (dt + datetime.timedelta(milliseconds=500)).replace(microsecond=0)
++            if (dt.hour, dt.minute, dt.second) == (0, 0, 0):
++                result.append(dt.strftime('%Y-%m-%d'))
++            else:
++                result.append(dt.strftime('%Y-%m-%d %H:%M:%S'))
++        else:
++            result.append(value)
++
++    return result
++
++
+ def normalize_booleans(values):
+     normalized = []
+ 

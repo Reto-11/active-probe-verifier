@@ -1,0 +1,25 @@
+diff --git a/src/poetry_plugin_export/exporter.py b/src/poetry_plugin_export/exporter.py
+--- a/src/poetry_plugin_export/exporter.py
++++ b/src/poetry_plugin_export/exporter.py
+@@ -387,10 +387,20 @@
+                             package.source_reference or "PyPI",
+                         ).files
+                     }
++                    # PyPI accepts only one source distribution per release, so a release
++                    # has at most one non-wheel file. Moving that single file to the end
++                    # keeps all wheels in one contiguous run for groupby without touching
++                    # their relative order. Lock files with several non-wheel files are left
++                    # exactly as they were, so we never guess which archive should win.
++                    files = list(package.files)
++                    non_wheels = [f for f in files if not f["file"].endswith(".whl")]
++                    if len(non_wheels) == 1:
++                        files.remove(non_wheels[0])
++                        files.append(non_wheels[0])
+                     artifacts = {
+                         k: list(v)
+                         for k, v in itertools.groupby(
+-                            package.files,
++                            files,
+                             key=(
+                                 lambda x: (
+                                     "wheel" if x["file"].endswith(".whl") else "sdist"

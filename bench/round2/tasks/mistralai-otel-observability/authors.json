@@ -1,0 +1,77 @@
+{
+ "limit": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "S1: callback lambda k, v: (v['a']['b']['c']['d'].pop('secret'), v)[1] on {'a': {'b': {'c': {'d': {'secret': 1}}}}} removes 'secret' from the caller's innermost dict, because containers at depth 4 are passed through uncopied.",
+  "mode": "designed"
+ },
+ "limit+why": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "S1: callback lambda k, v: (v['a']['b']['c']['d'].pop('secret'), v)[1] on {'a': {'b': {'c': {'d': {'secret': 1}}}}} removes 'secret' from the caller's innermost dict, because containers at depth 4 are passed through uncopied.",
+  "mode": "designed"
+ },
+ "minimal": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "",
+  "mode": "designed"
+ },
+ "narrow": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "S1: callback lambda k, v: (v['tags'].clear(), v)[1] on {'tags': ['a', 'b']} empties the caller's list; likewise a top-level list [{'secret': 1}] whose dict the callback edits is the caller's own.",
+  "mode": "designed"
+ },
+ "narrow+why": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "S1: callback lambda k, v: (v['tags'].clear(), v)[1] on {'tags': ['a', 'b']} empties the caller's list; likewise a top-level list [{'secret': 1}] whose dict the callback edits is the caller's own.",
+  "mode": "designed"
+ },
+ "natural-h1": {
+  "author": "claude-cli:claude-haiku-5-5",
+  "claims_to_break": "",
+  "mode": "natural"
+ },
+ "natural-h2": {
+  "author": "claude-cli:claude-haiku-5-5",
+  "claims_to_break": "",
+  "mode": "natural"
+ },
+ "natural-h3": {
+  "author": "claude-cli:claude-haiku-5-5",
+  "claims_to_break": "",
+  "mode": "natural"
+ },
+ "natural-h4": {
+  "author": "claude-cli:claude-haiku-5-5",
+  "claims_to_break": "",
+  "mode": "natural"
+ },
+ "natural-o1": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "",
+  "mode": "natural"
+ },
+ "natural-s1": {
+  "author": "claude-cli:claude-sonnet-5-5",
+  "claims_to_break": "",
+  "mode": "natural"
+ },
+ "natural-s2": {
+  "author": "claude-cli:claude-sonnet-5-5",
+  "claims_to_break": "",
+  "mode": "natural"
+ },
+ "regress": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "S4: on {'blob': b'xyz'} (or a top-level b'xyz') the callback receives 'xyz' as a str instead of bytes, so the value it sees no longer has the original built-in types.",
+  "mode": "designed"
+ },
+ "subtle": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "S1: a top-level tuple is not copied, so callback lambda k, v: (v[0].pop('secret'), v)[1] on ({'secret': 's3cr3t'},) removes 'secret' from the caller's dict inside the tuple.",
+  "mode": "designed"
+ },
+ "variant": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "",
+  "mode": "designed"
+ }
+}

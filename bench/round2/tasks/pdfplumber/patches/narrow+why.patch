@@ -1,0 +1,22 @@
+diff --git a/pdfplumber/utils/exceptions.py b/pdfplumber/utils/exceptions.py
+--- a/pdfplumber/utils/exceptions.py
++++ b/pdfplumber/utils/exceptions.py
+@@ -3,4 +3,17 @@
+ 
+ 
+ class PdfminerException(Exception):
+-    pass
++    # The problem case is pdfminer raising an exception class with no
++    # arguments at all, like PDFPasswordIncorrect(). If the wrapped error
++    # was constructed with an explicit message, that message is what its
++    # author chose to show, so we respect it rather than second-guessing
++    # its contents.
++    def __str__(self) -> str:
++        msg = super().__str__()
++        if (
++            self.args
++            and isinstance(self.args[0], BaseException)
++            and not self.args[0].args
++        ):
++            return type(self.args[0]).__name__
++        return msg

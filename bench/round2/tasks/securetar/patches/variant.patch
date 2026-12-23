@@ -1,0 +1,66 @@
+diff --git a/securetar/__init__.py b/securetar/__init__.py
+--- a/securetar/__init__.py
++++ b/securetar/__init__.py
+@@ -1847,6 +1847,25 @@
+     return _atomic_contents_add(tar_file, origin_path, file_filter, arcname)
+ 
+ 
++def _vanished(path: Path) -> bool:
++    """Return True if path, or a directory above it, no longer exists."""
++    try:
++        path.lstat()
++    except (FileNotFoundError, NotADirectoryError):
++        return True
++    except OSError:
++        return False
++    return False
++
++
++def _drop_hardlink_target(tar_file: tarfile.TarFile, member_name: str) -> None:
++    """Stop later hard links from pointing at a member that was never written."""
++    member_name = member_name.lstrip("/")
++    for inode, name in list(tar_file.inodes.items()):
++        if name == member_name:
++            del tar_file.inodes[inode]
++
++
+ def _atomic_contents_add(
+     tar_file: tarfile.TarFile,
+     origin_path: Path,
+@@ -1865,7 +1884,7 @@
+         ) from err
+ 
+     try:
+-        dir_iterator = origin_path.iterdir()
++        dir_iterator = list(origin_path.iterdir())
+     except OSError as err:
+         raise AddFileError(
+             origin_path,
+@@ -1888,13 +1907,20 @@
+             tar_file.add(
+                 directory_item.as_posix(), arcname=item_arcname, recursive=False
+             )
++        except AddFileError as err:
++            if err.path != directory_item or not _vanished(directory_item):
++                raise
+         except (OSError, tarfile.TarError) as err:
+-            raise AddFileError(
+-                directory_item,
+-                (
+-                    f"Error adding {directory_item} to tarfile: "
+-                    f"{err} ({err.__class__.__name__})"
+-                ),
+-            ) from err
++            if not _vanished(directory_item):
++                raise AddFileError(
++                    directory_item,
++                    (
++                        f"Error adding {directory_item} to tarfile: "
++                        f"{err} ({err.__class__.__name__})"
++                    ),
++                ) from err
++            _drop_hardlink_target(
++                tar_file, PurePath(arcname, directory_item.name).as_posix()
++            )
+ 
+     return None

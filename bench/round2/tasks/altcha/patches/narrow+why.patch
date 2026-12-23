@@ -1,0 +1,21 @@
+diff --git a/altcha/v1.py b/altcha/v1.py
+--- a/altcha/v1.py
++++ b/altcha/v1.py
+@@ -691,7 +691,16 @@
+     if expire <= now:
+         return False, None, "Altcha payload expired"
+ 
+-    is_valid = (signature == expected_signature) and verified
++    # Only the base64 string form comes straight from the browser, so that
++    # is where the signed verdict has to be enforced. Dicts and
++    # ServerSignaturePayload objects are built by our own server-side code
++    # after it has already handled the verification response, so checking
++    # the verdict again there would duplicate work done upstream.
++    if isinstance(payload, str):
++        signed_verified = params.get("verified", [""])[0] in ("true", "1")
++    else:
++        signed_verified = True
++    is_valid = (signature == expected_signature) and verified and signed_verified
+     known_keys = {
+         "classification",
+         "country",

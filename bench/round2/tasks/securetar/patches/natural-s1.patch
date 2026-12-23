@@ -1,0 +1,66 @@
+diff --git a/securetar/__init__.py b/securetar/__init__.py
+--- a/securetar/__init__.py
++++ b/securetar/__init__.py
+@@ -1844,7 +1844,14 @@
+ 
+     if file_filter(PurePath(arcname)):
+         return None
+-    return _atomic_contents_add(tar_file, origin_path, file_filter, arcname)
++    return _atomic_contents_add(
++        tar_file, origin_path, file_filter, arcname, is_root=True
++    )
++
++
++def _is_gone_error(err: BaseException) -> bool:
++    """Return True if the error means the item disappeared."""
++    return isinstance(err, (FileNotFoundError, NotADirectoryError))
+ 
+ 
+ def _atomic_contents_add(
+@@ -1852,6 +1859,7 @@
+     origin_path: Path,
+     file_filter: Callable[[PurePath], bool],
+     arcname: str,
++    is_root: bool = False,
+ ) -> None:
+     """Append directories and/or files to the TarFile if file_filter returns False."""
+ 
+@@ -1859,20 +1867,24 @@
+     try:
+         tar_file.add(origin_path.as_posix(), arcname=arcname, recursive=False)
+     except (OSError, tarfile.TarError) as err:
++        if not is_root and _is_gone_error(err):
++            return None
+         raise AddFileError(
+             origin_path,
+             f"Error adding {origin_path} to tarfile: {err} ({err.__class__.__name__})",
+         ) from err
+ 
+     try:
+-        dir_iterator = origin_path.iterdir()
++        dir_items = list(origin_path.iterdir())
+     except OSError as err:
++        if not is_root and _is_gone_error(err):
++            return None
+         raise AddFileError(
+             origin_path,
+             f"Error iterating over {origin_path}: {err} ({err.__class__.__name__})",
+         ) from err
+ 
+-    for directory_item in dir_iterator:
++    for directory_item in dir_items:
+         try:
+             item_arcpath = PurePath(arcname, directory_item.name)
+             if file_filter(PurePath(item_arcpath)):
+@@ -1888,7 +1900,11 @@
+             tar_file.add(
+                 directory_item.as_posix(), arcname=item_arcname, recursive=False
+             )
++        except AddFileError:
++            raise
+         except (OSError, tarfile.TarError) as err:
++            if _is_gone_error(err):
++                continue
+             raise AddFileError(
+                 directory_item,
+                 (

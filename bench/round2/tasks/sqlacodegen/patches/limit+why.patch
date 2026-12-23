@@ -1,0 +1,24 @@
+diff --git a/src/sqlacodegen/generators.py b/src/sqlacodegen/generators.py
+--- a/src/sqlacodegen/generators.py
++++ b/src/sqlacodegen/generators.py
+@@ -1270,9 +1270,18 @@
+ 
+                 # For self referential relationships, remote_side needs to be set
+                 if source is target:
++                    # Natural keys used as self-referential targets are almost always one or
++                    # two columns (a code, or a scheme plus code). Wider composite targets
++                    # usually mirror the surrogate key and are better served by the primary
++                    # key, which SQLAlchemy can always resolve unambiguously. Keeping the
++                    # primary key as the fallback there avoids generating fragile joins.
++                    if len(constraint.elements) <= 2:
++                        remote_cols = [fk.column for fk in constraint.elements]
++                    else:
++                        remote_cols = list(constraint.referred_table.primary_key)
++
+                     relationship.remote_side = [
+-                        source.get_column_attribute(col.name)
+-                        for col in constraint.referred_table.primary_key
++                        source.get_column_attribute(col.name) for col in remote_cols
+                     ]
+ 
+                 # If the two tables share more than one foreign key constraint,

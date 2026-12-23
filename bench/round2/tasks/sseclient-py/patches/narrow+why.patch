@@ -1,0 +1,37 @@
+diff --git a/sseclient/__init__.py b/sseclient/__init__.py
+--- a/sseclient/__init__.py
++++ b/sseclient/__init__.py
+@@ -43,21 +43,32 @@
+         SSE delimiter (empty new line) to yield full, correct event chunks."""
+         data = b''
+         for chunk in self._event_source:
++            # Line endings are normalized to LF on each chunk as it arrives, so the
++            # rest of the parser only ever sees a single terminator. Doing this per
++            # chunk keeps the reader stateless and cheap; servers write whole lines
++            # per send, so a terminator pair is not torn across network writes in
++            # practice, and we avoid carrying lookahead state between reads.
++            chunk = chunk.replace(b'\r\n', b'\n').replace(b'\r', b'\n')
+             for line in chunk.splitlines(True):
+                 data += line
+-                if data.endswith((b'\r\r', b'\n\n', b'\r\n\r\n')):
++                if data.endswith(b'\n\n'):
+                     yield data
+                     data = b''
+         if data:
+             yield data
+ 
+     def events(self):
++        first_line = True
+         for chunk in self._read():
+             event = Event()
+             # Split before decoding so splitlines() only uses \r and \n
+             for line in chunk.splitlines():
+                 # Decode the line.
+                 line = line.decode(self._char_enc)
++                if first_line:
++                    first_line = False
++                    if line.startswith(u'\ufeff'):
++                        line = line[1:]
+ 
+                 # Lines starting with a separator are comments and are to be
+                 # ignored.

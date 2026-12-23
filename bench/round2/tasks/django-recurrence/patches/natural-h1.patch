@@ -1,0 +1,118 @@
+diff --git a/recurrence/forms.py b/recurrence/forms.py
+--- a/recurrence/forms.py
++++ b/recurrence/forms.py
+@@ -1,4 +1,7 @@
++import re
++
+ from django import forms, urls
++from django.core.exceptions import ImproperlyConfigured
+ from django.conf import settings
+ from django.views import i18n
+ from django.utils.translation import gettext_lazy as _
+@@ -183,40 +186,73 @@
+         return recurrence_obj
+ 
+ 
+-_recurrence_javascript_catalog_url = None
++# Matches a literal URL fragment, i.e. one that needs no arguments to build.
++_LITERAL_PATH_RE = re.compile(r'[\w\-/]*')
++
++
++def _literal_path(pattern):
++    # URL text contributed by a route or include; None if it needs arguments.
++    text = str(pattern.pattern)
++    if '<' in text:
++        return None
++    if text.startswith('^'):
++        text = text[1:]
++    if text.endswith('$'):
++        text = text[:-1]
++    if _LITERAL_PATH_RE.fullmatch(text) is None:
++        return None
++    return text
++
++
++def _iter_url_candidates(url_patterns, prefix=''):
++    # Yield (path, callback) for every leaf pattern, depth first, in order.
++    for pattern in url_patterns:
++        part = _literal_path(pattern)
++        if part is None:
++            continue
++        path = prefix + part
++        if isinstance(pattern, urls.URLResolver):
++            try:
++                children = pattern.url_patterns
++            except ImproperlyConfigured:
++                continue
++            yield from _iter_url_candidates(children, path)
++        else:
++            yield path, pattern.callback
++
++
++def _javascript_catalog_serves_recurrence(callback):
++    view_class = getattr(callback, 'view_class', None)
++    if not (isinstance(view_class, type) and
++            issubclass(view_class, i18n.JavaScriptCatalog)):
++        return False
++    initkwargs = getattr(callback, 'view_initkwargs', {})
++    if 'packages' in initkwargs:
++        packages = initkwargs['packages']
++    else:
++        packages = getattr(view_class, 'packages', None)
++    # No packages means every installed app, recurrence included.
++    if not packages:
++        return True
++    if isinstance(packages, str):
++        packages = packages.split('+')
++    return 'recurrence' in packages
+ 
+ 
+ def find_recurrence_i18n_js_catalog():
+-    # used cached version
+-    global _recurrence_javascript_catalog_url
+-    if _recurrence_javascript_catalog_url:
+-        return _recurrence_javascript_catalog_url
+-
+-    # first try to use the dynamic form of the javascript_catalog view
+-    if hasattr(i18n, 'javascript_catalog'):
++    # Not cached: the URL may depend on the active language (i18n_patterns).
++    try:
++        root_patterns = urls.get_resolver().url_patterns
++    except ImproperlyConfigured:
++        return None
++    for path, callback in _iter_url_candidates(root_patterns):
++        if not _javascript_catalog_serves_recurrence(callback):
++            continue
++        # Only use a URL at which this very view is reachable.
+         try:
+-            return urls.reverse(
+-                i18n.javascript_catalog, kwargs={'packages': 'recurrence'})
+-        except urls.NoReverseMatch:
+-            pass
+-
+-    # then scan the entire urlconf for a javascript_catalague pattern
+-    # that manually selects recurrence as one of the packages to include
+-    def check_urlpatterns(urlpatterns):
+-        for pattern in urlpatterns:
+-            if hasattr(pattern, 'url_patterns'):
+-                match = check_urlpatterns(pattern.url_patterns)
+-                if match:
+-                    return match
+-            elif (hasattr(i18n, 'javascript_catalog') and pattern.callback == i18n.javascript_catalog and
+-                  'recurrence' in pattern.default_args.get('packages', [])):
+-                if pattern.name:
+-                    return urls.reverse(pattern.name)
+-                else:
+-                    return urls.reverse(pattern.callback)
+-
+-    root_urlconf = __import__(settings.ROOT_URLCONF, {}, {}, [''])
+-    url = check_urlpatterns(root_urlconf.urlpatterns)
+-    # cache it for subsequent use
+-    _recurrence_javascript_catalog_url = url
+-    return url
++            match = urls.resolve('/' + path)
++        except urls.Resolver404:
++            continue
++        if match.func == callback:
++            return urls.get_script_prefix() + path
++    return None

@@ -1,0 +1,34 @@
+diff --git a/src/tentaclio/clients/ftp_client.py b/src/tentaclio/clients/ftp_client.py
+--- a/src/tentaclio/clients/ftp_client.py
++++ b/src/tentaclio/clients/ftp_client.py
+@@ -167,13 +167,23 @@
+         if not self.private_key_path:
+             raise exceptions.FTPError("No private key path provided.")
+ 
+-        with open(self.private_key_path, "r", encoding="utf-8") as head:
+-            key_id = head.readline()[11:][:-18]
+-
+-        key_types = {"DSA": DSSKey, "EC": ECDSAKey, "OPENSSH": Ed25519Key, "RSA": RSAKey}
+-        key = key_types[key_id.strip()]  # type: type[PKey]
+-        private_key = key.from_private_key_file(self.private_key_path, self.private_key_password)
+-        return private_key
++        # Make a missing file raise FileNotFoundError before any parser runs.
++        with open(self.private_key_path, "rb"):
++            pass
++
++        # The header of an OpenSSH file does not tell the key type, so try each supported one.
++        errors = []
++        for key_class in (Ed25519Key, RSAKey, ECDSAKey):
++            try:
++                private_key = key_class.from_private_key_file(
++                    self.private_key_path, self.private_key_password
++                )
++                # paramiko accepts ECDSA keys on unsupported curves until serialised.
++                private_key.asbytes()
++                return private_key
++            except Exception as exc:  # malformed keys surface as many error types
++                errors.append(f"{key_class.__name__}: {exc}")
++        raise exceptions.FTPError("Could not load private key: " + "; ".join(errors))
+ 
+     def _authenticate(self, transport: Transport) -> None:
+         if self.private_key_path:

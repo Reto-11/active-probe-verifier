@@ -1,0 +1,23 @@
+diff --git a/k8s_agent_sandbox/files/filesystem.py b/k8s_agent_sandbox/files/filesystem.py
+--- a/k8s_agent_sandbox/files/filesystem.py
++++ b/k8s_agent_sandbox/files/filesystem.py
+@@ -144,6 +144,9 @@
+     if any(part == ".." for part in path.split("/")):
+         raise ValueError(f"path {path!r} escapes the sandbox root")
+     normalized = posixpath.normpath(path)
++    if normalized.startswith("/"):
++        # normpath keeps exactly two leading slashes ("//"); collapse them.
++        normalized = "/" + normalized.lstrip("/")
+     if normalized in ("", ".", "/"):
+         return "v1/files/"
+     absolute = normalized.startswith("/")
+@@ -486,6 +489,9 @@
+             )
+ 
+         normalized = posixpath.normpath(path)
++        if normalized.startswith("/"):
++            # normpath keeps exactly two leading slashes ("//"); collapse them.
++            normalized = "/" + normalized.lstrip("/")
+         if not preserve_absolute:
+             normalized = normalized.lstrip("/")
+         if normalized in ("", ".", "/"):

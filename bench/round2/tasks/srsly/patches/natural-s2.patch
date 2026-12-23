@@ -1,0 +1,33 @@
+diff --git a/srsly/_json_api.py b/srsly/_json_api.py
+--- a/srsly/_json_api.py
++++ b/srsly/_json_api.py
+@@ -73,7 +73,7 @@
+     skip (bool): Skip broken lines and don't raise ValueError.
+     YIELDS (JSONOutput): The unpacked, deserialized Python objects.
+     """
+-    with gzip.open(force_path(path), "r") as f:
++    with gzip.open(force_path(path), "rt", encoding="utf8") as f:
+         for line in _yield_json_lines(f, skip=skip):
+             yield line
+ 
+@@ -196,15 +196,14 @@
+ def _yield_json_lines(
+     stream: Iterable[str], skip: bool = False
+ ) -> Iterable[JSONOutput]:
+-    line_no = 1
+-    for line in stream:
++    for line_no, line in enumerate(stream, 1):
++        if line.strip(" \t\r\n") == "":
++            continue
+         line = line.strip()
+-        if line == "":
+-            continue
+         try:
+-            yield ujson.loads(line)
++            value = json_loads(line)
+         except ValueError:
+             if skip:
+                 continue
+             raise ValueError(f"Invalid JSON on line {line_no}: {line}")
+-        line_no += 1
++        yield value

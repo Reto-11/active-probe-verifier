@@ -1,0 +1,30 @@
+diff --git a/fsrs/scheduler.py b/fsrs/scheduler.py
+--- a/fsrs/scheduler.py
++++ b/fsrs/scheduler.py
+@@ -837,18 +837,19 @@
+ 
+             # make sure the min_ivl and max_ivl fall into a valid range
+             min_ivl = max(2, min_ivl)
+-            max_ivl = min(max_ivl, self.maximum_interval)
+-            min_ivl = min(min_ivl, max_ivl)
++# The fuzz window depends only on the interval, so it is computed
++# without reference to scheduler settings and sampled uniformly.
++# maximum_interval is then applied as a hard ceiling on the result,
++# which keeps the two concerns separate and means cards near the
++# cap simply land on the cap.
+ 
+             return min_ivl, max_ivl
+ 
+         min_ivl, max_ivl = _get_fuzz_range(interval_days=interval_days)
+ 
+-        fuzzed_interval_days = (
+-            random() * (max_ivl - min_ivl + 1)
+-        ) + min_ivl  # the next interval is a random value between min_ivl and max_ivl
+-
+-        fuzzed_interval_days = min(round(fuzzed_interval_days), self.maximum_interval)
++        fuzzed_interval_days = min_ivl + int(random() * (max_ivl - min_ivl + 1))
++
++        fuzzed_interval_days = min(fuzzed_interval_days, self.maximum_interval)
+ 
+         fuzzed_interval = timedelta(days=fuzzed_interval_days)
+ 

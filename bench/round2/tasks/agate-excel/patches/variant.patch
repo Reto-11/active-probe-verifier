@@ -1,0 +1,30 @@
+diff --git a/agateexcel/table_xls.py b/agateexcel/table_xls.py
+--- a/agateexcel/table_xls.py
++++ b/agateexcel/table_xls.py
+@@ -95,6 +95,8 @@
+                     types = sheet.col_types(i, skip_lines + offset, skip_lines + offset + row_limit)
+                 excel_type = determine_excel_type(types)
+                 agate_type = determine_agate_type(excel_type)
++                if excel_type != xlrd.biffh.XL_CELL_DATE and xlrd.biffh.XL_CELL_DATE in types:
++                    values = convert_mixed_dates(values, types, book.datemode)
+ 
+                 if excel_type == xlrd.biffh.XL_CELL_BOOLEAN:
+                     values = normalize_booleans(values)
+@@ -205,4 +207,17 @@
+     return (normalized, with_date, with_time)
+ 
+ 
++def convert_mixed_dates(values, types, datemode):
++    """
++    Replace the date cells of a mixed column with date or datetime objects.
++    """
++    converted = list(values)
++    for j, cell_type in enumerate(types):
++        if cell_type != xlrd.biffh.XL_CELL_DATE or not values[j]:
++            continue
++        dt = xlrd.xldate.xldate_as_datetime(values[j], datemode)
++        converted[j] = dt.date() if dt.time() == datetime.time(0) else dt
++    return converted
++
++
+ agate.Table.from_xls = classmethod(from_xls)

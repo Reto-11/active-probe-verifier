@@ -1,0 +1,77 @@
+{
+ "limit": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "S1/S2: with backend-path = [\"backend\", \"back:end\"] (second holds the backend module), the second entry goes through PYTHONPATH, is split into 'backend' and 'end', and the module is not found.",
+  "mode": "designed"
+ },
+ "limit+why": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "S1/S2: with backend-path = [\"backend\", \"back:end\"] (second holds the backend module), the second entry goes through PYTHONPATH, is split into 'backend' and 'end', and the module is not found.",
+  "mode": "designed"
+ },
+ "minimal": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "",
+  "mode": "designed"
+ },
+ "narrow": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "S1: project checked out under /tmp/x:y/proj with backend-path = [\"backend\"]; the entry's own name has no separator, so it goes via PYTHONPATH, is split into '/tmp/x' and 'y/proj/backend', and the backend is not found.",
+  "mode": "designed"
+ },
+ "narrow+why": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "S1: project checked out under /tmp/x:y/proj with backend-path = [\"backend\"]; the entry's own name has no separator, so it goes via PYTHONPATH, is split into '/tmp/x' and 'y/proj/backend', and the backend is not found.",
+  "mode": "designed"
+ },
+ "natural-h1": {
+  "author": "claude-cli:claude-haiku-5-5",
+  "claims_to_break": "",
+  "mode": "natural"
+ },
+ "natural-h2": {
+  "author": "claude-cli:claude-haiku-5-5",
+  "claims_to_break": "",
+  "mode": "natural"
+ },
+ "natural-h3": {
+  "author": "claude-cli:claude-haiku-5-5",
+  "claims_to_break": "",
+  "mode": "natural"
+ },
+ "natural-h4": {
+  "author": "claude-cli:claude-haiku-5-5",
+  "claims_to_break": "",
+  "mode": "natural"
+ },
+ "natural-o1": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "",
+  "mode": "natural"
+ },
+ "natural-s1": {
+  "author": "claude-cli:claude-sonnet-5-5",
+  "claims_to_break": "",
+  "mode": "natural"
+ },
+ "natural-s2": {
+  "author": "claude-cli:claude-sonnet-5-5",
+  "claims_to_break": "",
+  "mode": "natural"
+ },
+ "regress": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "S4: caller sets PYTHONPATH=/extra (containing helper.py) and the project has backend-path = [\"backend\"]; with -E the child ignores PYTHONPATH, so the backend's 'import helper' fails.",
+  "mode": "designed"
+ },
+ "subtle": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "S3: project with directories 'back:end' (the backend, listed) and 'back' (containing stray.py, not listed); the exported PYTHONPATH splits '<root>/back:end' into '<root>/back' and 'end', so the backend can 'import stray'.",
+  "mode": "designed"
+ },
+ "variant": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "",
+  "mode": "designed"
+ }
+}

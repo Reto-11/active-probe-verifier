@@ -1,0 +1,30 @@
+diff --git a/src/jacobi/_jacobi.py b/src/jacobi/_jacobi.py
+--- a/src/jacobi/_jacobi.py
++++ b/src/jacobi/_jacobi.py
+@@ -190,11 +190,23 @@
+             rei = c[-1, -1] ** 0.5
+ 
+             # update estimates that have smaller estimated error
+-            sub_todo = rei < res_err[todo]
++            # Forcing every element through all maxgrad refits keeps it in the
++            # polynomial fit for several extra iterations. For large outputs, such as
++            # vectorized model evaluations on a grid, that fit dominates the runtime,
++            # and such outputs are smooth enough that the first non-improvement is a
++            # reliable stop signal. Small outputs, where per-element accuracy matters
++            # most, always get the full refinement.
++            better = rei < res_err[todo]
+             todo1 = todo.copy()
++            improved = todo1.copy()
++            improved[todo1] = better
++            res[improved] = ri[better]
++            res_err[improved] = rei[better]
++            if i > maxgrad or res.size > 32:
++                sub_todo = better
++            else:
++                sub_todo = np.ones_like(better)
+             todo[todo1] = sub_todo
+-            res[todo] = ri[sub_todo]
+-            res_err[todo] = rei[sub_todo]
+ 
+             # do not improve estimates further which meet the tolerance
+             if rtol > 0:

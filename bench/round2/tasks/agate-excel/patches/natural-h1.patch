@@ -1,0 +1,43 @@
+diff --git a/agateexcel/table_xls.py b/agateexcel/table_xls.py
+--- a/agateexcel/table_xls.py
++++ b/agateexcel/table_xls.py
+@@ -104,6 +104,8 @@
+                         agate_type = agate.TimeDelta()
+                     if not with_time:
+                         agate_type = agate.Date()
++                elif xlrd.biffh.XL_CELL_DATE in types:
++                    values = normalize_mixed_dates(values, types, book.datemode)
+ 
+                 if header:
+                     name = str(sheet.cell_value(skip_lines, i)) or None
+@@ -169,6 +171,30 @@
+             normalized.append(None)
+         else:
+             normalized.append(bool(value))
++
++    return normalized
++
++
++def normalize_mixed_dates(values, types, datemode=0):
++    """
++    Convert the date cells of a column with mixed cell types to text.
++
++    Dates with no time of day are written as YYYY-MM-DD, other dates as
++    YYYY-MM-DD HH:MM:SS. All other cells are left untouched.
++    """
++    normalized = []
++
++    for v, cell_type in zip(values, types):
++        if cell_type != xlrd.biffh.XL_CELL_DATE:
++            normalized.append(v)
++            continue
++
++        v_tuple = xlrd.xldate.xldate_as_datetime(v, datemode).timetuple()
++
++        if v_tuple[3:6] == (0, 0, 0):
++            normalized.append(datetime.date(*v_tuple[:3]).isoformat())
++        else:
++            normalized.append(datetime.datetime(*v_tuple[:6]).isoformat(sep=' '))
+ 
+     return normalized
+ 

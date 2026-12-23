@@ -1,0 +1,106 @@
+diff --git a/langcodes/__init__.py b/langcodes/__init__.py
+--- a/langcodes/__init__.py
++++ b/langcodes/__init__.py
+@@ -18,6 +18,7 @@
+ 
+ from langcodes.tag_parser import LanguageTagError, parse_tag, normalize_characters
+ from langcodes.language_distance import tuple_distance_cached
++import weakref
+ from langcodes.data_dicts import (
+     ALL_SCRIPTS,
+     DEFAULT_SCRIPTS,
+@@ -45,6 +46,40 @@
+ """
+ 
+ 
++# The maximum number of entries in each of the class-level caches of Language.
++_MAX_CACHE_SIZE = 1024
++
++
++def _store_in_cache(cache: dict, key, value) -> None:
++    """
++    Add an entry to one of the class-level caches, dropping the oldest entry if
++    the cache is full.
++    """
++    if len(cache) >= _MAX_CACHE_SIZE:
++        oldest = next(iter(cache), None)
++        if oldest is not None:
++            cache.pop(oldest, None)
++    cache[key] = value
++
++
++class _WeakLanguageAttribute:
++    """
++    An attribute that remembers a derived Language without keeping it alive.
++    """
++
++    def __set_name__(self, owner, name):
++        self._key = name + '_ref'
++
++    def __get__(self, instance, owner=None):
++        if instance is None:
++            return self
++        ref = instance.__dict__.get(self._key)
++        return None if ref is None else ref()
++
++    def __set__(self, instance, value):
++        instance.__dict__[self._key] = None if value is None else weakref.ref(value)
++
++
+ class Language:
+     """
+     The Language class defines the results of parsing a language tag.
+@@ -98,6 +133,21 @@
+     _INSTANCES: Dict[tuple, 'Language'] = {}
+     _PARSE_CACHE: Dict[Tuple[str, bool], 'Language'] = {}
+ 
++    # Derived Language objects, remembered only for as long as they are alive
++    _simplified = _WeakLanguageAttribute()
++    _searchable = _WeakLanguageAttribute()
++    _assumed = _WeakLanguageAttribute()
++    _filled = _WeakLanguageAttribute()
++    _macrolanguage = _WeakLanguageAttribute()
++
++    def __getstate__(self) -> dict:
++        # Weak references can't be pickled; they only save recomputation.
++        return {
++            key: value
++            for key, value in self.__dict__.items()
++            if not isinstance(value, weakref.ref)
++        }
++
+     def __init__(
+         self,
+         language: Optional[str] = None,
+@@ -175,7 +225,7 @@
+             extensions=extensions,
+             private=private,
+         )
+-        cls._INSTANCES[values] = instance
++        _store_in_cache(cls._INSTANCES, values, instance)
+         return instance
+ 
+     @staticmethod
+@@ -287,8 +337,11 @@
+             # way that we've already solved.
+             tag = tag.to_tag()
+ 
+-        if (tag, normalize) in Language._PARSE_CACHE:
+-            return Language._PARSE_CACHE[tag, normalize]
++        # Spellings that differ only in case or separators mean the same tag,
++        # so they share a single cache entry.
++        cache_key = (tag.casefold().replace('_', '-'), normalize)
++        if cache_key in Language._PARSE_CACHE:
++            return Language._PARSE_CACHE[cache_key]
+ 
+         data: Dict[str, Any] = {}
+ 
+@@ -342,7 +395,7 @@
+                 data[typ] = value
+ 
+         result = Language.make(**data)
+-        Language._PARSE_CACHE[tag, normalize] = result
++        _store_in_cache(Language._PARSE_CACHE, cache_key, result)
+         return result
+ 
+     def to_tag(self) -> str:

@@ -1,0 +1,42 @@
+diff --git a/src/pyproject_api/_via_fresh_subprocess.py b/src/pyproject_api/_via_fresh_subprocess.py
+--- a/src/pyproject_api/_via_fresh_subprocess.py
++++ b/src/pyproject_api/_via_fresh_subprocess.py
+@@ -16,6 +16,19 @@
+     from pathlib import Path
+ 
+     from packaging.requirements import Requirement
++
++
++_BOOTSTRAP: Final[str] = """\
++import sys
++if sys.path and sys.path[0] == "":
++    del sys.path[0]
++import os
++import runpy
++path, script = sys.argv[1], sys.argv[2]
++sys.argv[:] = sys.argv[2:]
++sys.path[:0] = [os.path.dirname(script), os.path.abspath(path)]
++runpy.run_path(script, run_name="__main__")
++"""
+ 
+ 
+ class SubprocessFrontend(Frontend):
+@@ -48,11 +61,14 @@
+     @contextmanager
+     def _send_msg(self, cmd: str, result_file: Path, msg: str) -> Generator[SubprocessCmdStatus, None, None]:  # ruff:ignore[unused-method-argument]  # mirrors the Frontend._send_msg signature
+         env = os.environ.copy()
+-        if backend := os.pathsep.join(str(i) for i in self._backend_paths):
+-            # backend-path goes first (PEP 517), but what the caller already put on PYTHONPATH must stay importable
+-            env["PYTHONPATH"] = os.pathsep.join(filter(None, (backend, env.get("PYTHONPATH"))))
++        args = list(self.backend_args)
++        if backend := [str(i) for i in self._backend_paths]:
++            first, *rest = backend
++            if rest:
++                env["PYTHONPATH"] = os.pathsep.join(filter(None, (*rest, env.get("PYTHONPATH"))))
++            args = ["-c", _BOOTSTRAP, first, *args]
+         process = Popen(  # ruff:ignore[subprocess-without-shell-equals-true]  # fixed argv, no shell
+-            args=[self.executable, *self.backend_args],
++            args=[self.executable, *args],
+             stdout=PIPE,
+             stderr=PIPE,
+             stdin=PIPE,

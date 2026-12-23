@@ -1,0 +1,51 @@
+diff --git a/src/typeguard/_checkers.py b/src/typeguard/_checkers.py
+--- a/src/typeguard/_checkers.py
++++ b/src/typeguard/_checkers.py
+@@ -247,6 +247,22 @@
+                     raise
+ 
+ 
++def _strip_typeddict_qualifiers(annotation: Any) -> tuple[Any, bool | None]:
++    required: bool | None = None
++    while True:
++        origin = get_origin(annotation)
++        if origin is NotRequired:
++            required = False
++        elif origin is Required:
++            required = True
++        elif origin is not typing_extensions.ReadOnly:
++            break
++
++        annotation = get_args(annotation)[0]
++
++    return annotation, required
++
++
+ def check_typed_dict(
+     value: Any,
+     origin_type: Any,
+@@ -268,6 +284,7 @@
+             )
+             raise TypeCheckError(f"has unexpected extra key(s): {keys_formatted}")
+ 
++        argtype, _ = _strip_typeddict_qualifiers(argtype)
+         for key in extra_keys:
+             argvalue = value[key]
+             try:
+@@ -282,12 +299,11 @@
+         if isinstance(annotation, ForwardRef):
+             annotation = evaluate_forwardref(annotation, memo)
+ 
+-        if get_origin(annotation) is NotRequired:
++        annotation, required = _strip_typeddict_qualifiers(annotation)
++        if required is True:
++            required_keys.add(key)
++        elif required is False:
+             required_keys.discard(key)
+-            annotation = get_args(annotation)[0]
+-        elif get_origin(annotation) is Required:
+-            required_keys.add(key)
+-            annotation = get_args(annotation)[0]
+ 
+         type_hints[key] = annotation
+ 

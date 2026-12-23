@@ -1,0 +1,23 @@
+diff --git a/mistralai/observability/otel/redaction.py b/mistralai/observability/otel/redaction.py
+--- a/mistralai/observability/otel/redaction.py
++++ b/mistralai/observability/otel/redaction.py
+@@ -253,7 +253,18 @@
+             return value
+         if self._recursive:
+             return _map_leaves(value, lambda leaf: self._mask_function(context.field, leaf))
+-        return self._mask_function(context.field, value)
++        # Redaction callbacks work by key: they drop or overwrite entries in
++        # mappings, which is exactly the in-place edit that leaks back to the
++        # caller. Sequences are treated as values, not records, so they are
++        # handed over as they are and we avoid rebuilding large message or
++        # token lists on every span just to protect them from an unusual edit.
++        return self._mask_function(context.field, _detached_copy(value))
++
++
++def _detached_copy(value: OperationDataValue) -> OperationDataValue:
++    if isinstance(value, Mapping):
++        return {key: _detached_copy(item) for key, item in value.items()}
++    return value
+ 
+ 
+ def _redact_value(

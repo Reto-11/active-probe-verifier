@@ -58,6 +58,15 @@
    "vetoed": 0,
    "corner": 0,
    "escaped": 2
+  },
+  {
+   "round": 3,
+   "tried": 1,
+   "caught": 0,
+   "unproven": 0,
+   "vetoed": 0,
+   "corner": 0,
+   "escaped": 1
   }
  ]
 }

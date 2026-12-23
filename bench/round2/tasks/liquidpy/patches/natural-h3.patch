@@ -1,0 +1,76 @@
+diff --git a/liquid/filters/standard.py b/liquid/filters/standard.py
+--- a/liquid/filters/standard.py
++++ b/liquid/filters/standard.py
+@@ -4,7 +4,9 @@
+ import html
+ from datetime import datetime
+ 
++from jinja2 import pass_environment
+ from jinja2.filters import FILTERS
++from jinja2.sandbox import SandboxedEnvironment
+ 
+ from .manager import FilterManager
+ 
+@@ -92,16 +94,26 @@
+         return False
+ 
+ 
+-def _get_prop(obj, prop):
++def _get_prop(obj, prop, environment=None):
+     """Get the property of the object, allow via getitem.
+ 
+     A missing key, an out-of-range index or an attribute that getattr()
+     rejects all resolve to None: liquid renders them as nil rather than
+     failing the render.
++
++    In a sandboxed environment an attribute is only read when the
++    environment's is_safe_attribute() policy allows it. A refused attribute
++    resolves to None, exactly as a missing one does. Item lookup is not
++    restricted by the policy.
+     """
+     try:
+         return obj[prop]
+     except (TypeError, KeyError, IndexError):
++        if isinstance(environment, SandboxedEnvironment):
++            if not isinstance(prop, str):
++                return None
++            if not environment.is_safe_attribute(obj, prop, None):
++                return None
+         try:
+             return getattr(obj, prop)
+         except (AttributeError, TypeError):
+@@ -362,22 +374,25 @@
+ 
+ 
+ @standard_filter_manager.register
+-def where(base, prop, value):
++@pass_environment
++def where(environment, base, prop, value):
+     """Query a list of objects with a given property value"""
+-    ret = [bas for bas in base if _get_prop(bas, prop) == value]
++    ret = [bas for bas in base if _get_prop(bas, prop, environment) == value]
+     return ret or EmptyDrop()
+ 
+ 
+ @standard_filter_manager.register(["liquid_map", "map"])
+-def liquid_map(base, prop):
++@pass_environment
++def liquid_map(environment, base, prop):
+     """Map a property to a list of objects"""
+-    return [_get_prop(bas, prop) for bas in base]
+-
+-
+-@standard_filter_manager.register
+-def attr(base, prop):
++    return [_get_prop(bas, prop, environment) for bas in base]
++
++
++@standard_filter_manager.register
++@pass_environment
++def attr(environment, base, prop):
+     """Similar as `__getattr__()` but also works like `__getitem__()"""
+-    return _get_prop(base, prop)
++    return _get_prop(base, prop, environment)
+ 
+ 
+ # @standard_filter_manager.register

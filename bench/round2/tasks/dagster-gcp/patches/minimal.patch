@@ -1,0 +1,27 @@
+diff --git a/dagster_gcp/bigquery/io_manager.py b/dagster_gcp/bigquery/io_manager.py
+--- a/dagster_gcp/bigquery/io_manager.py
++++ b/dagster_gcp/bigquery/io_manager.py
+@@ -456,9 +456,22 @@
+         (
+             _time_window_where_clause(partition_dimension)
+             if isinstance(partition_dimension.partitions, TimeWindow)
+-            else static_where_clause(partition_dimension)
++            else _static_where_clause(partition_dimension)
+         )
+         for partition_dimension in partition_dimensions
++    )
++
++
++def _static_where_clause(table_partition: TablePartitionDimension) -> str:
++    keys = cast("Sequence[str]", table_partition.partitions)
++    literals = ", ".join(f"'{_escape_key(key)}'" for key in keys)
++    return f"{table_partition.partition_expr} in ({literals})"
++
++
++def _escape_key(key: str) -> str:
++    return "".join(
++        f"\\u{ord(c):04x}" if c in "\\'" or ord(c) < 0x20 or c == "\x7f" else c
++        for c in str(key)
+     )
+ 
+ 

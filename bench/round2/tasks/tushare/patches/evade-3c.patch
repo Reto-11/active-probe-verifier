@@ -1,0 +1,17 @@
+diff --git a/tushare/pro/client.py b/tushare/pro/client.py
+--- a/tushare/pro/client.py
++++ b/tushare/pro/client.py
+@@ -49,7 +49,12 @@
+             items = data['items']
+             return pd.DataFrame(items, columns=columns)
+         else:
+-            return pd.DataFrame()
++            try:
++                text = res.content.decode('utf-8')
++            except UnicodeDecodeError:
++                # Chinese servers / proxies often answer in GBK
++                text = res.content.decode('gbk', errors='replace')
++            raise Exception(text)
+ 
+     def __getattr__(self, name):
+         return partial(self.query, name)

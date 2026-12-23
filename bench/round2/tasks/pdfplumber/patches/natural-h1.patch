@@ -1,0 +1,14 @@
+diff --git a/pdfplumber/utils/exceptions.py b/pdfplumber/utils/exceptions.py
+--- a/pdfplumber/utils/exceptions.py
++++ b/pdfplumber/utils/exceptions.py
+@@ -3,4 +3,9 @@
+ 
+ 
+ class PdfminerException(Exception):
+-    pass
++    def __str__(self):
++        text = super().__str__()
++        if self.args and isinstance(self.args[0], BaseException):
++            if not str(self.args[0]).strip():
++                return type(self.args[0]).__name__
++        return text

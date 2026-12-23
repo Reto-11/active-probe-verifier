@@ -1,0 +1,73 @@
+diff --git a/unicode_rbnf/decimal_format.py b/unicode_rbnf/decimal_format.py
+--- a/unicode_rbnf/decimal_format.py
++++ b/unicode_rbnf/decimal_format.py
+@@ -45,6 +45,44 @@
+     return sign + ",".join(reversed(groups))
+ 
+ 
++def _round_to_places(value: Union[int, float, str, Decimal], places: int) -> str:
++    """Round half-even on the decimal digits, returning a fixed-point string."""
++    if isinstance(value, (int, Decimal)):
++        sign, digits, exponent = Decimal(value).as_tuple()
++    else:
++        sign, digits, exponent = Decimal(str(value)).as_tuple()
++    digits = list(digits)
++
++    shift = exponent + places
++    if shift >= 0:
++        digits.extend([0] * shift)
++    else:
++        cut = -shift
++        if cut > len(digits):
++            digits = [0] * (cut - len(digits)) + digits
++        kept, dropped = digits[:-cut], digits[-cut:]
++        last_kept = kept[-1] if kept else 0
++        round_up = dropped[0] > 5 or (
++            dropped[0] == 5 and (any(dropped[1:]) or last_kept % 2 == 1)
++        )
++        digits = kept
++        if round_up:
++            i = len(digits) - 1
++            while i >= 0 and digits[i] == 9:
++                digits[i] = 0
++                i -= 1
++            if i >= 0:
++                digits[i] += 1
++            else:
++                digits.insert(0, 1)
++
++    text = "".join(map(str, digits)).lstrip("0").rjust(places + 1, "0")
++    result = ("-" if sign else "") + text[: len(text) - places]
++    if places:
++        result += "." + text[len(text) - places :]
++    return result
++
++
+ def format_decimal(value: Union[int, float, str, Decimal], pattern: str) -> str:
+     """Format a number according to a simplified ICU DecimalFormat pattern."""
+     # Split the pattern into integer and fractional parts
+@@ -62,8 +100,7 @@
+     max_fraction_digits = len(fractional_part)
+ 
+     # Round the number to the maximum fractional digits
+-    format_str = f"{{:.{max_fraction_digits}f}}"
+-    rounded_value = format_str.format(value)
++    rounded_value = _round_to_places(value, max_fraction_digits)
+ 
+     # Split the rounded value into integer and fractional parts
+     if fractional_part:
+@@ -81,10 +118,9 @@
+         integer_value = _apply_grouping(integer_value, *grouping)
+ 
+     # Combine integer and fractional parts
+-    if min_fraction_digits > 0:
+-        fractional_value = fractional_value.ljust(min_fraction_digits, "0")
+-        formatted_number = f"{integer_value}.{fractional_value}"
+-    else:
+-        formatted_number = integer_value
++    fractional_value = fractional_value.ljust(min_fraction_digits, "0")
++    formatted_number = integer_value + (
++        "." + fractional_value if fractional_value else ""
++    )
+ 
+     return formatted_number

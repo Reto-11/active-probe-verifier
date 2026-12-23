@@ -1,0 +1,56 @@
+diff --git a/looptime/_internal/plugin.py b/looptime/_internal/plugin.py
+--- a/looptime/_internal/plugin.py
++++ b/looptime/_internal/plugin.py
+@@ -108,6 +108,7 @@
+ from __future__ import annotations
+ 
+ import asyncio
++import warnings
+ from typing import Any
+ 
+ import _pytest.nodes
+@@ -196,27 +197,33 @@
+     # Get the running loop from the pre-populated & pre-resolved fixtures (done in the setup stage).
+     # This includes all the auto-used fixtures, but NOT the dynamic `getfixturevalue(…)` ones.
+     # Alternatively, use the private `pyfuncitem._request.getfixturevalue(…)`, though this is hacky.
++    # If not enabled/enforced for this test, do not touch the event loops at all.
++    # Getting the loop of a sync test on Python 3.12+ would otherwise create a stray event loop.
++    options: dict[str, Any] | None = _get_options(pyfuncitem)
++    if options is None:
++        return (yield)
++
+     funcargs: dict[str, Any] = pyfuncitem.funcargs
+     if 'event_loop_policy' in funcargs:
+         # This can be ANY event loop of ANY declared scope of pytest-asyncio.
+         policy = funcargs['event_loop_policy']
+-        try:
+-            running_loop = policy.get_event_loop()
+-        except RuntimeError:  # a sync test with no loop set? not our business!
+-            # The test error should come on its own later, not from the handler of the RuntimeError.
+-            # Otherwise, the stacktraces are misleading, showing the RuntimeError for no reason.
+-            running_loop = None
++        # On Python 3.12+, the policy warns when it has to create a loop for a sync test.
++        # That warning is ours to hide: the loop is intentionally needed here, so it must not
++        # be raised as an error under strict filters. Other warnings from the test are untouched.
++        with warnings.catch_warnings():
++            warnings.filterwarnings('ignore', message='There is no current event loop', category=DeprecationWarning)
++            try:
++                running_loop = policy.get_event_loop()
++            except RuntimeError:  # a sync test with no loop set? not our business!
++                # The test error should come on its own later, not from the handler of the RuntimeError.
++                # Otherwise, the stacktraces are misleading, showing the RuntimeError for no reason.
++                running_loop = None
+     else: # not pytest-asyncio? not our business!
+         running_loop = None
+ 
+     # The event loop is not patched? We are doomed to fail, so let it run somehow on its own.
+     # This might happen if the custom event loop policy was set not by pytest-asyncio.
+     if not isinstance(running_loop, loops.LoopTimeEventLoop):
+-        return (yield)
+-
+-    # If not enabled/enforced for this test, even if the event loop is patched, let it run as usual.
+-    options: dict[str, Any] | None = _get_options(pyfuncitem)
+-    if options is None:
+         return (yield)
+ 
+     # Finally, if enabled/enforced, activate the magic and run the test in the compacted time mode.

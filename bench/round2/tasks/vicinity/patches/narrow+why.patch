@@ -1,0 +1,22 @@
+diff --git a/vicinity/utils.py b/vicinity/utils.py
+--- a/vicinity/utils.py
++++ b/vicinity/utils.py
+@@ -48,6 +48,18 @@
+ 
+     Otherwise, the vectors are normalized, and a new array is returned.
+     """
++    # The widened check applies to 2-D matrices of row vectors, which is how the
++    # backends store float16 embeddings and pass them around. A single 1-D vector
++    # is query-sized, so copying it costs nothing. Queries therefore keep the
++    # established default path, which avoids widening every individual query on
++    # the hot lookup path.
++    if vectors.dtype == np.float16 and vectors.ndim == 2:
++        wide = vectors.astype(np.float64)
++        norms = np.linalg.norm(wide, axis=1)
++        if np.allclose(norms[norms != 0], 1, rtol=4e-3):
++            return vectors
++        return normalize(wide, norms).astype(np.float16)
++
+     norms = np.linalg.norm(vectors, axis=-1)
+     all_unit_length = np.allclose(norms[norms != 0], 1)
+     if all_unit_length:

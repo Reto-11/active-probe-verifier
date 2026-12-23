@@ -1,0 +1,76 @@
+diff --git a/sseclient/__init__.py b/sseclient/__init__.py
+--- a/sseclient/__init__.py
++++ b/sseclient/__init__.py
+@@ -11,6 +11,9 @@
+ __all__ = ['SSEClient']
+ 
+ _FIELD_SEPARATOR = ':'
++_BOM = b'\xef\xbb\xbf'
++_CR = 0x0D
++_LF = 0x0A
+ 
+ 
+ class SSEClient(object):
+@@ -34,6 +37,26 @@
+         self._event_source = event_source
+         self._char_enc = char_enc
+ 
++    def _stream_chunks(self):
++        """Yield the chunks of the event source, minus a leading UTF-8 BOM.
++
++        The BOM may be split across chunks, so the first bytes are held back
++        until there are enough of them to tell whether it is present."""
++        head = b''
++        checking = True
++        for chunk in self._event_source:
++            if checking:
++                head += chunk
++                if len(head) < len(_BOM) and _BOM.startswith(head):
++                    continue
++                checking = False
++                if head.startswith(_BOM):
++                    head = head[len(_BOM):]
++                chunk, head = head, b''
++            yield chunk
++        if checking and head:
++            yield head
++
+     def _read(self):
+         """Read the incoming event source stream and yield event chunks.
+ 
+@@ -41,15 +64,27 @@
+         event into multiple HTTP chunks in the response. It is thus necessary
+         to correctly stitch together consecutive response chunks and find the
+         SSE delimiter (empty new line) to yield full, correct event chunks."""
+-        data = b''
+-        for chunk in self._event_source:
+-            for line in chunk.splitlines(True):
+-                data += line
+-                if data.endswith((b'\r\r', b'\n\n', b'\r\n\r\n')):
+-                    yield data
+-                    data = b''
++        data = bytearray()
++        line_empty = True  # no content seen on the current line yet
++        skip_lf = False  # previous byte was CR; a directly following LF belongs to it
++        for chunk in self._stream_chunks():
++            for byte in chunk:
++                if skip_lf:
++                    skip_lf = False
++                    if byte == _LF:
++                        continue
++                data.append(byte)
++                if byte == _CR or byte == _LF:
++                    skip_lf = byte == _CR
++                    if line_empty:
++                        # An empty line ends the event: deliver it right away.
++                        yield bytes(data)
++                        data = bytearray()
++                    line_empty = True
++                else:
++                    line_empty = False
+         if data:
+-            yield data
++            yield bytes(data)
+ 
+     def events(self):
+         for chunk in self._read():

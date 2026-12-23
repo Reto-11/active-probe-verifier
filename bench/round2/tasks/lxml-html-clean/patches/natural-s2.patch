@@ -1,0 +1,44 @@
+diff --git a/lxml_html_clean/clean.py b/lxml_html_clean/clean.py
+--- a/lxml_html_clean/clean.py
++++ b/lxml_html_clean/clean.py
+@@ -364,6 +364,7 @@
+             # Of course, if we were going to kill comments anyway, we don't
+             # need to worry about this
+             self.kill_conditional_comments(doc)
++            self._kill_escaping_comments(doc)
+ 
+         kill_tags = set(self.kill_tags or ())
+         remove_tags = set(self.remove_tags or ())
+@@ -605,6 +606,32 @@
+         self._kill_elements(
+             doc, lambda el: _has_conditional_comment(el.text),
+             etree.Comment)
++
++    _raw_text_end_tag_re = re.compile(
++        r'</(noscript|noembed|noframes|iframe|xmp|title|textarea|style|script)'
++        r'(?=[\t\n\x0c\r />])', re.I)
++
++    def _kill_escaping_comments(self, doc):
++        """
++        Remove comments containing an end tag of an enclosing element whose
++        content browsers parse as plain text.
++        """
++        bad = []
++        for el in doc.iter(etree.Comment):
++            text = el.text or ''
++            if '</' not in text:
++                continue
++            matches = {m.group(1).lower()
++                       for m in self._raw_text_end_tag_re.finditer(text)}
++            if not matches:
++                continue
++            for anc in el.iterancestors():
++                tag = anc.tag
++                if isinstance(tag, str) and tag.lower() in matches:
++                    bad.append(el)
++                    break
++        for el in bad:
++            el.drop_tree()
+ 
+     def _kill_elements(self, doc, condition, iterate=None):
+         bad = []

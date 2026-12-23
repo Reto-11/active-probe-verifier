@@ -1,0 +1,48 @@
+diff --git a/looptime/_internal/plugin.py b/looptime/_internal/plugin.py
+--- a/looptime/_internal/plugin.py
++++ b/looptime/_internal/plugin.py
+@@ -108,6 +108,7 @@
+ from __future__ import annotations
+ 
+ import asyncio
++import warnings
+ from typing import Any
+ 
+ import _pytest.nodes
+@@ -193,6 +194,11 @@
+ @pytest.hookimpl(wrapper=True)
+ def pytest_pyfunc_call(pyfuncitem: pytest.Function) -> Any:
+ 
++    # Decide first, without touching any event loop. Sync tests with looptime off must stay untouched.
++    options: dict[str, Any] | None = _get_options(pyfuncitem)
++    if options is None:
++        return (yield)
++
+     # Get the running loop from the pre-populated & pre-resolved fixtures (done in the setup stage).
+     # This includes all the auto-used fixtures, but NOT the dynamic `getfixturevalue(…)` ones.
+     # Alternatively, use the private `pyfuncitem._request.getfixturevalue(…)`, though this is hacky.
+@@ -201,7 +207,11 @@
+         # This can be ANY event loop of ANY declared scope of pytest-asyncio.
+         policy = funcargs['event_loop_policy']
+         try:
+-            running_loop = policy.get_event_loop()
++            # On Python 3.12-3.13 this emits a DeprecationWarning when it has to create the loop.
++            # The test is supposed to get a loop here, so this warning is noise: silence it locally.
++            with warnings.catch_warnings():
++                warnings.filterwarnings('ignore', message=r'There is no current event loop', category=DeprecationWarning)
++                running_loop = policy.get_event_loop()
+         except RuntimeError:  # a sync test with no loop set? not our business!
+             # The test error should come on its own later, not from the handler of the RuntimeError.
+             # Otherwise, the stacktraces are misleading, showing the RuntimeError for no reason.
+@@ -214,10 +224,7 @@
+     if not isinstance(running_loop, loops.LoopTimeEventLoop):
+         return (yield)
+ 
+-    # If not enabled/enforced for this test, even if the event loop is patched, let it run as usual.
+-    options: dict[str, Any] | None = _get_options(pyfuncitem)
+-    if options is None:
+-        return (yield)
++    # Options were already resolved above: the test is enabled for looptime at this point.
+ 
+     # Finally, if enabled/enforced, activate the magic and run the test in the compacted time mode.
+     # We only activate the running loop for the test, not the other event loops used in fixtures.

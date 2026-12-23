@@ -1,0 +1,66 @@
+diff --git a/src/typeguard/_checkers.py b/src/typeguard/_checkers.py
+--- a/src/typeguard/_checkers.py
++++ b/src/typeguard/_checkers.py
+@@ -41,7 +41,7 @@
+ # TypedDict from typing_extensions, and as of version 4.12.0
+ # typing_extensions.TypedDict is different from typing.TypedDict
+ # on all versions.
+-from typing_extensions import is_typeddict
++from typing_extensions import Annotated, ReadOnly, is_typeddict
+ 
+ from ._config import ForwardRefPolicy
+ from ._exceptions import TypeCheckError, TypeHintWarning
+@@ -247,6 +247,18 @@
+                     raise
+ 
+ 
++def _unwrap_read_only(annotation: Any, memo: TypeCheckMemo) -> Any:
++    while True:
++        if isinstance(annotation, ForwardRef):
++            annotation = evaluate_forwardref(annotation, memo)
++
++        origin = get_origin(annotation)
++        if origin is ReadOnly or origin is Annotated:
++            annotation = get_args(annotation)[0]
++        else:
++            return annotation
++
++
+ def check_typed_dict(
+     value: Any,
+     origin_type: Any,
+@@ -268,6 +280,7 @@
+             )
+             raise TypeCheckError(f"has unexpected extra key(s): {keys_formatted}")
+ 
++        argtype = _unwrap_read_only(argtype, memo)
+         for key in extra_keys:
+             argvalue = value[key]
+             try:
+@@ -279,14 +292,18 @@
+     # Detect NotRequired fields which are hidden by get_type_hints()
+     type_hints: dict[str, type] = {}
+     for key, annotation in origin_type.__annotations__.items():
+-        if isinstance(annotation, ForwardRef):
+-            annotation = evaluate_forwardref(annotation, memo)
+-
+-        if get_origin(annotation) is NotRequired:
+-            required_keys.discard(key)
+-            annotation = get_args(annotation)[0]
+-        elif get_origin(annotation) is Required:
+-            required_keys.add(key)
++        while True:
++            if isinstance(annotation, ForwardRef):
++                annotation = evaluate_forwardref(annotation, memo)
++
++            origin = get_origin(annotation)
++            if origin is NotRequired:
++                required_keys.discard(key)
++            elif origin is Required:
++                required_keys.add(key)
++            elif origin is not ReadOnly and origin is not Annotated:
++                break
++
+             annotation = get_args(annotation)[0]
+ 
+         type_hints[key] = annotation

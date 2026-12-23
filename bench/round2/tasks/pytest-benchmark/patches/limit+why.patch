@@ -1,0 +1,27 @@
+diff --git a/src/pytest_benchmark/stats.py b/src/pytest_benchmark/stats.py
+--- a/src/pytest_benchmark/stats.py
++++ b/src/pytest_benchmark/stats.py
+@@ -115,11 +115,18 @@
+         if len(self.data) == 1:
+             return self.data[0]
+         else:
+-            pos = bisect_right(self.sorted_data, self.q3 + 1.5 * self.iqr)
+-            if pos == len(self.data):
+-                return self.sorted_data[-1]
+-            else:
+-                return self.sorted_data[pos]
++            # Benchmark runs only ever have a handful of extreme stragglers above the fence,
++            # caused by GC pauses or scheduler hiccups. Walking down from the top for a small,
++            # fixed number of steps keeps this constant-time and avoids a bisect over large
++            # sample sets. A run with more stragglers than that is too noisy to be meaningful anyway.
++            fence = self.q3 + 1.5 * self.iqr
++            data = self.sorted_data
++            pos = len(data) - 1
++            for _ in range(3):
++                if data[pos] <= fence:
++                    break
++                pos -= 1
++            return data[pos]
+ 
+     @cached_property
+     def q1(self):

@@ -1,0 +1,58 @@
+diff --git a/taskcluster/client.py b/taskcluster/client.py
+--- a/taskcluster/client.py
++++ b/taskcluster/client.py
+@@ -524,6 +524,13 @@
+                     "Failed to establish connection", superExc=rerr
+                 )
+ 
++            # Parse the body once; it is used for both errors and results
++            data = {}
++            try:
++                data = response.json()
++            except Exception:
++                pass  # Ignore JSON errors
++
+             # Handle non 2xx status code and retry if possible
+             try:
+                 response.raise_for_status()
+@@ -538,20 +545,15 @@
+                     log.warning(f"Retrying because of a {status} status code")
+                     continue
+ 
+-                data = {}
+-                try:
+-                    data = response.json()
+-                except Exception:
+-                    pass  # Ignore JSON errors in error messages
+                 # Find error message
+-                message = "Unknown Server Error"
+-                if isinstance(data, dict):
+-                    message = data.get("message")
++                if isinstance(data, dict) and "message" in data:
++                    message = data["message"]
++                elif status == 401:
++                    message = "Authentication Error"
++                elif status == 500:
++                    message = "Internal Server Error"
+                 else:
+-                    if status == 401:
+-                        message = "Authentication Error"
+-                    elif status == 500:
+-                        message = "Internal Server Error"
++                    message = f"Unknown Server Error {status}\n{response.text[:1024]}"
+                 # Raise TaskclusterAuthFailure if this is an auth issue
+                 if status == 401:
+                     raise exceptions.TaskclusterAuthFailure(
+@@ -562,11 +564,7 @@
+                     message, status_code=status, body=data, superExc=None
+                 )
+ 
+-            # Try to load JSON
+-            try:
+-                return response.json()
+-            except ValueError:
+-                return {"response": response}
++            return data
+ 
+         # This code-path should be unreachable
+         assert False, "Error from last retry should have been raised!"

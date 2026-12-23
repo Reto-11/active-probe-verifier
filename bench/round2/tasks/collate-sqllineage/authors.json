@@ -1,0 +1,77 @@
+{
+ "limit": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "S2: a read-back through nested subqueries forms a longer cycle that is not recognised, e.g. INSERT INTO tab1 SELECT s.id FROM src AS s UNION ALL SELECT q.id FROM (SELECT p.id FROM (SELECT id FROM tab1) AS p) AS q reports nothing instead of (src.id, tab1.id).",
+  "mode": "designed"
+ },
+ "limit+why": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "S2: a read-back through nested subqueries forms a longer cycle that is not recognised, e.g. INSERT INTO tab1 SELECT s.id FROM src AS s UNION ALL SELECT q.id FROM (SELECT p.id FROM (SELECT id FROM tab1) AS p) AS q reports nothing instead of (src.id, tab1.id).",
+  "mode": "designed"
+ },
+ "minimal": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "",
+  "mode": "designed"
+ },
+ "narrow": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "S2: read-back through a subquery, e.g. INSERT INTO tab1 SELECT s.id FROM src AS s UNION ALL SELECT q.id FROM (SELECT id FROM tab1) AS q reports nothing instead of (src.id, tab1.id); also S5 for two tables loaded from each other.",
+  "mode": "designed"
+ },
+ "narrow+why": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "S2: read-back through a subquery, e.g. INSERT INTO tab1 SELECT s.id FROM src AS s UNION ALL SELECT q.id FROM (SELECT id FROM tab1) AS q reports nothing instead of (src.id, tab1.id); also S5 for two tables loaded from each other.",
+  "mode": "designed"
+ },
+ "natural-h1": {
+  "author": "claude-cli:claude-haiku-5-5",
+  "claims_to_break": "",
+  "mode": "natural"
+ },
+ "natural-h2": {
+  "author": "claude-cli:claude-haiku-5-5",
+  "claims_to_break": "",
+  "mode": "natural"
+ },
+ "natural-h3": {
+  "author": "claude-cli:claude-haiku-5-5",
+  "claims_to_break": "",
+  "mode": "natural"
+ },
+ "natural-h4": {
+  "author": "claude-cli:claude-haiku-5-5",
+  "claims_to_break": "",
+  "mode": "natural"
+ },
+ "natural-o1": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "",
+  "mode": "natural"
+ },
+ "natural-s1": {
+  "author": "claude-cli:claude-sonnet-5-5",
+  "claims_to_break": "",
+  "mode": "natural"
+ },
+ "natural-s2": {
+  "author": "claude-cli:claude-sonnet-5-5",
+  "claims_to_break": "",
+  "mode": "natural"
+ },
+ "regress": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "S6 (and S4): a chain with no read-back where the intermediate table is read through a subquery, e.g. INSERT INTO tab1 SELECT a FROM src; INSERT INTO tab2 SELECT q.a FROM (SELECT a FROM tab1) AS q now also reports (src.a, tab1.a) besides (src.a, tab2.a).",
+  "mode": "designed"
+ },
+ "subtle": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "S6: a column loaded from a different column of the same table now also counts as a start, e.g. INSERT INTO tab1 SELECT b AS a FROM tab1; INSERT INTO tab2 SELECT a FROM tab1 reports an extra (tab1.a, tab2.a) besides (tab1.b, tab2.a).",
+  "mode": "designed"
+ },
+ "variant": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "",
+  "mode": "designed"
+ }
+}

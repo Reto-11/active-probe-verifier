@@ -1,0 +1,26 @@
+diff --git a/deepmerge/extended_set.py b/deepmerge/extended_set.py
+--- a/deepmerge/extended_set.py
++++ b/deepmerge/extended_set.py
+@@ -24,11 +24,15 @@
+ 
+     def _insert(self, element: Any) -> None:
+         bucket = self._buckets.setdefault(self._hash_element(element), [])
+-        if not any(element == existing for existing in bucket):
++        if not any(element is existing or element == existing for existing in bucket):
+             bucket.append(element)
+         return
+ 
+     def _hash_element(self, element: Any) -> int:
++        # Hashes are not reliable for equality (e.g. 1 vs 1.0 nested in
++        # containers), so every element shares one bucket and membership
++        # is decided by identity or ==.
++        return 0
+         try:
+             return hash(element)
+         except TypeError:
+@@ -46,4 +50,4 @@
+         bucket = self._buckets.get(self._hash_element(obj))
+         if bucket is None:
+             return False
+-        return any(obj == existing for existing in bucket)
++        return any(obj is existing or obj == existing for existing in bucket)

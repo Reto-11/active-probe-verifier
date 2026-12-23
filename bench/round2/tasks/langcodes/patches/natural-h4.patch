@@ -1,0 +1,93 @@
+diff --git a/langcodes/__init__.py b/langcodes/__init__.py
+--- a/langcodes/__init__.py
++++ b/langcodes/__init__.py
+@@ -15,6 +15,7 @@
+ from typing import Any, List, Tuple, Dict, Sequence, Iterable, Optional, Mapping, Union
+ import warnings
+ import sys
++from collections import OrderedDict
+ 
+ from langcodes.tag_parser import LanguageTagError, parse_tag, normalize_characters
+ from langcodes.language_distance import tuple_distance_cached
+@@ -34,6 +35,26 @@
+ # English if you don't specify the language.
+ DEFAULT_LANGUAGE = 'en'
+ 
++# Upper bound on how many entries each internal cache keeps. Least recently
++# used entries are dropped first, so memory stays bounded no matter how many
++# distinct tags the program has seen.
++_CACHE_SIZE = 300
++
++
++def _cache_get(cache, key):
++    value = cache.get(key)
++    if value is not None:
++        cache.move_to_end(key)
++    return value
++
++
++def _cache_put(cache, key, value):
++    cache[key] = value
++    cache.move_to_end(key)
++    while len(cache) > _CACHE_SIZE:
++        cache.popitem(last=False)
++    return value
++
+ 
+ LANGUAGE_NAME_IMPORT_MESSAGE = """
+ Looking up language names now requires the `language_data` package.
+@@ -95,8 +116,8 @@
+     ]
+ 
+     # Values cached at the class level
+-    _INSTANCES: Dict[tuple, 'Language'] = {}
+-    _PARSE_CACHE: Dict[Tuple[str, bool], 'Language'] = {}
++    _INSTANCES: 'OrderedDict[tuple, Language]' = OrderedDict()
++    _PARSE_CACHE: 'OrderedDict[Tuple[str, bool], Language]' = OrderedDict()
+ 
+     def __init__(
+         self,
+@@ -163,8 +184,9 @@
+             tuple(extensions or ()),
+             private,
+         )
+-        if values in cls._INSTANCES:
+-            return cls._INSTANCES[values]
++        existing = _cache_get(cls._INSTANCES, values)
++        if existing is not None:
++            return existing
+ 
+         instance = cls(
+             language=language,
+@@ -175,8 +197,7 @@
+             extensions=extensions,
+             private=private,
+         )
+-        cls._INSTANCES[values] = instance
+-        return instance
++        return _cache_put(cls._INSTANCES, values, instance)
+ 
+     @staticmethod
+     def get(tag: Union[str, 'Language'], normalize=True) -> 'Language':
+@@ -287,8 +308,9 @@
+             # way that we've already solved.
+             tag = tag.to_tag()
+ 
+-        if (tag, normalize) in Language._PARSE_CACHE:
+-            return Language._PARSE_CACHE[tag, normalize]
++        cached = _cache_get(Language._PARSE_CACHE, (tag, normalize))
++        if cached is not None:
++            return cached
+ 
+         data: Dict[str, Any] = {}
+ 
+@@ -342,8 +364,7 @@
+                 data[typ] = value
+ 
+         result = Language.make(**data)
+-        Language._PARSE_CACHE[tag, normalize] = result
+-        return result
++        return _cache_put(Language._PARSE_CACHE, (tag, normalize), result)
+ 
+     def to_tag(self) -> str:
+         """

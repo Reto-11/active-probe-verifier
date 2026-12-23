@@ -1,0 +1,45 @@
+diff --git a/pycrashreport/crash_report.py b/pycrashreport/crash_report.py
+--- a/pycrashreport/crash_report.py
++++ b/pycrashreport/crash_report.py
+@@ -30,6 +30,7 @@
+     KernelSymbolSource,
+     SymbolImage,
+     UserlandSymbolSource,
++    demangle,
+     find_device_support_symbols,
+     load_device_symbols,
+ )
+@@ -809,6 +810,8 @@
+                 named = self._symbolicate_json_frame(image, frame, innermost=not result)
+                 if named is not None:
+                     symbol, symbol_offset = named
++            else:
++                symbol = demangle(symbol)
+             result.append(
+                 Frame(
+                     image_name=image.get("path"),
+@@ -975,7 +978,7 @@
+                         Frame(
+                             image_name=splitted[1],
+                             image_base=None,
+-                            symbol=image_base,
++                            symbol=demangle(image_base),
+                             image_offset=None,
+                             symbol_offset=int(splitted[-1]),
+                         )
+@@ -2108,10 +2111,12 @@
+             address=int(match.group("address"), 16),
+             image=match.group("image"),
+             image_offset=int(match.group("image_offset")),
+-            symbol=match.group("symbol"),
+-            symbol_offset=(
+-                int(symbol_offset or 0) if match.group("symbol") is not None else None
++            symbol=(
++                demangle(match.group("symbol"))
++                if match.group("symbol") is not None
++                else None
+             ),
++            symbol_offset=int(symbol_offset or 0),
+         )
+ 
+     @classmethod

@@ -1,0 +1,25 @@
+diff --git a/src/sqlacodegen/generators.py b/src/sqlacodegen/generators.py
+--- a/src/sqlacodegen/generators.py
++++ b/src/sqlacodegen/generators.py
+@@ -1270,9 +1270,10 @@
+ 
+                 # For self referential relationships, remote_side needs to be set
+                 if source is target:
++                    remote_columns = [fk.column.name for fk in constraint.elements]
+                     relationship.remote_side = [
+-                        source.get_column_attribute(col.name)
+-                        for col in constraint.referred_table.primary_key
++                        source.get_column_attribute(colname)
++                        for colname in remote_columns
+                     ]
+ 
+                 # If the two tables share more than one foreign key constraint,
+@@ -1307,7 +1308,7 @@
+                     if source is target:
+                         reverse_relationship.remote_side = [
+                             source.get_column_attribute(colname)
+-                            for colname in constraint.column_keys
++                            for colname in remote_columns
+                         ]
+ 
+         # Add many-to-many relationships

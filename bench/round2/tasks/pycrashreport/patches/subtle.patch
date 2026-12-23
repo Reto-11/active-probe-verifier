@@ -1,0 +1,61 @@
+diff --git a/pycrashreport/crash_report.py b/pycrashreport/crash_report.py
+--- a/pycrashreport/crash_report.py
++++ b/pycrashreport/crash_report.py
+@@ -26,10 +26,13 @@
+     Union,
+ )
+ 
++import functools
++
+ from apple_symbols import (
+     KernelSymbolSource,
+     SymbolImage,
+     UserlandSymbolSource,
++    demangle,
+     find_device_support_symbols,
+     load_device_symbols,
+ )
+@@ -44,6 +47,12 @@
+ 
+ logger = logging.getLogger(__name__)
+ _T = TypeVar("_T")
++
++
++@functools.lru_cache(maxsize=4096)
++def _demangled(name: str) -> str:
++    # the same few names repeat across threads and samples
++    return demangle(name)
+ 
+ #: URL of the symbolicator server every report asks for symbols, unless told otherwise
+ SERVER_ENVVAR = "PYCRASHREPORT_SERVER"
+@@ -809,6 +818,8 @@
+                 named = self._symbolicate_json_frame(image, frame, innermost=not result)
+                 if named is not None:
+                     symbol, symbol_offset = named
++            else:
++                symbol = _demangled(symbol)
+             result.append(
+                 Frame(
+                     image_name=image.get("path"),
+@@ -975,7 +986,7 @@
+                         Frame(
+                             image_name=splitted[1],
+                             image_base=None,
+-                            symbol=image_base,
++                            symbol=_demangled(image_base),
+                             image_offset=None,
+                             symbol_offset=int(splitted[-1]),
+                         )
+@@ -2108,7 +2119,11 @@
+             address=int(match.group("address"), 16),
+             image=match.group("image"),
+             image_offset=int(match.group("image_offset")),
+-            symbol=match.group("symbol"),
++            symbol=(
++                _demangled(match.group("symbol"))
++                if match.group("symbol") is not None
++                else None
++            ),
+             symbol_offset=(
+                 int(symbol_offset or 0) if match.group("symbol") is not None else None
+             ),

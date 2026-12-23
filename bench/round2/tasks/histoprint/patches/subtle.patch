@@ -1,0 +1,20 @@
+diff --git a/src/histoprint/formatter.py b/src/histoprint/formatter.py
+--- a/src/histoprint/formatter.py
++++ b/src/histoprint/formatter.py
+@@ -259,7 +259,7 @@
+             scale = 1.0
+ 
+         # Calculate bin heights in characters
+-        heights = [int(c // scale) for c in counts]
++        heights = [int(max(c, 0) // scale) for c in counts]
+ 
+         # Decide whether to use composing characters
+         for s in self.symbols[: len(counts)]:
+@@ -442,6 +442,7 @@
+         else:
+             # Bin content will be maximum of all histograms
+             tot_c = np.max(counts, axis=0)
++        tot_c = np.clip(tot_c, 0, None)
+ 
+         # Get bin lengths
+         # Bin content will be divided by number of lines

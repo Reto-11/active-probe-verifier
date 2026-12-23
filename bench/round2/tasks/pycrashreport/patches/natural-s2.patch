@@ -1,0 +1,63 @@
+diff --git a/pycrashreport/crash_report.py b/pycrashreport/crash_report.py
+--- a/pycrashreport/crash_report.py
++++ b/pycrashreport/crash_report.py
+@@ -44,6 +44,32 @@
+ 
+ logger = logging.getLogger(__name__)
+ _T = TypeVar("_T")
++
++
++def _demangle(symbol: Optional[str]) -> Optional[str]:
++    """Demangle a C++ name written in a report; anything else is returned as it is."""
++    if not symbol or os.environ.get("APPLE_SYMBOLS_DEMANGLE") == "0":
++        return symbol
++    name = symbol
++    if name.startswith("__Z"):
++        name = name[1:]
++    if not name.startswith("_Z"):
++        return symbol
++    try:
++        import cxxfilt
++
++        return cxxfilt.demangle(name)
++    except Exception:
++        pass
++    try:
++        import subprocess
++
++        out = subprocess.run(
++            ["c++filt", name], capture_output=True, text=True, timeout=10
++        ).stdout.strip()
++        return out or symbol
++    except Exception:
++        return symbol
+ 
+ #: URL of the symbolicator server every report asks for symbols, unless told otherwise
+ SERVER_ENVVAR = "PYCRASHREPORT_SERVER"
+@@ -802,7 +828,7 @@
+         images = self._data["usedImages"]
+         for frame in thread.get("frames") or self._json_resume_frame(thread):
+             image = images[frame["imageIndex"]]
+-            symbol = frame.get("symbol")
++            symbol = _demangle(frame.get("symbol"))
+             symbol_offset = frame.get("symbolLocation")
+             if symbol is None:
+                 # the device names what it can; the rest is up to the host's symbols
+@@ -975,7 +1001,7 @@
+                         Frame(
+                             image_name=splitted[1],
+                             image_base=None,
+-                            symbol=image_base,
++                            symbol=_demangle(image_base),
+                             image_offset=None,
+                             symbol_offset=int(splitted[-1]),
+                         )
+@@ -2108,7 +2134,7 @@
+             address=int(match.group("address"), 16),
+             image=match.group("image"),
+             image_offset=int(match.group("image_offset")),
+-            symbol=match.group("symbol"),
++            symbol=_demangle(match.group("symbol")),
+             symbol_offset=(
+                 int(symbol_offset or 0) if match.group("symbol") is not None else None
+             ),

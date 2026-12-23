@@ -1,0 +1,17 @@
+diff --git a/k8s_agent_sandbox/files/filesystem.py b/k8s_agent_sandbox/files/filesystem.py
+--- a/k8s_agent_sandbox/files/filesystem.py
++++ b/k8s_agent_sandbox/files/filesystem.py
+@@ -144,6 +144,13 @@
+     if any(part == ".." for part in path.split("/")):
+         raise ValueError(f"path {path!r} escapes the sandbox root")
+     normalized = posixpath.normpath(path)
++    # Every sandboxd request URL is built by _sandboxd_files_endpoint, so the
++    # leading-slash fold lives here and all operations pick it up from one place.
++    # _safe_upload_path is shared with the legacy multipart upload, which strips
++    # leading slashes anyway, so it is left untouched to keep that runtime
++    # byte-for-byte as it was.
++    if normalized.startswith("//"):
++        normalized = normalized[1:]
+     if normalized in ("", ".", "/"):
+         return "v1/files/"
+     absolute = normalized.startswith("/")

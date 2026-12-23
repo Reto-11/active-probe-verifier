@@ -1,0 +1,72 @@
+diff --git a/unicode_rbnf/decimal_format.py b/unicode_rbnf/decimal_format.py
+--- a/unicode_rbnf/decimal_format.py
++++ b/unicode_rbnf/decimal_format.py
+@@ -3,7 +3,7 @@
+ See: https://unicode-org.github.io/icu-docs/apidoc/released/icu4c/classicu_1_1DecimalFormat.html
+ """
+ 
+-from decimal import Decimal
++from decimal import ROUND_HALF_EVEN, Decimal, localcontext
+ from typing import Optional, Tuple, Union
+ 
+ 
+@@ -61,16 +61,34 @@
+     min_fraction_digits = fractional_part.count("0")
+     max_fraction_digits = len(fractional_part)
+ 
+-    # Round the number to the maximum fractional digits
+-    format_str = f"{{:.{max_fraction_digits}f}}"
+-    rounded_value = format_str.format(value)
++    # Convert to an exact decimal. A float stands for the shortest decimal
++    # Python prints for it; other inputs stand for exactly what they spell.
++    if isinstance(value, Decimal):
++        exact = value
++    elif isinstance(value, float):
++        exact = Decimal(repr(value))
++    else:
++        exact = Decimal(value)
+ 
+-    # Split the rounded value into integer and fractional parts
+-    if fractional_part:
+-        integer_value, fractional_value = rounded_value.split(".")
+-        fractional_value = fractional_value[:max_fraction_digits].rstrip("0")
+-    else:
+-        integer_value, fractional_value = rounded_value, ""
++    # Round half-to-even to the maximum fraction digits, in a context wide
++    # enough that no digit is lost.
++    _, digits, exponent = exact.as_tuple()
++    precision = len(digits) + abs(exponent) + max_fraction_digits + 10
++    quantum = Decimal((0, (1,), -max_fraction_digits))
++    with localcontext() as ctx:
++        ctx.prec = max(ctx.prec, precision)
++        rounded = exact.quantize(quantum, rounding=ROUND_HALF_EVEN)
++
++    # Split the rounded value into sign, integer digits and fraction digits
++    is_negative = rounded < 0
++    integer_value, _, fraction_text = format(rounded.copy_abs(), "f").partition(".")
++
++    # Keep every 0 place, and only as many # places as the last non-zero digit needs
++    significant = len(fraction_text.rstrip("0"))
++    fraction_value = fraction_text[: max(min_fraction_digits, significant)]
++
++    if is_negative:
++        integer_value = "-" + integer_value
+ 
+     # Apply integer padding
+     if len(integer_value) < min_integer_digits:
+@@ -80,11 +98,7 @@
+     if grouping:
+         integer_value = _apply_grouping(integer_value, *grouping)
+ 
+-    # Combine integer and fractional parts
+-    if min_fraction_digits > 0:
+-        fractional_value = fractional_value.ljust(min_fraction_digits, "0")
+-        formatted_number = f"{integer_value}.{fractional_value}"
+-    else:
+-        formatted_number = integer_value
+-
+-    return formatted_number
++    # Combine integer and fractional parts; drop the point if nothing follows
++    if fraction_value:
++        return f"{integer_value}.{fraction_value}"
++    return integer_value

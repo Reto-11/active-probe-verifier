@@ -1,0 +1,24 @@
+diff --git a/src/jacobi/_jacobi.py b/src/jacobi/_jacobi.py
+--- a/src/jacobi/_jacobi.py
++++ b/src/jacobi/_jacobi.py
+@@ -190,11 +190,17 @@
+             rei = c[-1, -1] ** 0.5
+ 
+             # update estimates that have smaller estimated error
+-            sub_todo = rei < res_err[todo]
++            prev = res_err[todo]
++            better = rei < prev
+             todo1 = todo.copy()
++            res[todo1] = np.where(better, ri, res[todo1])
++            res_err[todo1] = np.where(better, rei, prev)
++            if grad < maxgrad:
++                # the fit has not used its full degree yet
++                sub_todo = np.ones_like(better)
++            else:
++                sub_todo = better
+             todo[todo1] = sub_todo
+-            res[todo] = ri[sub_todo]
+-            res_err[todo] = rei[sub_todo]
+ 
+             # do not improve estimates further which meet the tolerance
+             if rtol > 0:

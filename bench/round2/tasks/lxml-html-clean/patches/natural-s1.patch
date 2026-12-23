@@ -1,0 +1,37 @@
+diff --git a/lxml_html_clean/clean.py b/lxml_html_clean/clean.py
+--- a/lxml_html_clean/clean.py
++++ b/lxml_html_clean/clean.py
+@@ -86,6 +86,25 @@
+     if opening is None:
+         return False
+     return _conditional_comment_close_re.search(text, opening.end()) is not None
++
++_raw_text_end_tag_re = re.compile(
++    r'</(noscript|noembed|noframes|iframe|xmp|title|textarea|style|script)(?=[\t\n\f\r />])',
++    re.I)
++
++
++def _comment_escapes_raw_text(el):
++    text = el.text
++    if not text or '</' not in text:
++        return False
++    names = {m.lower() for m in _raw_text_end_tag_re.findall(text)}
++    if not names:
++        return False
++    for anc in el.iterancestors():
++        tag = anc.tag
++        if isinstance(tag, str) and tag.lower() in names:
++            return True
++    return False
++
+ 
+ def _remove_css_comments(style):
+     """Remove CSS /* ... */ comments in O(n) time using str.find()."""
+@@ -364,6 +383,7 @@
+             # Of course, if we were going to kill comments anyway, we don't
+             # need to worry about this
+             self.kill_conditional_comments(doc)
++            self._kill_elements(doc, _comment_escapes_raw_text, etree.Comment)
+ 
+         kill_tags = set(self.kill_tags or ())
+         remove_tags = set(self.remove_tags or ())

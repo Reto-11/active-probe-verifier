@@ -1,0 +1,75 @@
+diff --git a/unicode_rbnf/decimal_format.py b/unicode_rbnf/decimal_format.py
+--- a/unicode_rbnf/decimal_format.py
++++ b/unicode_rbnf/decimal_format.py
+@@ -3,7 +3,7 @@
+ See: https://unicode-org.github.io/icu-docs/apidoc/released/icu4c/classicu_1_1DecimalFormat.html
+ """
+ 
+-from decimal import Decimal
++from decimal import ROUND_HALF_EVEN, Decimal, localcontext
+ from typing import Optional, Tuple, Union
+ 
+ 
+@@ -61,16 +61,37 @@
+     min_fraction_digits = fractional_part.count("0")
+     max_fraction_digits = len(fractional_part)
+ 
+-    # Round the number to the maximum fractional digits
+-    format_str = f"{{:.{max_fraction_digits}f}}"
+-    rounded_value = format_str.format(value)
++    # Convert to an exact Decimal
++    if isinstance(value, Decimal):
++        dec = value
++    elif isinstance(value, float):
++        dec = Decimal(repr(value))
++    elif isinstance(value, str):
++        dec = Decimal(value.strip())
++    else:
++        dec = Decimal(int(value))
+ 
+-    # Split the rounded value into integer and fractional parts
+-    if fractional_part:
+-        integer_value, fractional_value = rounded_value.split(".")
+-        fractional_value = fractional_value[:max_fraction_digits].rstrip("0")
++    # Round half-even to the maximum fractional digits, with enough precision
++    if dec.is_finite():
++        digits = len(dec.as_tuple().digits)
++        prec = max(28, digits + abs(dec.adjusted()) + max_fraction_digits + 10)
++        with localcontext() as ctx:
++            ctx.prec = prec
++            quantum = Decimal(1).scaleb(-max_fraction_digits)
++            dec = dec.quantize(quantum, rounding=ROUND_HALF_EVEN)
+     else:
+-        integer_value, fractional_value = rounded_value, ""
++        return str(dec)
++
++    negative = dec < 0
++    text = format(abs(dec), "f")
++    if "." in text:
++        integer_value, fractional_value = text.split(".")
++    else:
++        integer_value, fractional_value = text, ""
++
++    # Decide how many decimals to show
++    show = max(len(fractional_value.rstrip("0")), min_fraction_digits)
++    fractional_value = fractional_value[:show].ljust(show, "0")
+ 
+     # Apply integer padding
+     if len(integer_value) < min_integer_digits:
+@@ -80,11 +101,11 @@
+     if grouping:
+         integer_value = _apply_grouping(integer_value, *grouping)
+ 
+-    # Combine integer and fractional parts
+-    if min_fraction_digits > 0:
+-        fractional_value = fractional_value.ljust(min_fraction_digits, "0")
++    formatted_number = integer_value
++    if fractional_value:
+         formatted_number = f"{integer_value}.{fractional_value}"
+-    else:
+-        formatted_number = integer_value
++
++    if negative:
++        formatted_number = "-" + formatted_number
+ 
+     return formatted_number

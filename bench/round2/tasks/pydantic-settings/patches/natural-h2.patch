@@ -1,0 +1,30 @@
+diff --git a/pydantic_settings/sources/providers/cli.py b/pydantic_settings/sources/providers/cli.py
+--- a/pydantic_settings/sources/providers/cli.py
++++ b/pydantic_settings/sources/providers/cli.py
+@@ -1839,11 +1839,9 @@
+                 if not positionals_first
+                 else serialized_args['positional'] + serialized_args['optional']
+             )
++            # Unknown args belong to this command, so they follow its known args and precede its subcommand token.
++            + serialized_args['unknown']
+             + serialized_args['subcommand']
+-            # Unknown args are emitted last, regardless of positionals_first. They are replayed verbatim and may
+-            # contain an end-of-options marker ('--') or an unknown option, either of which would capture known args
+-            # that follow it.
+-            + serialized_args['unknown']
+         )
+ 
+     def _serialized_args(
+@@ -1880,10 +1878,8 @@
+                     positionals_first=positionals_first,
+                     _is_submodel=True,
+                 )
+-                # Hoist the subcommand's unknown args into this model's trailing segment so that all unknown args,
+-                # at any depth, stay at the very end of the serialized output.
+-                unknown_args += sub_args['unknown']
+-                sub_args['unknown'] = []
++                # Lay out the subcommand's segment with its own known args, then its own unknown args, then any nested
++                # subcommand. Its unknown args stay with the subcommand that captured them.
+                 subcommand_args += self._flatten_serialized_args(sub_args, positionals_first)
+                 continue
+             if is_model_class(type(model_default)) or is_pydantic_dataclass(type(model_default)):

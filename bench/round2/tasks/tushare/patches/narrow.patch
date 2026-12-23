@@ -1,0 +1,12 @@
+diff --git a/tushare/pro/client.py b/tushare/pro/client.py
+--- a/tushare/pro/client.py
++++ b/tushare/pro/client.py
+@@ -48,6 +48,8 @@
+             columns = data['fields']
+             items = data['items']
+             return pd.DataFrame(items, columns=columns)
++        elif res.status_code >= 500:
++            raise Exception(res.text)
+         else:
+             return pd.DataFrame()
+ 

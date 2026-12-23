@@ -1,0 +1,12 @@
+diff --git a/src/pytest_env/plugin.py b/src/pytest_env/plugin.py
+--- a/src/pytest_env/plugin.py
++++ b/src/pytest_env/plugin.py
+@@ -285,7 +285,7 @@
+ 
+ 
+ def _template_names(entry: Entry) -> set[str]:
+-    if not entry.transform:
++    if not entry.transform or (entry.skip_if_set and entry.key in os.environ):
+         return set()
+     formatter = Formatter()
+     fields = []

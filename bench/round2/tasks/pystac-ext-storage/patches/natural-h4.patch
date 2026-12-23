@@ -1,0 +1,26 @@
+diff --git a/pystac/extensions/storage.py b/pystac/extensions/storage.py
+--- a/pystac/extensions/storage.py
++++ b/pystac/extensions/storage.py
+@@ -613,6 +613,8 @@
+ 
+     # Regex patterns for parsing cloud storage URLs
+     _S3_URL_PATTERN = re.compile(r"^s3://([^/]+)/")
++    _S3_VIRTUAL_HOSTED_PATTERN = re.compile(r"^https://([A-Za-z0-9._-]+)\.s3(?:[.-][a-z0-9-]+)?\.amazonaws\.com/")
++    _S3_PATH_STYLE_PATTERN = re.compile(r"^https://s3(?:[.-][a-z0-9-]+)?\.amazonaws\.com/([A-Za-z0-9._-]+)/")
+     _AZURE_BLOB_PATTERN = re.compile(r"^https://([^.]+)\.blob\.core\.windows\.net/")
+ 
+     def migrate(
+@@ -671,7 +673,12 @@
+ 
+                 # Parse bucket/account info from href
+                 if platform_upper == "AWS":
+-                    if s3_match := self._S3_URL_PATTERN.match(href):
++                    s3_match = (
++                          self._S3_URL_PATTERN.match(href)
++                          or self._S3_VIRTUAL_HOSTED_PATTERN.match(href)
++                          or self._S3_PATH_STYLE_PATTERN.match(href)
++                      )
++                      if s3_match:
+                         scheme["bucket"] = s3_match.group(1)
+                     else:
+                         assets_failed_parsing.append(asset_key)

@@ -1,0 +1,64 @@
+diff --git a/src/openinference/instrumentation/litellm/__init__.py b/src/openinference/instrumentation/litellm/__init__.py
+--- a/src/openinference/instrumentation/litellm/__init__.py
++++ b/src/openinference/instrumentation/litellm/__init__.py
+@@ -75,7 +75,33 @@
+ logger = logging.getLogger(__name__)
+ 
+ # Skip capture
+-KEYS_TO_REDACT = ["api_key", "messages", "proxy_server_request"]
++_CREDENTIAL_KWARGS = frozenset(
++    {
++        "api_key",
++        "client_secret",
++        "watsonx_token",
++        "aws_access_key_id",
++        "aws_secret_access_key",
++        "aws_session_token",
++        "aws_web_identity_token",
++        "azure_ad_token",
++        "azure_ad_token_provider",
++        "vertex_credentials",
++        "vertex_ai_credentials",
++        "headers",
++        "extra_headers",
++    }
++)
++
++
++def _without_credentials(arguments: Any) -> Any:
++    """Copy of the call arguments for tracing; the real call keeps the originals."""
++    if not hasattr(arguments, "items"):
++        return arguments
++    return {k: v for k, v in arguments.items() if k not in _CREDENTIAL_KWARGS}
++
++
++KEYS_TO_REDACT = ["messages", "proxy_server_request", *sorted(_CREDENTIAL_KWARGS)]
+ 
+ RESPONSES_KEYS_TO_REDACT = KEYS_TO_REDACT + ["input", "tools", "model"]
+ 
+@@ -1477,8 +1503,10 @@
+         if context_api.get_value(_SUPPRESS_INSTRUMENTATION_KEY):
+             return self.original_anthropic_funcs["create"](*args, **kwargs)
+ 
+-        arguments = _bind_anthropic_messages_arguments(
+-            self.original_anthropic_signatures.get("create"), args, kwargs
++        arguments = _without_credentials(
++            _bind_anthropic_messages_arguments(
++                self.original_anthropic_signatures.get("create"), args, kwargs
++            )
+         )
+         span = self._tracer.start_span(
+             name="messages.create", attributes=dict(get_attributes_from_context())
+@@ -1505,8 +1533,10 @@
+                 return await result
+             return result
+ 
+-        arguments = _bind_anthropic_messages_arguments(
+-            self.original_anthropic_signatures.get("acreate"), args, kwargs
++        arguments = _without_credentials(
++            _bind_anthropic_messages_arguments(
++                self.original_anthropic_signatures.get("acreate"), args, kwargs
++            )
+         )
+         span = self._tracer.start_span(
+             name="messages.create", attributes=dict(get_attributes_from_context())

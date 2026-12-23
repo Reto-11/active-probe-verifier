@@ -1,0 +1,81 @@
+diff --git a/sseclient/__init__.py b/sseclient/__init__.py
+--- a/sseclient/__init__.py
++++ b/sseclient/__init__.py
+@@ -5,12 +5,15 @@
+ """
+ 
+ import logging
++import re
+ 
+ __author__ = 'Maxime Petazzoni <maxime.petazzoni@bulix.org>'
+ __email__ = 'maxime.petazzoni@bulix.org'
+ __all__ = ['SSEClient']
+ 
+ _FIELD_SEPARATOR = ':'
++_BOM = b'\xef\xbb\xbf'
++_LINE_END = re.compile(b'\r\n|\r|\n')
+ 
+ 
+ class SSEClient(object):
+@@ -41,21 +44,51 @@
+         event into multiple HTTP chunks in the response. It is thus necessary
+         to correctly stitch together consecutive response chunks and find the
+         SSE delimiter (empty new line) to yield full, correct event chunks."""
+-        data = b''
++        lines = []
++        buf = b''
++        skip_lf = False
++        bom_pending = b''
++        bom_checked = False
+         for chunk in self._event_source:
+-            for line in chunk.splitlines(True):
+-                data += line
+-                if data.endswith((b'\r\r', b'\n\n', b'\r\n\r\n')):
+-                    yield data
+-                    data = b''
+-        if data:
+-            yield data
++            if not chunk:
++                continue
++            if not bom_checked:
++                bom_pending += chunk
++                if (len(bom_pending) < len(_BOM)
++                        and _BOM.startswith(bom_pending)):
++                    continue
++                if bom_pending.startswith(_BOM):
++                    bom_pending = bom_pending[len(_BOM):]
++                chunk, bom_pending = bom_pending, b''
++                bom_checked = True
++            if skip_lf and chunk.startswith(b'\n'):
++                chunk = chunk[1:]
++            skip_lf = False
++            pos = 0
++            for m in _LINE_END.finditer(chunk):
++                line = buf + chunk[pos:m.start()]
++                buf = b''
++                pos = m.end()
++                if pos == len(chunk) and m.group() == b'\r':
++                    skip_lf = True
++                if line:
++                    lines.append(line)
++                elif lines:
++                    event_lines, lines = lines, []
++                    yield event_lines
++            buf += chunk[pos:]
++        if bom_pending:
++            buf += bom_pending
++        if buf:
++            lines.append(buf)
++        if lines:
++            yield lines
+ 
+     def events(self):
+         for chunk in self._read():
+             event = Event()
+-            # Split before decoding so splitlines() only uses \r and \n
+-            for line in chunk.splitlines():
++            # Lines were split on raw bytes, only on \r, \n and \r\n.
++            for line in chunk:
+                 # Decode the line.
+                 line = line.decode(self._char_enc)
+ 

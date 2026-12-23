@@ -1,0 +1,48 @@
+diff --git a/lxml_html_clean/clean.py b/lxml_html_clean/clean.py
+--- a/lxml_html_clean/clean.py
++++ b/lxml_html_clean/clean.py
+@@ -86,6 +86,35 @@
+     if opening is None:
+         return False
+     return _conditional_comment_close_re.search(text, opening.end()) is not None
++
++_raw_text_end_tag_re = re.compile(
++    r'</(noscript|noembed|noframes|iframe|xmp|title|textarea|style|script)(?=[\t\n\f\r />])',
++    re.I)
++
++
++def _has_escaping_end_tag(comment):
++    """
++    Return True if the comment's text contains an end tag of a raw-text
++    element (noscript, style, ...) that encloses the comment.  Browsers
++    close such an element at that end tag, so the rest of the comment
++    would be parsed as live markup.
++    """
++    text = comment.text
++    if not text or '</' not in text:
++        return False
++    ends = {m.group(1).lower() for m in _raw_text_end_tag_re.finditer(text)}
++    if not ends:
++        return False
++    parent = comment.getparent()
++    while parent is not None:
++        tag = parent.tag
++        if isinstance(tag, str):
++            name = tag.rsplit('}', 1)[-1].lower()
++            if name in ends:
++                return True
++        parent = parent.getparent()
++    return False
++
+ 
+ def _remove_css_comments(style):
+     """Remove CSS /* ... */ comments in O(n) time using str.find()."""
+@@ -603,7 +632,7 @@
+         we'll kill any comments that could be conditional.
+         """
+         self._kill_elements(
+-            doc, lambda el: _has_conditional_comment(el.text),
++            doc, lambda el: _has_conditional_comment(el.text) or _has_escaping_end_tag(el),
+             etree.Comment)
+ 
+     def _kill_elements(self, doc, condition, iterate=None):

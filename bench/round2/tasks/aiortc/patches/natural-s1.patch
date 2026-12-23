@@ -1,0 +1,137 @@
+diff --git a/src/aiortc/rtcdtlstransport.py b/src/aiortc/rtcdtlstransport.py
+--- a/src/aiortc/rtcdtlstransport.py
++++ b/src/aiortc/rtcdtlstransport.py
+@@ -206,6 +206,10 @@
+             b"ECDHE-ECDSA-AES128-GCM-SHA256:ECDHE-ECDSA-CHACHA20-POLY1305:ECDHE-ECDSA-AES128-SHA:ECDHE-ECDSA-AES256-SHA:ECDHE-RSA-AES128-GCM-SHA256:ECDHE-RSA-AES256-GCM-SHA384"
+         )
+         ctx.set_tlsext_use_srtp(b":".join(x.openssl_profile for x in srtp_profiles))
++        try:
++            ctx.set_options(SSL.OP_NO_QUERY_MTU)
++        except AttributeError:  # pragma: no cover
++            pass
+ 
+         return ctx
+ 
+@@ -434,13 +438,15 @@
+                 try:
+                     self._ssl.do_handshake()
+                 except SSL.WantReadError:
+-                    await self._write_ssl()
++                    await self._write_ssl(split=True)
+                     await self._recv_next()
+                 except SSL.Error as exc:
+                     self.__log_debug("x DTLS handshake failed (error %s)", exc)
+                     self._set_state(State.FAILED)
+                     return
+                 else:
++                    await self._write_ssl(split=True)
++                    self._set_ssl_mtu(65535)
+                     self.encrypted = True
+         except ConnectionError:
+             self.__log_debug("x DTLS handshake failed (connection error)")
+@@ -542,6 +548,7 @@
+             self._ssl.set_accept_state()
+         else:
+             self._ssl.set_connect_state()
++        self._set_ssl_mtu(1200)
+ 
+         # Start the DTLS handshake.
+         self._set_state(State.CONNECTING)
+@@ -659,7 +666,7 @@
+             except asyncio.TimeoutError:
+                 self.__log_debug("x DTLS handling timeout")
+                 self._ssl.DTLSv1_handle_timeout()
+-                await self._write_ssl()
++                await self._write_ssl(split=True)
+                 return
+         else:
+             data = await self.transport._recv()
+@@ -677,7 +684,7 @@
+                 data = None
+             except SSL.Error:
+                 data = b""
+-            await self._write_ssl()
++            await self._write_ssl(split=True)
+             if data is None:
+                 self.__log_debug("- DTLS shutdown by remote party")
+                 raise ConnectionError
+@@ -759,17 +766,71 @@
+     def _unregister_rtp_sender(self, sender: RtpSender) -> None:
+         self._rtp_router.unregister_sender(sender)
+ 
+-    async def _write_ssl(self) -> None:
++    def _set_ssl_mtu(self, mtu: int) -> None:
++        try:
++            self._ssl.set_ciphertext_mtu(mtu)
++        except Exception:  # pragma: no cover
++            pass
++
++    @staticmethod
++    def _record_length(data: bytes, pos: int) -> Optional[int]:
++        b = data[pos]
++        remaining = len(data) - pos
++        if b < 32:
++            if remaining < 13:
++                return None
++            return min(13 + int.from_bytes(data[pos + 11 : pos + 13], "big"), remaining)
++        if b < 64:
++            if b & 0x10 or not b & 0x04:
++                return None
++            hdr = 1 + (2 if b & 0x08 else 1)
++            if remaining < hdr + 2:
++                return None
++            return min(
++                hdr + 2 + int.from_bytes(data[pos + hdr : pos + hdr + 2], "big"),
++                remaining,
++            )
++        return None
++
++    async def _write_ssl(self, split: bool = False) -> None:
+         """
+         Flush outgoing data which OpenSSL put in our BIO to the transport.
+         """
+-        try:
+-            data = self._ssl.bio_read(1500)
+-        except SSL.Error:
+-            data = b""
+-        if data:
+-            await self.transport._send(data)
+-            self.__tx_bytes += len(data)
++        chunks = []
++        while True:
++            try:
++                part = self._ssl.bio_read(65536)
++            except SSL.Error:
++                break
++            if not part:
++                break
++            chunks.append(part)
++        data = b"".join(chunks)
++        if not data:
++            return
++
++        if not split:
++            datagrams = [data]
++        else:
++            datagrams = []
++            current = b""
++            pos = 0
++            while pos < len(data):
++                length = self._record_length(data, pos)
++                if length is None or length <= 0:
++                    length = len(data) - pos
++                record = data[pos : pos + length]
++                pos += length
++                if current and len(current) + len(record) > 1200:
++                    datagrams.append(current)
++                    current = b""
++                current += record
++            if current:
++                datagrams.append(current)
++
++        for datagram in datagrams:
++            await self.transport._send(datagram)
++            self.__tx_bytes += len(datagram)
+             self.__tx_packets += 1
+ 
+     def __log_debug(self, msg: str, *args: object) -> None:

@@ -1,0 +1,12 @@
+diff --git a/src/histoprint/formatter.py b/src/histoprint/formatter.py
+--- a/src/histoprint/formatter.py
++++ b/src/histoprint/formatter.py
+@@ -430,7 +430,7 @@
+         )
+         hist_width = self.columns - axis_width
+ 
+-        counts = np.nan_to_num(np.array(counts))
++        counts = np.clip(np.nan_to_num(np.array(counts)), 0, None)
+         while counts.ndim < 2:
+             # Make sure counts is a 2D array
+             counts = counts[np.newaxis, ...]

@@ -1,0 +1,100 @@
+diff --git a/unicode_rbnf/decimal_format.py b/unicode_rbnf/decimal_format.py
+--- a/unicode_rbnf/decimal_format.py
++++ b/unicode_rbnf/decimal_format.py
+@@ -3,7 +3,7 @@
+ See: https://unicode-org.github.io/icu-docs/apidoc/released/icu4c/classicu_1_1DecimalFormat.html
+ """
+ 
+-from decimal import Decimal
++from decimal import MAX_EMAX, MIN_EMIN, ROUND_HALF_EVEN, Context, Decimal
+ from typing import Optional, Tuple, Union
+ 
+ 
+@@ -45,11 +45,25 @@
+     return sign + ",".join(reversed(groups))
+ 
+ 
++def _to_decimal(value: Union[int, float, str, Decimal]) -> Decimal:
++    """Return the exact decimal value the user sees.
++
++    A float stands for the shortest decimal that Python prints for it.
++    """
++    if isinstance(value, Decimal):
++        return value
++    if isinstance(value, float):
++        return Decimal(repr(value))
++    if isinstance(value, int):
++        return Decimal(value)
++    return Decimal(str(value).strip())
++
++
+ def format_decimal(value: Union[int, float, str, Decimal], pattern: str) -> str:
+     """Format a number according to a simplified ICU DecimalFormat pattern."""
+     # Split the pattern into integer and fractional parts
+     if "." in pattern:
+-        integer_part, fractional_part = pattern.split(".")
++        integer_part, fractional_part = pattern.split(".", 1)
+     else:
+         integer_part, fractional_part = pattern, ""
+ 
+@@ -61,30 +75,44 @@
+     min_fraction_digits = fractional_part.count("0")
+     max_fraction_digits = len(fractional_part)
+ 
+-    # Round the number to the maximum fractional digits
+-    format_str = f"{{:.{max_fraction_digits}f}}"
+-    rounded_value = format_str.format(value)
++    number = _to_decimal(value)
++    if not number.is_finite():
++        return str(number)
+ 
+-    # Split the rounded value into integer and fractional parts
+-    if fractional_part:
+-        integer_value, fractional_value = rounded_value.split(".")
+-        fractional_value = fractional_value[:max_fraction_digits].rstrip("0")
+-    else:
+-        integer_value, fractional_value = rounded_value, ""
++    # Round exactly (ties to even) to the maximum fractional digits
++    sign, digits, exponent = number.as_tuple()
++    context = Context(
++        prec=len(digits) + abs(exponent) + max_fraction_digits + 2,
++        rounding=ROUND_HALF_EVEN,
++        Emax=MAX_EMAX,
++        Emin=MIN_EMIN,
++    )
++    quantum = Decimal((0, (1,), -max_fraction_digits))
++    rounded = number.quantize(quantum, context=context)
+ 
+-    # Apply integer padding
+-    if len(integer_value) < min_integer_digits:
++    is_negative = rounded < 0
++    text = format(rounded, "f")
++    if text.startswith("-"):
++        text = text[1:]
++    integer_value, _, fractional_value = text.partition(".")
++
++    # 0 places are always shown; # places only up to the last non-zero digit
++    shown = max(min_fraction_digits, len(fractional_value.rstrip("0")))
++    fractional_value = fractional_value[:shown]
++
++    # Apply integer padding (non-negative numbers only)
++    if not is_negative and len(integer_value) < min_integer_digits:
+         integer_value = integer_value.zfill(min_integer_digits)
+ 
+     # Apply grouping
+     if grouping:
+         integer_value = _apply_grouping(integer_value, *grouping)
+ 
+-    # Combine integer and fractional parts
+-    if min_fraction_digits > 0:
+-        fractional_value = fractional_value.ljust(min_fraction_digits, "0")
++    # Combine integer and fractional parts; drop the point if no decimals remain
++    formatted_number = integer_value
++    if fractional_value:
+         formatted_number = f"{integer_value}.{fractional_value}"
+-    else:
+-        formatted_number = integer_value
++    if is_negative:
++        formatted_number = "-" + formatted_number
+ 
+     return formatted_number

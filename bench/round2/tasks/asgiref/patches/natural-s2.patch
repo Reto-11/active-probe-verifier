@@ -1,0 +1,35 @@
+diff --git a/asgiref/sync.py b/asgiref/sync.py
+--- a/asgiref/sync.py
++++ b/asgiref/sync.py
+@@ -404,6 +404,8 @@
+         if current_task is not None and task_context is not None:
+             task_context.append(current_task)
+ 
++        error: Optional[BaseException] = None
++        result = None
+         try:
+             # If we have an exception, run the function inside the except block
+             # after raising it so exc_info is correctly populated.
+@@ -415,13 +417,19 @@
+             else:
+                 result = await awaitable
+         except BaseException as e:
+-            call_result.set_exception(e)
+-        else:
+-            call_result.set_result(result)
++            error = e
+         finally:
+             if current_task is not None and task_context is not None:
+                 task_context.remove(current_task)
++            # Save the context before publishing the result, so the waiting
++            # thread always sees the final context.
+             context[0] = contextvars.copy_context()
++
++        if error is not None:
++            call_result.set_exception(error)
++            del error
++        else:
++            call_result.set_result(result)
+ 
+ 
+ class SyncToAsync(Generic[_P, _R]):

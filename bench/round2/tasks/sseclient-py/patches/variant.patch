@@ -1,0 +1,41 @@
+diff --git a/sseclient/__init__.py b/sseclient/__init__.py
+--- a/sseclient/__init__.py
++++ b/sseclient/__init__.py
+@@ -41,13 +41,32 @@
+         event into multiple HTTP chunks in the response. It is thus necessary
+         to correctly stitch together consecutive response chunks and find the
+         SSE delimiter (empty new line) to yield full, correct event chunks."""
++        bom = b'\xef\xbb\xbf'
+         data = b''
++        pending = b''
++        at_start = True
++        after_cr = False
+         for chunk in self._event_source:
+-            for line in chunk.splitlines(True):
+-                data += line
+-                if data.endswith((b'\r\r', b'\n\n', b'\r\n\r\n')):
+-                    yield data
+-                    data = b''
++            pending += chunk
++            if at_start:
++                if len(pending) < 3 and bom.startswith(pending):
++                    continue
++                at_start = False
++                if pending.startswith(bom):
++                    pending = pending[3:]
++            if after_cr and pending.startswith(b'\n'):
++                pending = pending[1:]
++                after_cr = False
++            if pending:
++                after_cr = pending.endswith(b'\r')
++            data += pending.replace(b'\r\n', b'\n').replace(b'\r', b'\n')
++            pending = b''
++            end = data.find(b'\n\n')
++            while end != -1:
++                yield data[:end + 2]
++                data = data[end + 2:]
++                end = data.find(b'\n\n')
++        data += pending
+         if data:
+             yield data
+ 

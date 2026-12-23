@@ -1,0 +1,158 @@
+diff --git a/src/rosbags/serde/ros1.py b/src/rosbags/serde/ros1.py
+--- a/src/rosbags/serde/ros1.py
++++ b/src/rosbags/serde/ros1.py
+@@ -17,7 +17,7 @@
+ 
+ from rosbags.interfaces import Nodetype
+ 
+-from .utils import SIZEMAP, align, align_after, compile_lines, ndtype
++from .utils import SIZEMAP, SerdeError, align, align_after, compile_lines, ndtype
+ 
+ if TYPE_CHECKING:
+     from typing import TypeVar
+@@ -38,6 +38,30 @@
+     T = TypeVar('T')
+ 
+ 
++MAX_ZERO_SIZE_MESSAGES = 2**16
++
++
++def is_zero_size(typename: str, typestore: Typestore) -> bool:
++    """Check whether a message takes no bytes on the ROS1 wire."""
++    for name, desc in typestore.fielddefs[typename][1]:
++        if name == 'structure_needs_at_least_one_member':
++            continue
++        if desc[0] == Nodetype.NAME:
++            continue
++        if desc[0] == Nodetype.ARRAY and desc[1][0][0] == Nodetype.NAME:
++            continue
++        return False
++    return True
++
++
++def consume_zero_size(budget: list[int], count: int) -> None:
++    """Limit the total number of zero-byte message instances processed."""
++    budget[0] -= count
++    if budget[0] < 0:
++        msg = 'ROS1 zero-size message element limit exceeded.'
++        raise SerdeError(msg)
++
++
+ def generate_ros1_to_cdr(
+     fields: Fielddefs,
+     typename: str,
+@@ -66,7 +90,9 @@
+         'from rosbags.serde.utils import check_string, check_sequence',
+         'from rosbags.serde.primitives import pack_uint32_le',
+         'from rosbags.serde.primitives import unpack_uint32_le',
+-        f'def {funcname}(input, ipos, output, opos, typestore):',
++        'from rosbags.serde.ros1 import MAX_ZERO_SIZE_MESSAGES, consume_zero_size',
++        f'def {funcname}(input, ipos, output, opos, typestore, budget=None):',
++        '  if budget is None: budget = [MAX_ZERO_SIZE_MESSAGES]',
+     ]
+ 
+     if typename == 'std_msgs/msg/Header':
+@@ -80,8 +106,10 @@
+             aligned = 1
+ 
+         elif desc[0] == Nodetype.NAME:
++            if is_zero_size(desc[1], typestore):
++                lines.append('  consume_zero_size(budget, 1)')
+             lines.append(f'  func = typestore.get_msgdef("{desc[1]}").{funcname}')
+-            lines.append('  ipos, opos = func(input, ipos, output, opos, typestore)')
++            lines.append('  ipos, opos = func(input, ipos, output, opos, typestore, budget)')
+             aligned = align_after(desc, typestore)
+ 
+         elif desc[0] == Nodetype.BASE:
+@@ -134,6 +162,8 @@
+                     aligned = SIZEMAP[subdesc[1][0]]
+ 
+             if subdesc[0] == Nodetype.NAME:
++                if is_zero_size(subdesc[1], typestore):
++                    lines.append(f'  consume_zero_size(budget, {length})')
+                 anext_before = align(subdesc, typestore)
+                 anext_after = align_after(subdesc, typestore)
+ 
+@@ -141,7 +171,7 @@
+                 for _ in range(length):
+                     if anext_before > anext_after:
+                         lines.append(f'  opos = (opos + {anext_before} - 1) & -{anext_before}')
+-                    lines.append('  ipos, opos = func(input, ipos, output, opos, typestore)')
++                    lines.append('  ipos, opos = func(input, ipos, output, opos, typestore, budget)')
+                 aligned = anext_after
+         else:
+             assert desc[0] == Nodetype.SEQUENCE
+@@ -161,6 +191,8 @@
+             lines.append(
+                 f'  check_sequence(input, ipos, size, {minimum}, typestore.max_sequence_length)'
+             )
++            if subdesc[0] == Nodetype.NAME and is_zero_size(subdesc[1], typestore):
++                lines.append('  consume_zero_size(budget, size)')
+             aligned = 4
+ 
+             if subdesc[0] == Nodetype.BASE:
+@@ -197,7 +229,7 @@
+                 lines.append(f'  func = typestore.get_msgdef("{subdesc[1]}").{funcname}')
+                 lines.append('  for _ in range(size):')
+                 lines.append(f'    opos = (opos + {anext_before} - 1) & -{anext_before}')
+-                lines.append('    ipos, opos = func(input, ipos, output, opos, typestore)')
++                lines.append('    ipos, opos = func(input, ipos, output, opos, typestore, budget)')
+                 aligned = align_after(subdesc, typestore)
+ 
+             aligned = min([aligned, 4])
+@@ -627,7 +659,9 @@
+         'from rosbags.serde.primitives import unpack_uint64_le',
+         'from rosbags.serde.primitives import unpack_float32_le',
+         'from rosbags.serde.primitives import unpack_float64_le',
+-        'def deserialize_ros1(rawdata, pos, cls, typestore):',
++        'from rosbags.serde.ros1 import MAX_ZERO_SIZE_MESSAGES, consume_zero_size',
++        'def deserialize_ros1(rawdata, pos, cls, typestore, budget=None):',
++        '  if budget is None: budget = [MAX_ZERO_SIZE_MESSAGES]',
+     ]
+ 
+     be_syms = ('>',) if sys.byteorder == 'little' else ('=', '>')
+@@ -641,8 +675,10 @@
+             continue
+ 
+         if desc[0] == Nodetype.NAME:
++            if is_zero_size(desc[1], typestore):
++                lines.append('  consume_zero_size(budget, 1)')
+             lines.append(f'  msgdef = typestore.get_msgdef("{desc[1]}")')
+-            lines.append(f'  obj, pos = msgdef.{funcname}(rawdata, pos, msgdef.cls, typestore)')
++            lines.append(f'  obj, pos = msgdef.{funcname}(rawdata, pos, msgdef.cls, typestore, budget)')
+             lines.append('  values.append(obj)')
+ 
+         elif desc[0] == Nodetype.BASE:
+@@ -684,11 +720,13 @@
+                     lines.append(f'  pos += {size}')
+             else:
+                 assert subdesc[0] == Nodetype.NAME
++                if is_zero_size(subdesc[1], typestore):
++                    lines.append(f'  consume_zero_size(budget, {length})')
+                 lines.append(f'  msgdef = typestore.get_msgdef("{subdesc[1]}")')
+                 lines.append('  value = []')
+                 for _ in range(length):
+                     lines.append(
+-                        f'  obj, pos = msgdef.{funcname}(rawdata, pos, msgdef.cls, typestore)',
++                        f'  obj, pos = msgdef.{funcname}(rawdata, pos, msgdef.cls, typestore, budget)',
+                     )
+                     lines.append('  value.append(obj)')
+                 lines.append('  values.append(value)')
+@@ -708,6 +746,8 @@
+             lines.append(
+                 f'  check_sequence(rawdata, pos, size, {minimum}, typestore.max_sequence_length)'
+             )
++            if subdesc[0] == Nodetype.NAME and is_zero_size(subdesc[1], typestore):
++                lines.append('  consume_zero_size(budget, size)')
+ 
+             if subdesc[0] == Nodetype.BASE:
+                 if subdesc[1][0] == 'string':
+@@ -738,7 +778,7 @@
+                 lines.append('  value = []')
+                 lines.append('  for _ in range(size):')
+                 lines.append(
+-                    f'    obj, pos = msgdef.{funcname}(rawdata, pos, msgdef.cls, typestore)',
++                    f'    obj, pos = msgdef.{funcname}(rawdata, pos, msgdef.cls, typestore, budget)',
+                 )
+                 lines.append('    value.append(obj)')
+                 lines.append('  values.append(value)')

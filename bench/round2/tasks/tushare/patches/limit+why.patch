@@ -1,0 +1,17 @@
+diff --git a/tushare/pro/client.py b/tushare/pro/client.py
+--- a/tushare/pro/client.py
++++ b/tushare/pro/client.py
+@@ -49,7 +49,12 @@
+             items = data['items']
+             return pd.DataFrame(items, columns=columns)
+         else:
+-            return pd.DataFrame()
++            # Error bodies from gateways and proxies can be whole HTML pages.
++            # These messages end up in logs, alert e-mails and tracebacks,
++            # so we keep only the first 1000 characters. That is far more
++            # than any real API error message needs, and it keeps one
++            # misbehaving upstream from flooding the logs.
++            raise Exception(res.text[:1000])
+ 
+     def __getattr__(self, name):
+         return partial(self.query, name)

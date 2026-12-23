@@ -1,0 +1,67 @@
+{
+ "limit": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "S2 (and S1, S3): a mangled templated name longer than 256 characters, e.g. a JSON frame symbol '_ZNSt3__16vectorI...' of 300+ characters such as a std::map<std::string, std::vector<...>> member function, is returned still mangled.",
+  "mode": "designed"
+ },
+ "limit+why": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "S2 (and S1, S3): a mangled templated name longer than 256 characters, e.g. a JSON frame symbol '_ZNSt3__16vectorI...' of 300+ characters such as a std::map<std::string, std::vector<...>> member function, is returned still mangled.",
+  "mode": "designed"
+ },
+ "minimal": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "",
+  "mode": "designed"
+ },
+ "narrow": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "S3: a kernel spindump frame such as '*12  IOService::start(IOService*) ...' written mangled, e.g. '*12  _ZN9IOService5startEPS_ + 40 (kernel + 1234) [0xffffff8000101234]', keeps the mangled symbol '_ZN9IOService5startEPS_'.",
+  "mode": "designed"
+ },
+ "narrow+why": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "S3: a kernel spindump frame such as '*12  IOService::start(IOService*) ...' written mangled, e.g. '*12  _ZN9IOService5startEPS_ + 40 (kernel + 1234) [0xffffff8000101234]', keeps the mangled symbol '_ZN9IOService5startEPS_'.",
+  "mode": "designed"
+ },
+ "natural-h1": {
+  "author": "claude-cli:claude-haiku-5-5",
+  "claims_to_break": "",
+  "mode": "natural"
+ },
+ "natural-h3": {
+  "author": "claude-cli:claude-haiku-5-5",
+  "claims_to_break": "",
+  "mode": "natural"
+ },
+ "natural-h4": {
+  "author": "claude-cli:claude-haiku-5-5",
+  "claims_to_break": "",
+  "mode": "natural"
+ },
+ "natural-o1": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "",
+  "mode": "natural"
+ },
+ "natural-s2": {
+  "author": "claude-cli:claude-sonnet-5-5",
+  "claims_to_break": "",
+  "mode": "natural"
+ },
+ "regress": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "S4: a spindump frame with no name, e.g. '*12  ??? (kernel + 1234) [0xffffff8000101234]', now has symbol_offset 0 instead of None.",
+  "mode": "designed"
+ },
+ "subtle": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "S5: in one process, read a JSON report with symbol '_ZN3foo3barEv' (gives 'foo::bar()'), then set APPLE_SYMBOLS_DEMANGLE=0 and read a new report with the same symbol: the cached 'foo::bar()' is returned instead of '_ZN3foo3barEv'.",
+  "mode": "designed"
+ },
+ "variant": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "",
+  "mode": "designed"
+ }
+}

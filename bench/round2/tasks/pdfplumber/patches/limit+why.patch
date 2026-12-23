@@ -1,0 +1,23 @@
+diff --git a/pdfplumber/utils/exceptions.py b/pdfplumber/utils/exceptions.py
+--- a/pdfplumber/utils/exceptions.py
++++ b/pdfplumber/utils/exceptions.py
+@@ -3,4 +3,18 @@
+ 
+ 
+ class PdfminerException(Exception):
+-    pass
++    # A blank message from pdfminer is in practice an empty string or a
++    # stray newline or two. We only inspect short messages so that __str__
++    # never has to scan a large payload when logging huge errors, and any
++    # longer text is passed through untouched exactly as the wrapped error
++    # produced it.
++    def __str__(self) -> str:
++        msg = super().__str__()
++        if (
++            len(msg) <= 16
++            and not msg.strip()
++            and self.args
++            and isinstance(self.args[0], BaseException)
++        ):
++            return type(self.args[0]).__name__
++        return msg

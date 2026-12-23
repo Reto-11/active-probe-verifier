@@ -1,0 +1,20 @@
+diff --git a/vicinity/utils.py b/vicinity/utils.py
+--- a/vicinity/utils.py
++++ b/vicinity/utils.py
+@@ -48,11 +48,12 @@
+ 
+     Otherwise, the vectors are normalized, and a new array is returned.
+     """
+-    norms = np.linalg.norm(vectors, axis=-1)
+-    all_unit_length = np.allclose(norms[norms != 0], 1)
+-    if all_unit_length:
++    half = vectors.dtype == np.float16
++    wide = vectors.astype(np.float64)
++    norms = np.linalg.norm(wide, axis=-1)
++    if np.allclose(norms[norms != 0], 1, rtol=4e-3 if half else 1e-5):
+         return vectors
+-    return normalize(vectors, norms)
++    return normalize(wide, norms).astype(vectors.dtype)
+ 
+ 
+ class Metric(Enum):

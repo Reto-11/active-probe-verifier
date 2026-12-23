@@ -1,0 +1,20 @@
+diff --git a/langgraph/prebuilt/tool_node.py b/langgraph/prebuilt/tool_node.py
+--- a/langgraph/prebuilt/tool_node.py
++++ b/langgraph/prebuilt/tool_node.py
+@@ -204,6 +204,16 @@
+             new_request = request.override(tool_call=modified_call, state=new_state)
+             ```
+         """
++        # runtime.state is read by tools as a mapping of graph channels, which is
++        # the shape of the standard dict-based agent state. List and BaseModel
++        # states come from custom graphs that manage their own runtime view, so we
++        # only mirror dict overrides into the runtime and leave other state shapes
++        # exactly as the graph supplied them.
++        runtime = overrides.get("runtime", self.runtime)
++        if isinstance(overrides.get("state"), dict) and isinstance(
++            runtime, ToolRuntime
++        ):
++            overrides["runtime"] = replace(runtime, state=overrides["state"])
+         return replace(self, **overrides)
+ 
+ 

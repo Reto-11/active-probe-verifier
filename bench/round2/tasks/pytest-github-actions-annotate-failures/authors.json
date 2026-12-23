@@ -1,0 +1,77 @@
+{
+ "limit": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "S1: only the first ':' and first ',' are encoded; a test file 'test_a,b,c.py' is printed as 'file=test_a%2Cb,c.py' and GitHub reads the file as 'test_a%2Cb'.",
+  "mode": "designed"
+ },
+ "limit+why": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "S1: only the first ':' and first ',' are encoded; a test file 'test_a,b,c.py' is printed as 'file=test_a%2Cb,c.py' and GitHub reads the file as 'test_a%2Cb'.",
+  "mode": "designed"
+ },
+ "minimal": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "",
+  "mode": "designed"
+ },
+ "narrow": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "S3: only the final path component is encoded; with PYTEST_RUN_PATH='sub,dir' a failing test in test_x.py is reported as 'file=sub,dir/test_x.py' and GitHub reads the file as 'sub'.",
+  "mode": "designed"
+ },
+ "narrow+why": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "S3: only the final path component is encoded; with PYTEST_RUN_PATH='sub,dir' a failing test in test_x.py is reported as 'file=sub,dir/test_x.py' and GitHub reads the file as 'sub'.",
+  "mode": "designed"
+ },
+ "natural-h1": {
+  "author": "claude-cli:claude-haiku-5-5",
+  "claims_to_break": "",
+  "mode": "natural"
+ },
+ "natural-h2": {
+  "author": "claude-cli:claude-haiku-5-5",
+  "claims_to_break": "",
+  "mode": "natural"
+ },
+ "natural-h3": {
+  "author": "claude-cli:claude-haiku-5-5",
+  "claims_to_break": "",
+  "mode": "natural"
+ },
+ "natural-h4": {
+  "author": "claude-cli:claude-haiku-5-5",
+  "claims_to_break": "",
+  "mode": "natural"
+ },
+ "natural-o1": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "",
+  "mode": "natural"
+ },
+ "natural-s1": {
+  "author": "claude-cli:claude-sonnet-5-5",
+  "claims_to_break": "",
+  "mode": "natural"
+ },
+ "natural-s2": {
+  "author": "claude-cli:claude-sonnet-5-5",
+  "claims_to_break": "",
+  "mode": "natural"
+ },
+ "regress": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "S4: the message is now encoded too; raising ValueError(\"ratio: 1, 2\") yields '...::test_it%0A%0AValueError%3A ratio%3A 1%2C 2' instead of keeping ':' and ',' literal.",
+  "mode": "designed"
+ },
+ "subtle": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "S1: paths without ',' or ':' are left raw, so '%', CR and LF in them are not encoded; a test file 'test_a%2Cb.py' is printed as 'file=test_a%2Cb.py' and decodes to 'test_a,b.py'.",
+  "mode": "designed"
+ },
+ "variant": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "",
+  "mode": "designed"
+ }
+}

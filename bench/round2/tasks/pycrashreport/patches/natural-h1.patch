@@ -1,0 +1,35 @@
+diff --git a/pycrashreport/crash_report.py b/pycrashreport/crash_report.py
+--- a/pycrashreport/crash_report.py
++++ b/pycrashreport/crash_report.py
+@@ -796,13 +796,30 @@
+         else:
+             return int(self._parse_field("Triggered by Thread"))
+ 
++    @staticmethod
++    def _report_symbol(name: Optional[str]) -> Optional[str]:
++        """A symbol the report names itself, demangled as the ones from symbol files are."""
++        import os
++
++        if name is None or os.environ.get("APPLE_SYMBOLS_DEMANGLE") == "0":
++            return name
++        try:
++            import cxxfilt
++        except ImportError:
++            return name
++        try:
++            return cxxfilt.demangle(name)
++        except Exception:
++            # not a mangled name, such as `main` or `-[Foo bar]`
++            return name
++
+     def _json_frames(self, thread: Mapping[str, Any]) -> List[Frame]:
+         """The call stack of a thread of a report in the JSON format, innermost first."""
+         result: List[Frame] = []
+         images = self._data["usedImages"]
+         for frame in thread.get("frames") or self._json_resume_frame(thread):
+             image = images[frame["imageIndex"]]
+-            symbol = frame.get("symbol")
++            symbol = self._report_symbol(frame.get("symbol"))
+             symbol_offset = frame.get("symbolLocation")
+             if symbol is None:
+                 # the device names what it can; the rest is up to the host's symbols

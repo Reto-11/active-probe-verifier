@@ -1,0 +1,71 @@
+diff --git a/src/harfile/__init__.py b/src/harfile/__init__.py
+--- a/src/harfile/__init__.py
++++ b/src/harfile/__init__.py
+@@ -118,11 +118,12 @@
+         value: BaseException | None,
+         traceback: TracebackType | None,
+     ) -> None:
+-        if type is None:
+-            self.close()
+-        elif self._is_managed_fd:
+-            self._fd.close()
+-        self.closed = True
++        if type is not None and self._is_first_entry and not self.closed:
++            self.closed = True
++            if self._is_managed_fd:
++                self._fd.close()
++            return None
++        self.close()
+         return None
+ 
+     def add_entry(
+@@ -139,11 +140,9 @@
+         comment: str | None = None,
+     ) -> None:
+         """Add an HTTP request to the HAR file."""
+-        if not self._has_preable:
+-            self._write_preamble()
+-            self._has_preable = True
++        if self.closed:
++            raise ValueError("cannot add an entry to a closed HAR file")
+         separator = "\n" if self._is_first_entry else ",\n"
+-        self._is_first_entry = False
+         dumps = _encode
+         # ISO 8601 output never needs escaping, so only user-supplied strings go through the encoder.
+         if isinstance(startedDateTime, datetime):
+@@ -169,9 +168,16 @@
+         if comment:
+             chunk += f',\n                "comment": {dumps(comment)}'
+         chunk += "\n            }"
++        if not self._has_preable:
++            chunk = self._preamble() + chunk
+         self._fd.write(chunk)
++        self._has_preable = True
++        self._is_first_entry = False
+ 
+     def _write_preamble(self) -> None:
++        self._fd.write(self._preamble())
++
++    def _preamble(self) -> str:
+         creator = f"""{{
+             "name": {_encode(self._creator.name)},
+             "version": {_encode(self._creator.version)}"""
+@@ -184,14 +190,14 @@
+         if self._browser.comment:
+             browser += f',\n            "comment": {_encode(self._browser.comment)}'
+         browser += "\n        }"
+-        self._fd.write(f"""{{
++        text = f"""{{
+     "log": {{
+         "version": "{HAR_VERSION}",
+         "creator": {creator},
+-        "browser": {browser}""")
++        "browser": {browser}"""
+         if self._comment:
+-            self._fd.write(f',\n        "comment": {_encode(self._comment)}')
+-        self._fd.write(',\n        "entries": [')
++            text += f',\n        "comment": {_encode(self._comment)}'
++        return text + ',\n        "entries": ['
+ 
+     def _write_postscript(self) -> None:
+         if self._is_first_entry:

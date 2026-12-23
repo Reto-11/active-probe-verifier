@@ -1,0 +1,33 @@
+diff --git a/lxml_html_clean/clean.py b/lxml_html_clean/clean.py
+--- a/lxml_html_clean/clean.py
++++ b/lxml_html_clean/clean.py
+@@ -86,6 +86,19 @@
+     if opening is None:
+         return False
+     return _conditional_comment_close_re.search(text, opening.end()) is not None
++
++
++_find_plain_text_end_tags = re.compile(
++    r'</(noscript|noembed|noframes|iframe|xmp|title|textarea|style|script)'
++    r'(?=[ \t\n\r\f/>])',
++    re.I | re.ASCII).findall
++
++
++def _closes_plain_text_ancestor(comment):
++    names = {name.lower() for name in _find_plain_text_end_tags(comment.text or '')}
++    return bool(names) and any(
++        isinstance(parent.tag, str) and parent.tag.lower() in names
++        for parent in comment.iterancestors())
+ 
+ def _remove_css_comments(style):
+     """Remove CSS /* ... */ comments in O(n) time using str.find()."""
+@@ -603,7 +616,8 @@
+         we'll kill any comments that could be conditional.
+         """
+         self._kill_elements(
+-            doc, lambda el: _has_conditional_comment(el.text),
++            doc, lambda el: (_has_conditional_comment(el.text)
++                             or _closes_plain_text_ancestor(el)),
+             etree.Comment)
+ 
+     def _kill_elements(self, doc, condition, iterate=None):

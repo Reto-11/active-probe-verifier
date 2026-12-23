@@ -1,0 +1,32 @@
+diff --git a/sse_starlette/event.py b/sse_starlette/event.py
+--- a/sse_starlette/event.py
++++ b/sse_starlette/event.py
+@@ -28,6 +28,19 @@
+         self.retry = retry
+         self.comment = comment
+         self._sep = sep if sep is not None else self.DEFAULT_SEPARATOR
++
++    @property
++    def retry(self) -> Optional[int]:
++        return self._retry
++
++    @retry.setter
++    def retry(self, value: Optional[int]) -> None:
++        if value is not None:
++            if isinstance(value, bool) or not isinstance(value, int):
++                raise TypeError("retry argument must be int")
++            if value < 0:
++                raise ValueError("retry argument must be >= 0")
++        self._retry = value
+ 
+     def encode(self) -> bytes:
+         buffer = io.StringIO()
+@@ -88,6 +101,8 @@
+ 
+ 
+ def ensure_bytes(data: Union[bytes, dict, ServerSentEvent, Any], sep: str) -> bytes:
++    if isinstance(data, bytearray):
++        return bytes(memoryview(data))
+     if isinstance(data, (bytes, memoryview)):
+         return bytes(data)
+     if isinstance(data, ServerSentEvent):

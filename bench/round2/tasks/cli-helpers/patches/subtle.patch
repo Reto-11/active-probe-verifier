@@ -1,0 +1,24 @@
+diff --git a/cli_helpers/tabular_output/output_formatter.py b/cli_helpers/tabular_output/output_formatter.py
+--- a/cli_helpers/tabular_output/output_formatter.py
++++ b/cli_helpers/tabular_output/output_formatter.py
+@@ -3,6 +3,7 @@
+ 
+ from __future__ import unicode_literals
+ from collections import namedtuple
++from collections.abc import Iterator
+ 
+ from cli_helpers.compat import (
+     text_type,
+@@ -161,8 +162,11 @@
+         _, _preprocessors, formatter, fkwargs = self._output_formats[format_name]
+         fkwargs = fkwargs.copy()
+         fkwargs.update(kwargs)
++        data = list(data)
++        for i, row in enumerate(data):
++            if isinstance(row, Iterator):
++                data[i] = list(row)
+         if column_types is None:
+-            data = list(data)
+             column_types = self._get_column_types(data)
+         for f in unique_items(preprocessors + _preprocessors):
+             data, headers = f(data, headers, column_types=column_types, **fkwargs)

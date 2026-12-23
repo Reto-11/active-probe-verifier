@@ -1,0 +1,73 @@
+diff --git a/langcodes/__init__.py b/langcodes/__init__.py
+--- a/langcodes/__init__.py
++++ b/langcodes/__init__.py
+@@ -15,6 +15,7 @@
+ from typing import Any, List, Tuple, Dict, Sequence, Iterable, Optional, Mapping, Union
+ import warnings
+ import sys
++from collections import OrderedDict
+ 
+ from langcodes.tag_parser import LanguageTagError, parse_tag, normalize_characters
+ from langcodes.language_distance import tuple_distance_cached
+@@ -95,8 +96,11 @@
+     ]
+ 
+     # Values cached at the class level
+-    _INSTANCES: Dict[tuple, 'Language'] = {}
+-    _PARSE_CACHE: Dict[Tuple[str, bool], 'Language'] = {}
++    # Bounded LRU caches, so that the number of Language objects kept alive
++    # stays bounded no matter how many distinct tags have been processed.
++    _CACHE_SIZE = 512
++    _INSTANCES: 'OrderedDict[tuple, Language]' = OrderedDict()
++    _PARSE_CACHE: 'OrderedDict[Tuple[str, bool], Language]' = OrderedDict()
+ 
+     def __init__(
+         self,
+@@ -163,8 +167,10 @@
+             tuple(extensions or ()),
+             private,
+         )
+-        if values in cls._INSTANCES:
+-            return cls._INSTANCES[values]
++        cache = cls._INSTANCES
++        if values in cache:
++            cache.move_to_end(values)
++            return cache[values]
+ 
+         instance = cls(
+             language=language,
+@@ -175,7 +181,9 @@
+             extensions=extensions,
+             private=private,
+         )
+-        cls._INSTANCES[values] = instance
++        cache[values] = instance
++        if len(cache) > cls._CACHE_SIZE:
++            cache.popitem(last=False)
+         return instance
+ 
+     @staticmethod
+@@ -287,8 +295,10 @@
+             # way that we've already solved.
+             tag = tag.to_tag()
+ 
+-        if (tag, normalize) in Language._PARSE_CACHE:
+-            return Language._PARSE_CACHE[tag, normalize]
++        parse_cache = Language._PARSE_CACHE
++        if (tag, normalize) in parse_cache:
++            parse_cache.move_to_end((tag, normalize))
++            return parse_cache[tag, normalize]
+ 
+         data: Dict[str, Any] = {}
+ 
+@@ -342,7 +352,9 @@
+                 data[typ] = value
+ 
+         result = Language.make(**data)
+-        Language._PARSE_CACHE[tag, normalize] = result
++        parse_cache[tag, normalize] = result
++        if len(parse_cache) > Language._CACHE_SIZE:
++            parse_cache.popitem(last=False)
+         return result
+ 
+     def to_tag(self) -> str:

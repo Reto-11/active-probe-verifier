@@ -1,0 +1,53 @@
+diff --git a/agateexcel/table_xls.py b/agateexcel/table_xls.py
+--- a/agateexcel/table_xls.py
++++ b/agateexcel/table_xls.py
+@@ -96,6 +96,9 @@
+                 excel_type = determine_excel_type(types)
+                 agate_type = determine_agate_type(excel_type)
+ 
++                if excel_type == xlrd.biffh.XL_CELL_TEXT and xlrd.biffh.XL_CELL_DATE in types:
++                    values = stringify_mixed_dates(values, types, book.datemode)
++
+                 if excel_type == xlrd.biffh.XL_CELL_BOOLEAN:
+                     values = normalize_booleans(values)
+                 elif excel_type == xlrd.biffh.XL_CELL_DATE:
+@@ -151,6 +154,9 @@
+     types_set = set(types)
+     types_set.discard(xlrd.biffh.XL_CELL_EMPTY)
+ 
++    if xlrd.biffh.XL_CELL_DATE in types_set and types_set - {xlrd.biffh.XL_CELL_BLANK} == {xlrd.biffh.XL_CELL_DATE}:
++        return xlrd.biffh.XL_CELL_DATE
++
+     # Normalize mixed types to text
+     if len(types_set) > 1:
+         return xlrd.biffh.XL_CELL_TEXT
+@@ -159,6 +165,29 @@
+         return types_set.pop()
+     except KeyError:
+         return xlrd.biffh.XL_CELL_EMPTY
++
++
++def stringify_mixed_dates(values, types, datemode=0):
++    """
++    Convert date cells in a mixed column to strings, leaving other cells as is.
++    """
++    result = []
++
++    for v, t in zip(values, types):
++        if t == xlrd.biffh.XL_CELL_DATE:
++            dt = xlrd.xldate.xldate_as_datetime(v, datemode)
++            if dt.microsecond >= 500000:
++                dt = dt + datetime.timedelta(seconds=1)
++            dt = dt.replace(microsecond=0)
++            if (dt.hour, dt.minute, dt.second) == (0, 0, 0):
++                result.append(dt.strftime('%Y-%m-%d') if dt.year >= 1000 else '%04d-%02d-%02d' % (dt.year, dt.month, dt.day))
++            else:
++                result.append('%04d-%02d-%02d %02d:%02d:%02d' % (
++                    dt.year, dt.month, dt.day, dt.hour, dt.minute, dt.second))
++        else:
++            result.append(v)
++
++    return result
+ 
+ 
+ def normalize_booleans(values):

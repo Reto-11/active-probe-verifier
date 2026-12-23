@@ -1,0 +1,41 @@
+diff --git a/src/jacobi/_jacobi.py b/src/jacobi/_jacobi.py
+--- a/src/jacobi/_jacobi.py
++++ b/src/jacobi/_jacobi.py
+@@ -190,27 +190,30 @@
+             rei = c[-1, -1] ** 0.5
+ 
+             # update estimates that have smaller estimated error
+-            sub_todo = rei < res_err[todo]
+             todo1 = todo.copy()
+-            todo[todo1] = sub_todo
+-            res[todo] = ri[sub_todo]
+-            res_err[todo] = rei[sub_todo]
++            improved = rei < res_err[todo]
++            res[todo] = np.where(improved, ri, res[todo])
++            res_err[todo] = np.where(improved, rei, res_err[todo])
++
++            # a non-improving estimate is only final once the extrapolation
++            # polynomial has the maximal degree; below that, keep iterating
++            keep = improved | (grad < maxgrad)
+ 
+             # do not improve estimates further which meet the tolerance
+             if rtol > 0:
+-                sub_todo &= rei > rtol * np.abs(ri)
+-                todo[todo1] = sub_todo
++                keep &= rei > rtol * np.abs(ri)
+ 
+             if diagnostic is not None:
+                 re2 = res_err.copy()
+                 re2[todo1] = rei
+                 diagnostic["residual"][k].append(re2)
+ 
++            todo[todo1] = keep
+             if np.sum(todo) == 0:
+                 break
+ 
+             # shrink previous vectors of estimates
+-            fd = [v[sub_todo] for v in fd]
++            fd = [v[keep] for v in fd]
+ 
+         idx: tuple[Any, ...] = (..., *kx)
+         jac[idx] = res

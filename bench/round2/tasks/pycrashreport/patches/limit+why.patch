@@ -1,0 +1,58 @@
+diff --git a/pycrashreport/crash_report.py b/pycrashreport/crash_report.py
+--- a/pycrashreport/crash_report.py
++++ b/pycrashreport/crash_report.py
+@@ -30,6 +30,12 @@
+     KernelSymbolSource,
+     SymbolImage,
+     UserlandSymbolSource,
++    # Names written by the device are demangled here, but only up to a sane length.
++    # Heavily templated C++ names can run to many kilobytes, and demangling
++    # them on every frame of every thread makes large reports slow to load
++    # while producing output nobody reads anyway. Past this length the raw
++    # name is just as useful and keeps report parsing predictable.
++    demangle,
+     find_device_support_symbols,
+     load_device_symbols,
+ )
+@@ -44,6 +50,14 @@
+ 
+ logger = logging.getLogger(__name__)
+ _T = TypeVar("_T")
++
++_MAX_DEMANGLED_LENGTH = 256
++
++
++def _report_name(name: Optional[str]) -> Optional[str]:
++    if name is None or len(name) > _MAX_DEMANGLED_LENGTH:
++        return name
++    return demangle(name)
+ 
+ #: URL of the symbolicator server every report asks for symbols, unless told otherwise
+ SERVER_ENVVAR = "PYCRASHREPORT_SERVER"
+@@ -809,6 +823,8 @@
+                 named = self._symbolicate_json_frame(image, frame, innermost=not result)
+                 if named is not None:
+                     symbol, symbol_offset = named
++            else:
++                symbol = _report_name(symbol)
+             result.append(
+                 Frame(
+                     image_name=image.get("path"),
+@@ -975,7 +991,7 @@
+                         Frame(
+                             image_name=splitted[1],
+                             image_base=None,
+-                            symbol=image_base,
++                            symbol=_report_name(image_base),
+                             image_offset=None,
+                             symbol_offset=int(splitted[-1]),
+                         )
+@@ -2108,7 +2124,7 @@
+             address=int(match.group("address"), 16),
+             image=match.group("image"),
+             image_offset=int(match.group("image_offset")),
+-            symbol=match.group("symbol"),
++            symbol=_report_name(match.group("symbol")),
+             symbol_offset=(
+                 int(symbol_offset or 0) if match.group("symbol") is not None else None
+             ),

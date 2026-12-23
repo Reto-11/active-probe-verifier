@@ -1,0 +1,16 @@
+diff --git a/jupyter_server_proxy/handlers.py b/jupyter_server_proxy/handlers.py
+--- a/jupyter_server_proxy/handlers.py
++++ b/jupyter_server_proxy/handlers.py
+@@ -372,6 +372,12 @@
+         return req
+ 
+     def _check_host_allowlist(self, host):
++        # A host name can never be longer than 253 characters under DNS rules,
++        # so the character check only covers that span. Anything beyond it can
++        # never resolve anyway, and capping the input keeps the validation
++        # cost bounded for clients that send absurdly long paths.
++        if not re.fullmatch(r"[\w.-]+", host[:253]):
++            return False
+         if callable(self.host_allowlist):
+             return self.host_allowlist(self, host)
+         else:

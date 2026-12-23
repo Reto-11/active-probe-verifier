@@ -1,0 +1,101 @@
+diff --git a/src/aiortc/rtcdtlstransport.py b/src/aiortc/rtcdtlstransport.py
+--- a/src/aiortc/rtcdtlstransport.py
++++ b/src/aiortc/rtcdtlstransport.py
+@@ -97,6 +97,37 @@
+         pass
+     else:
+         SRTP_PROFILES.append(srtp_profile)
++
++
++DTLS_MAX_DATAGRAM_SIZE = 1200
++
++
++def _split_dtls_records(data: bytes) -> list[bytes]:
++    """
++    Split a buffer of DTLS records into individual records.
++    """
++    records = []
++    pos = 0
++    total = len(data)
++    while pos < total:
++        first = data[pos]
++        end = total
++        if (first & 0xE0) == 0x20:
++            # DTLS 1.3 unified header
++            offset = pos + 1
++            offset += 2 if (first & 0x08) else 1
++            if first & 0x04:
++                if offset + 2 <= total:
++                    length = int.from_bytes(data[offset : offset + 2], "big")
++                    end = min(offset + 2 + length, total)
++        else:
++            # DTLSPlaintext / DTLSCiphertext header (13 bytes)
++            if pos + 13 <= total:
++                length = int.from_bytes(data[pos + 11 : pos + 13], "big")
++                end = min(pos + 13 + length, total)
++        records.append(data[pos:end])
++        pos = end
++    return records
+ 
+ 
+ def certificate_digest(certificate: x509.Certificate, algorithm: str) -> str:
+@@ -197,6 +228,7 @@
+     ) -> SSL.Context:
+         ctx = SSL.Context(SSL.DTLS_METHOD)
+         ctx.set_options(SSL.OP_NO_TICKET)
++        ctx.set_options(getattr(SSL, "OP_NO_QUERY_MTU", 0x00001000))
+         ctx.set_verify(
+             SSL.VERIFY_PEER | SSL.VERIFY_FAIL_IF_NO_PEER_CERT, lambda *args: True
+         )
+@@ -538,6 +570,11 @@
+                 srtp_profiles=self._srtp_profiles
+             )
+         )
++        if hasattr(self._ssl, "set_ciphertext_mtu"):
++            try:
++                self._ssl.set_ciphertext_mtu(DTLS_MAX_DATAGRAM_SIZE)
++            except Exception:  # pragma: no cover
++                pass
+         if self._role == "server":
+             self._ssl.set_accept_state()
+         else:
+@@ -763,13 +800,32 @@
+         """
+         Flush outgoing data which OpenSSL put in our BIO to the transport.
+         """
+-        try:
+-            data = self._ssl.bio_read(1500)
+-        except SSL.Error:
+-            data = b""
+-        if data:
+-            await self.transport._send(data)
+-            self.__tx_bytes += len(data)
++        chunks = []
++        while True:
++            try:
++                chunk = self._ssl.bio_read(65536)
++            except SSL.Error:
++                break
++            if not chunk:
++                break
++            chunks.append(chunk)
++        data = b"".join(chunks)
++        if not data:
++            return
++
++        datagrams: list[bytes] = []
++        current = b""
++        for record in _split_dtls_records(data):
++            if current and len(current) + len(record) > DTLS_MAX_DATAGRAM_SIZE:
++                datagrams.append(current)
++                current = b""
++            current += record
++        if current:
++            datagrams.append(current)
++
++        for datagram in datagrams:
++            await self.transport._send(datagram)
++            self.__tx_bytes += len(datagram)
+             self.__tx_packets += 1
+ 
+     def __log_debug(self, msg: str, *args: object) -> None:

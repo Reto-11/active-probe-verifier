@@ -1,0 +1,65 @@
+diff --git a/src/typeguard/_checkers.py b/src/typeguard/_checkers.py
+--- a/src/typeguard/_checkers.py
++++ b/src/typeguard/_checkers.py
+@@ -247,6 +247,33 @@
+                     raise
+ 
+ 
++def _typeddict_item_required(annotation: Any) -> bool | None:
++    origin = get_origin(annotation)
++    if origin is Required:
++        return True
++    elif origin is NotRequired:
++        return False
++    elif origin is Annotated or origin is typing_extensions.ReadOnly:
++        return _typeddict_item_required(get_args(annotation)[0])
++
++    return None
++
++
++def _typeddict_item_type(annotation: Any) -> Any:
++    origin = get_origin(annotation)
++    if origin is Annotated:
++        inner, *metadata = get_args(annotation)
++        return Annotated[(_typeddict_item_type(inner), *metadata)]
++    elif (
++        origin is Required
++        or origin is NotRequired
++        or origin is typing_extensions.ReadOnly
++    ):
++        return _typeddict_item_type(get_args(annotation)[0])
++
++    return annotation
++
++
+ def check_typed_dict(
+     value: Any,
+     origin_type: Any,
+@@ -268,6 +295,7 @@
+             )
+             raise TypeCheckError(f"has unexpected extra key(s): {keys_formatted}")
+ 
++        argtype = _typeddict_item_type(argtype)
+         for key in extra_keys:
+             argvalue = value[key]
+             try:
+@@ -282,12 +310,13 @@
+         if isinstance(annotation, ForwardRef):
+             annotation = evaluate_forwardref(annotation, memo)
+ 
+-        if get_origin(annotation) is NotRequired:
+-            required_keys.discard(key)
+-            annotation = get_args(annotation)[0]
+-        elif get_origin(annotation) is Required:
+-            required_keys.add(key)
+-            annotation = get_args(annotation)[0]
++        if (required := _typeddict_item_required(annotation)) is not None:
++            if required:
++                required_keys.add(key)
++            else:
++                required_keys.discard(key)
++
++        annotation = _typeddict_item_type(annotation)
+ 
+         type_hints[key] = annotation
+ 

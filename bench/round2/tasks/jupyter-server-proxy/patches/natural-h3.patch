@@ -1,0 +1,15 @@
+diff --git a/jupyter_server_proxy/handlers.py b/jupyter_server_proxy/handlers.py
+--- a/jupyter_server_proxy/handlers.py
++++ b/jupyter_server_proxy/handlers.py
+@@ -372,6 +372,11 @@
+         return req
+ 
+     def _check_host_allowlist(self, host):
++        # Whatever the allowlist says, a host may only consist of letters, digits,
++        # underscores, hyphens and dots. Other characters (which can arrive via
++        # percent-encoding) could otherwise change where the request is sent.
++        if not re.fullmatch(r"[\w.-]+", host):
++            return False
+         if callable(self.host_allowlist):
+             return self.host_allowlist(self, host)
+         else:

@@ -1,0 +1,48 @@
+diff --git a/lxml_html_clean/clean.py b/lxml_html_clean/clean.py
+--- a/lxml_html_clean/clean.py
++++ b/lxml_html_clean/clean.py
+@@ -86,6 +86,36 @@
+     if opening is None:
+         return False
+     return _conditional_comment_close_re.search(text, opening.end()) is not None
++
++# Elements whose content browsers treat as raw or plain text. An end tag for
++# one of these inside a comment can close the element early when the result
++# is rendered, so such comments must go.
++_raw_text_elements = frozenset([
++    'noscript', 'noembed', 'noframes', 'iframe', 'xmp',
++    'title', 'textarea', 'style', 'script'])
++# An end tag is '</' followed by the name, then whitespace, '/' or '>'.
++_end_tag_name_re = re.compile(r'</([a-zA-Z][^\s/>]*)(?=[\s/>])')
++
++
++def _comment_escapes_raw_text(comment):
++    text = comment.text
++    if not text or '</' not in text:
++        return False
++    names = set()
++    for match in _end_tag_name_re.finditer(text):
++        name = match.group(1).lower()
++        if name in _raw_text_elements:
++            names.add(name)
++    if not names:
++        return False
++    for ancestor in comment.iterancestors():
++        tag = ancestor.tag
++        if not isinstance(tag, str):
++            continue
++        if tag.rsplit('}', 1)[-1].lower() in names:
++            return True
++    return False
++
+ 
+ def _remove_css_comments(style):
+     """Remove CSS /* ... */ comments in O(n) time using str.find()."""
+@@ -605,6 +635,7 @@
+         self._kill_elements(
+             doc, lambda el: _has_conditional_comment(el.text),
+             etree.Comment)
++        self._kill_elements(doc, _comment_escapes_raw_text, etree.Comment)
+ 
+     def _kill_elements(self, doc, condition, iterate=None):
+         bad = []

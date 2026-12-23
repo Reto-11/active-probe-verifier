@@ -1,0 +1,70 @@
+diff --git a/src/pycrdt/websocket/yroom.py b/src/pycrdt/websocket/yroom.py
+--- a/src/pycrdt/websocket/yroom.py
++++ b/src/pycrdt/websocket/yroom.py
+@@ -116,6 +116,7 @@
+         self._stopped = Event()
+         self._start_room_lock = Lock()
+         self._provider_stop_event = Event()
++        self._send_failures: dict[Channel, int] = {}
+ 
+     @property
+     def _start_lock(self) -> Lock:
+@@ -209,13 +210,8 @@
+                 if self.clients:
+                     message = create_update_message(update)
+                     for client in self.clients:
+-                        try:
+-                            self.log.debug(
+-                                "Sending Y update to client with endpoint: %s", client.path
+-                            )
+-                            self._task_group.start_soon(client.send, message)
+-                        except Exception as exception:
+-                            self._handle_exception(exception)
++                        self.log.debug("Sending Y update to client with endpoint: %s", client.path)
++                        self._task_group.start_soon(self._send_to_client, client, message)
+                 if self.ystore:
+                     try:
+                         self._task_group.start_soon(self.ystore.write, update)
+@@ -384,7 +380,7 @@
+                                     channel.path,
+                                     client.path,
+                                 )
+-                                tg.start_soon(client.send, message)
++                                tg.start_soon(self._send_to_client, client, message)
+                             # apply awareness update to the server's awareness
+                             self.awareness.apply_awareness_update(read_message(message[1:]), self)
+                     except Exception as exc:
+@@ -397,7 +393,8 @@
+             self._handle_exception(exception)
+         finally:
+             # remove this client
+-            self.clients.remove(channel)
++            self.clients.discard(channel)
++            self._send_failures.pop(channel, None)
+ 
+     def send_server_awareness(self, type: str, changes: tuple[dict[str, Any], Any]) -> None:
+         """
+@@ -435,3 +432,23 @@
+                 "Error while broadcasting awareness changes to client with endpoint: %s",
+                 client.path,
+             )
++
++    _MAX_CONSECUTIVE_SEND_FAILURES = 10
++
++    async def _send_to_client(self, client: Channel, message: bytes) -> None:
++        # a client that fails, e.g. because it disconnected, must not affect the other clients
++        try:
++            await client.send(message)
++        except Exception:
++            self.log.exception(
++                "Error while sending message to client with endpoint: %s", client.path
++            )
++            failures = self._send_failures.get(client, 0) + 1
++            self._send_failures[client] = failures
++            if failures >= self._MAX_CONSECUTIVE_SEND_FAILURES:
++                # the client is clearly dead, stop sending to it
++                self.log.warning("Dropping unresponsive client with endpoint: %s", client.path)
++                self.clients.discard(client)
++                self._send_failures.pop(client, None)
++        else:
++            self._send_failures.pop(client, None)

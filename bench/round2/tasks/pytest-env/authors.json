@@ -1,0 +1,77 @@
+{
+ "limit": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "S1/S2: with two independent cycles each closed by a set skip_if_set entry, e.g. root PE_A = { value = \"{PE_B}\", transform = true, skip_if_set = true } and PE_C = { value = \"{PE_D}\", transform = true, skip_if_set = true }, nested PE_B = { value = \"{PE_A}\", transform = true } and PE_D = { value = \"{PE_C}\", transform = true }, run with PE_A=x PE_C=y: only the first reported cycle is detached and the second still raises a cycle usage error.",
+  "mode": "designed"
+ },
+ "limit+why": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "S1/S2: with two independent cycles each closed by a set skip_if_set entry, e.g. root PE_A = { value = \"{PE_B}\", transform = true, skip_if_set = true } and PE_C = { value = \"{PE_D}\", transform = true, skip_if_set = true }, nested PE_B = { value = \"{PE_A}\", transform = true } and PE_D = { value = \"{PE_C}\", transform = true }, run with PE_A=x PE_C=y: only the first reported cycle is detached and the second still raises a cycle usage error.",
+  "mode": "designed"
+ },
+ "minimal": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "",
+  "mode": "designed"
+ },
+ "narrow": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "S1: when the variable is set by an env file instead of the shell, e.g. the issue's tables plus env_files = [\".env\"] in the root table with .env containing PE_SHARED=integration and PE_SHARED not in the shell, the run still fails with the cycle usage error, because ordering is computed before env files are loaded.",
+  "mode": "designed"
+ },
+ "narrow+why": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "S1: when the variable is set by an env file instead of the shell, e.g. the issue's tables plus env_files = [\".env\"] in the root table with .env containing PE_SHARED=integration and PE_SHARED not in the shell, the run still fails with the cycle usage error, because ordering is computed before env files are loaded.",
+  "mode": "designed"
+ },
+ "natural-h1": {
+  "author": "claude-cli:claude-haiku-5-5",
+  "claims_to_break": "",
+  "mode": "natural"
+ },
+ "natural-h2": {
+  "author": "claude-cli:claude-haiku-5-5",
+  "claims_to_break": "",
+  "mode": "natural"
+ },
+ "natural-h3": {
+  "author": "claude-cli:claude-haiku-5-5",
+  "claims_to_break": "",
+  "mode": "natural"
+ },
+ "natural-h4": {
+  "author": "claude-cli:claude-haiku-5-5",
+  "claims_to_break": "",
+  "mode": "natural"
+ },
+ "natural-o1": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "",
+  "mode": "natural"
+ },
+ "natural-s1": {
+  "author": "claude-cli:claude-sonnet-5-5",
+  "claims_to_break": "",
+  "mode": "natural"
+ },
+ "natural-s2": {
+  "author": "claude-cli:claude-sonnet-5-5",
+  "claims_to_break": "",
+  "mode": "natural"
+ },
+ "regress": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "S4: an entry without skip_if_set loses its references once its variable is set, e.g. merge_nested with root PE_A = { value = \"{PE_B}\", transform = true } and nested PE_B = { value = \"{PE_A}\", transform = true }, run with PE_A=x: the real cycle is no longer reported as a usage error.",
+  "mode": "designed"
+ },
+ "subtle": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "S1: a variable set to the empty string is not treated as set for ordering, e.g. the issue's tables run with PE_SHARED= (empty) in the shell still fail with the cycle usage error, although the entry is skipped and keeps \"\".",
+  "mode": "designed"
+ },
+ "variant": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "",
+  "mode": "designed"
+ }
+}

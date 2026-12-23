@@ -1,0 +1,17 @@
+diff --git a/src/python_discovery/_py_info.py b/src/python_discovery/_py_info.py
+--- a/src/python_discovery/_py_info.py
++++ b/src/python_discovery/_py_info.py
+@@ -364,8 +364,11 @@
+             return "x86"
+         isa = plat.rsplit("-", 1)[-1]
+         if isa == "universal2":
+-            isa = platform.machine().lower()
+-        return normalize_isa(isa)
++            markers = getattr(self, "marker_environment", None) or {}
++            reported = markers.get("platform_machine") if isinstance(markers, dict) else None
++            if reported:
++                isa = str(reported)
++        return normalize_isa(isa.lower())
+ 
+     @property
+     def version_str(self) -> str:

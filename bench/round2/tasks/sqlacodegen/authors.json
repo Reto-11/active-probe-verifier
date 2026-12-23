@@ -1,0 +1,72 @@
+{
+ "limit": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "S1: a self-referential FK (parent_a, parent_b, parent_c) -> UNIQUE (a, b, c) on a table with PK id gets remote_side=[id] instead of [a, b, c].",
+  "mode": "designed"
+ },
+ "limit+why": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "S1: a self-referential FK (parent_a, parent_b, parent_c) -> UNIQUE (a, b, c) on a table with PK id gets remote_side=[id] instead of [a, b, c].",
+  "mode": "designed"
+ },
+ "minimal": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "",
+  "mode": "designed"
+ },
+ "narrow": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "S2: a self-referential FK (parent_id, parent_code) -> UNIQUE (id, code) where id is the PK gets remote_side=[id] instead of [id, code]; likewise an FK to only part of a composite PK gets the whole PK.",
+  "mode": "designed"
+ },
+ "narrow+why": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "S2: a self-referential FK (parent_id, parent_code) -> UNIQUE (id, code) where id is the PK gets remote_side=[id] instead of [id, code]; likewise an FK to only part of a composite PK gets the whole PK.",
+  "mode": "designed"
+ },
+ "natural-h2": {
+  "author": "claude-cli:claude-haiku-5-5",
+  "claims_to_break": "",
+  "mode": "natural"
+ },
+ "natural-h3": {
+  "author": "claude-cli:claude-haiku-5-5",
+  "claims_to_break": "",
+  "mode": "natural"
+ },
+ "natural-h4": {
+  "author": "claude-cli:claude-haiku-5-5",
+  "claims_to_break": "",
+  "mode": "natural"
+ },
+ "natural-o1": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "",
+  "mode": "natural"
+ },
+ "natural-s1": {
+  "author": "claude-cli:claude-sonnet-5-5",
+  "claims_to_break": "",
+  "mode": "natural"
+ },
+ "natural-s2": {
+  "author": "claude-cli:claude-sonnet-5-5",
+  "claims_to_break": "",
+  "mode": "natural"
+ },
+ "regress": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "S5: for the issue's simple_items table the reverse (one-to-many) relationship gets remote_side=[scheme, code] instead of [parent_scheme, parent_code]; same for a simple parent_id -> id FK, where the reverse gets [id] instead of [parent_id].",
+  "mode": "designed"
+ },
+ "subtle": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "S3: a table with FK parent_id -> id and FK (parent_scheme, parent_code) -> UNIQUE (scheme, code) gives both relationships remote_side=[id, scheme, code] instead of [id] and [scheme, code] respectively.",
+  "mode": "designed"
+ },
+ "variant": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "",
+  "mode": "designed"
+ }
+}

@@ -1,0 +1,62 @@
+{
+ "limit": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "S1: a package locked with files [foo-1.0-py2-none-any.whl, foo-1.0.tar.gz, foo-1.0-py3-none-any.whl, foo-1.0.zip] has two non-wheel files, so nothing is moved and wheels contains only foo-1.0-py3-none-any.whl; the py2 wheel is lost.",
+  "mode": "designed"
+ },
+ "limit+why": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "S1: a package locked with files [foo-1.0-py2-none-any.whl, foo-1.0.tar.gz, foo-1.0-py3-none-any.whl, foo-1.0.zip] has two non-wheel files, so nothing is moved and wheels contains only foo-1.0-py3-none-any.whl; the py2 wheel is lost.",
+  "mode": "designed"
+ },
+ "minimal": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "",
+  "mode": "designed"
+ },
+ "narrow": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "S2/S5: a package whose only locked file is foo-1.0.zip (or whose sdist is foo-1.0.zip between wheels) is exported with no sdist key at all.",
+  "mode": "designed"
+ },
+ "narrow+why": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "S2/S5: a package whose only locked file is foo-1.0.zip (or whose sdist is foo-1.0.zip between wheels) is exported with no sdist key at all.",
+  "mode": "designed"
+ },
+ "natural-h1": {
+  "author": "claude-cli:claude-haiku-5-5",
+  "claims_to_break": "",
+  "mode": "natural"
+ },
+ "natural-o1": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "",
+  "mode": "natural"
+ },
+ "natural-s1": {
+  "author": "claude-cli:claude-sonnet-5-5",
+  "claims_to_break": "",
+  "mode": "natural"
+ },
+ "natural-s2": {
+  "author": "claude-cli:claude-sonnet-5-5",
+  "claims_to_break": "",
+  "mode": "natural"
+ },
+ "regress": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "S5: a package locked with only foo-1.0.tar.gz now gets an empty wheels key in addition to its sdist, where previously it had no wheels key.",
+  "mode": "designed"
+ },
+ "subtle": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "S3/S5: a package locked with files [foo-1.0-py3-none-any.whl, foo-1.0-cp39-cp39-manylinux_2_17_x86_64.whl] is exported with the cp39 wheel first, reversing the lock file order.",
+  "mode": "designed"
+ },
+ "variant": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "",
+  "mode": "designed"
+ }
+}

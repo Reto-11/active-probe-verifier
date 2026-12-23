@@ -1,0 +1,81 @@
+diff --git a/src/typeguard/_checkers.py b/src/typeguard/_checkers.py
+--- a/src/typeguard/_checkers.py
++++ b/src/typeguard/_checkers.py
+@@ -52,6 +52,11 @@
+     from typing import NoExtraItems
+ else:
+     from typing_extensions import NoExtraItems
++
++if sys.version_info >= (3, 13):
++    from typing import ReadOnly
++else:
++    from typing_extensions import ReadOnly
+ 
+ if sys.version_info >= (3, 11):
+     from typing import (
+@@ -247,6 +252,35 @@
+                     raise
+ 
+ 
++def strip_typed_dict_qualifiers(annotation: Any) -> tuple[Any, bool | None, bool]:
++    # Remove Required/NotRequired/ReadOnly (in any order, also within Annotated,
++    # whose metadata is preserved). Returns (type, required flag, readonly flag).
++    required: bool | None = None
++    readonly = False
++    metadata: tuple[Any, ...] = ()
++    while True:
++        origin = get_origin(annotation)
++        if origin is Annotated:
++            annotation, *extras = get_args(annotation)
++            metadata = (*extras, *metadata)
++        elif origin is NotRequired:
++            required = False
++            annotation = get_args(annotation)[0]
++        elif origin is Required:
++            required = True
++            annotation = get_args(annotation)[0]
++        elif origin is ReadOnly:
++            readonly = True
++            annotation = get_args(annotation)[0]
++        else:
++            break
++
++    if metadata:
++        annotation = Annotated[(annotation, *metadata)]
++
++    return annotation, required, readonly
++
++
+ def check_typed_dict(
+     value: Any,
+     origin_type: Any,
+@@ -268,6 +302,7 @@
+             )
+             raise TypeCheckError(f"has unexpected extra key(s): {keys_formatted}")
+ 
++        argtype, _, _ = strip_typed_dict_qualifiers(argtype)
+         for key in extra_keys:
+             argvalue = value[key]
+             try:
+@@ -282,12 +317,16 @@
+         if isinstance(annotation, ForwardRef):
+             annotation = evaluate_forwardref(annotation, memo)
+ 
+-        if get_origin(annotation) is NotRequired:
++        annotation, required, readonly = strip_typed_dict_qualifiers(annotation)
++        if required is None and readonly:
++            # Older typing.TypedDict implementations cannot see qualifiers behind
++            # ReadOnly, so decide from the class's total setting ourselves
++            required = origin_type.__total__
++
++        if required is True:
++            required_keys.add(key)
++        elif required is False:
+             required_keys.discard(key)
+-            annotation = get_args(annotation)[0]
+-        elif get_origin(annotation) is Required:
+-            required_keys.add(key)
+-            annotation = get_args(annotation)[0]
+ 
+         type_hints[key] = annotation
+ 

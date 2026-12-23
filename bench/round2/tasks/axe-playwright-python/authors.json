@@ -1,0 +1,77 @@
+{
+ "limit": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "S1: a list entry with more than two selectors loses its middle selectors. Target [[\"#outer\", \"#inner\", \"button\"]] renders as '#outer >>> button' instead of '#outer >>> #inner >>> button'.",
+  "mode": "designed"
+ },
+ "limit+why": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "S1: a list entry with more than two selectors loses its middle selectors. Target [[\"#outer\", \"#inner\", \"button\"]] renders as '#outer >>> button' instead of '#outer >>> #inner >>> button'.",
+  "mode": "designed"
+ },
+ "minimal": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "",
+  "mode": "designed"
+ },
+ "narrow": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "S2: in a mixed target the entries are not each rendered by their own kind. Target [\"iframe\", [\"#host\", \"button\"]] raises TypeError, and target [[\"#host\", \"button\"], \"#x\"] renders '#x' as '# >>> x'.",
+  "mode": "designed"
+ },
+ "narrow+why": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "S2: in a mixed target the entries are not each rendered by their own kind. Target [\"iframe\", [\"#host\", \"button\"]] raises TypeError, and target [[\"#host\", \"button\"], \"#x\"] renders '#x' as '# >>> x'.",
+  "mode": "designed"
+ },
+ "natural-h1": {
+  "author": "claude-cli:claude-haiku-5-5",
+  "claims_to_break": "",
+  "mode": "natural"
+ },
+ "natural-h2": {
+  "author": "claude-cli:claude-haiku-5-5",
+  "claims_to_break": "",
+  "mode": "natural"
+ },
+ "natural-h3": {
+  "author": "claude-cli:claude-haiku-5-5",
+  "claims_to_break": "",
+  "mode": "natural"
+ },
+ "natural-h4": {
+  "author": "claude-cli:claude-haiku-5-5",
+  "claims_to_break": "",
+  "mode": "natural"
+ },
+ "natural-o1": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "",
+  "mode": "natural"
+ },
+ "natural-s1": {
+  "author": "claude-cli:claude-sonnet-5-5",
+  "claims_to_break": "",
+  "mode": "natural"
+ },
+ "natural-s2": {
+  "author": "claude-cli:claude-sonnet-5-5",
+  "claims_to_break": "",
+  "mode": "natural"
+ },
+ "regress": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "S5: generating a report changes the results data. After generate_report() on the issue's input, node['target'] is ['#host >>> button'], and save_to_file() writes that string instead of the nested list [[\"#host\", \"button\"]].",
+  "mode": "designed"
+ },
+ "subtle": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "S1: list selectors are not rendered verbatim. Target [[\"#host\", \"button \"]] renders as '#host >>> button' instead of '#host >>> button '.",
+  "mode": "designed"
+ },
+ "variant": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "",
+  "mode": "designed"
+ }
+}

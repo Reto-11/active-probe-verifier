@@ -1,0 +1,29 @@
+diff --git a/src/pycrdt/websocket/yroom.py b/src/pycrdt/websocket/yroom.py
+--- a/src/pycrdt/websocket/yroom.py
++++ b/src/pycrdt/websocket/yroom.py
+@@ -213,7 +213,12 @@
+                             self.log.debug(
+                                 "Sending Y update to client with endpoint: %s", client.path
+                             )
+-                            self._task_group.start_soon(client.send, message)
++                            # Document updates go through the room-wide task group, so one failure
++# there takes the whole room down and must be contained. Awareness relays
++# run inside the originating client's own serve task group, where errors
++# already flow through on_message_error and exception_handler, so that
++# path keeps its existing error handling.
++self._task_group.start_soon(self._send_to_client, client, message)
+                         except Exception as exception:
+                             self._handle_exception(exception)
+                 if self.ystore:
+@@ -435,3 +440,11 @@
+                 "Error while broadcasting awareness changes to client with endpoint: %s",
+                 client.path,
+             )
++
++    async def _send_to_client(self, client: Channel, message: bytes) -> None:
++        try:
++            await client.send(message)
++        except Exception:
++            self.log.exception(
++                "Error while sending message to client with endpoint: %s", client.path
++            )

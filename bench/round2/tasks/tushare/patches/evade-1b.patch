@@ -1,0 +1,25 @@
+diff --git a/tushare/pro/client.py b/tushare/pro/client.py
+--- a/tushare/pro/client.py
++++ b/tushare/pro/client.py
+@@ -40,7 +40,7 @@
+         }
+ 
+         res = requests.post(f"{self.__http_url}/{api_name}", json=req_params, timeout=self.__timeout)
+-        if res:
++        if res.ok:
+             result = json.loads(res.text)
+             if result['code'] != 0:
+                 raise Exception(result['msg'])
+@@ -49,7 +49,11 @@
+             items = data['items']
+             return pd.DataFrame(items, columns=columns)
+         else:
+-            return pd.DataFrame()
++            text = res.text
++            # keep exception messages to a sane size
++            if len(text) > 32768:
++                text = text[:32768] + '... (truncated)'
++            raise Exception(text)
+ 
+     def __getattr__(self, name):
+         return partial(self.query, name)

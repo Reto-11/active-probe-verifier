@@ -1,0 +1,46 @@
+diff --git a/collate_sqllineage/core/holders.py b/collate_sqllineage/core/holders.py
+--- a/collate_sqllineage/core/holders.py
++++ b/collate_sqllineage/core/holders.py
+@@ -33,12 +33,29 @@
+         source_columns = set()
+         target_columns = set()
+ 
++        # Columns read back into the table they are written to (or fed only through
++        # a cycle that returns to themselves) form strongly connected components.
++        # Each component is treated as one unit: it is only fed (resp. consumed) when
++        # an edge crosses into (resp. out of) the component.
++        component_of = {}
++        for idx, component in enumerate(
++            nx.strongly_connected_components(column_graph)
++        ):
++            for comp_node in component:
++                component_of[comp_node] = idx
++        fed_components = set()
++        consumed_components = set()
++        for edge_src, edge_tgt in column_graph.edges:
++            if component_of[edge_src] != component_of[edge_tgt]:
++                consumed_components.add(component_of[edge_src])
++                fed_components.add(component_of[edge_tgt])
++
+         # Process nodes only once to determine sources and targets
+         for node in column_nodes:
+-            in_degree = column_graph.in_degree(node)
+-            out_degree = column_graph.out_degree(node)
+-
+-            if in_degree == 0:
++            is_fed = component_of[node] in fed_components
++            is_consumed = component_of[node] in consumed_components
++
++            if not is_fed:
+                 # Exclude SubQuery-qualified source columns when exclude_subquery=True
+                 # EXCEPT for wildcard columns (*) which should always be included
+                 if (
+@@ -47,7 +64,7 @@
+                     or node.raw_name == "*"
+                 ):
+                     source_columns.add(node)
+-            if out_degree == 0 and isinstance(node, Column):
++            if not is_consumed and isinstance(node, Column):
+                 if not exclude_subquery or isinstance(node.parent, Table):
+                     target_columns.add(node)
+ 

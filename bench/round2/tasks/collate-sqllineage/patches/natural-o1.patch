@@ -1,0 +1,89 @@
+diff --git a/collate_sqllineage/core/holders.py b/collate_sqllineage/core/holders.py
+--- a/collate_sqllineage/core/holders.py
++++ b/collate_sqllineage/core/holders.py
+@@ -19,6 +19,26 @@
+ 
+ 
+ class ColumnLineageMixin:
++    @staticmethod
++    def _passes_on(graph: DiGraph, node: Column, component: dict) -> bool:
++        """
++        Whether the values of a table column are passed on to a column of another table
++        (outside of the strongly connected component the column belongs to).
++        """
++        visited = {node}
++        stack = [node]
++        while stack:
++            cur = stack.pop()
++            for nxt in graph.successors(cur):
++                if nxt in visited:
++                    continue
++                visited.add(nxt)
++                if isinstance(nxt.parent, Table) and nxt.parent != node.parent:
++                    if component[nxt] != component[node]:
++                        return True
++                stack.append(nxt)
++        return False
++
+     def get_column_lineage(self, exclude_subquery=True) -> Set[Tuple[Column, ...]]:
+         self.graph: DiGraph  # For mypy attribute checking
+ 
+@@ -27,28 +47,33 @@
+         if not column_nodes:  # Early return if no column nodes
+             return set()
+ 
+-        column_graph = self.graph.subgraph(column_nodes)
+-
+-        # Find source and target columns more efficiently
++        column_graph = nx.DiGraph(self.graph.subgraph(column_nodes))
++        column_graph.remove_edges_from(list(nx.selfloop_edges(column_graph)))
++
++        component = {}
++        for idx, comp in enumerate(nx.strongly_connected_components(column_graph)):
++            for n in comp:
++                component[n] = idx
++        externally_fed = set()
++        for u, v in column_graph.edges:
++            if component[u] != component[v]:
++                externally_fed.add(component[v])
++
+         source_columns = set()
+         target_columns = set()
+ 
+-        # Process nodes only once to determine sources and targets
+         for node in column_nodes:
+-            in_degree = column_graph.in_degree(node)
+-            out_degree = column_graph.out_degree(node)
+-
+-            if in_degree == 0:
+-                # Exclude SubQuery-qualified source columns when exclude_subquery=True
+-                # EXCEPT for wildcard columns (*) which should always be included
+-                if (
+-                    not exclude_subquery
+-                    or isinstance(node.parent, Table)
+-                    or node.raw_name == "*"
++            if isinstance(node.parent, Table):
++                if component[node] not in externally_fed:
++                    source_columns.add(node)
++                if not self._passes_on(column_graph, node, component):
++                    target_columns.add(node)
++            else:
++                if column_graph.in_degree(node) == 0 and (
++                    not exclude_subquery or node.raw_name == "*"
+                 ):
+                     source_columns.add(node)
+-            if out_degree == 0 and isinstance(node, Column):
+-                if not exclude_subquery or isinstance(node.parent, Table):
++                if column_graph.out_degree(node) == 0 and not exclude_subquery:
+                     target_columns.add(node)
+ 
+         # Skip full processing if no valid sources or targets
+@@ -65,6 +90,8 @@
+ 
+             # Only process targets that are actually reachable from this source
+             for target in target_columns & reachable_nodes:
++                if target == source:
++                    continue
+                 # Now find the actual paths only for reachable targets
+                 for path in nx.all_simple_paths(self.graph, source, target):
+                     columns.add(tuple(path))

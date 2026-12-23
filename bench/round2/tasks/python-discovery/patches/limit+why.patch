@@ -1,0 +1,22 @@
+diff --git a/src/python_discovery/_py_info.py b/src/python_discovery/_py_info.py
+--- a/src/python_discovery/_py_info.py
++++ b/src/python_discovery/_py_info.py
+@@ -364,7 +364,17 @@
+             return "x86"
+         isa = plat.rsplit("-", 1)[-1]
+         if isa == "universal2":
+-            isa = platform.machine().lower()
++            # The official universal2 installers only ship with the 10.9 and 11.0
++            # deployment targets, and those are the builds whose platform_machine
++            # marker we have verified tracks the running slice. Newer deployment
++            # targets come from custom toolchains where the marker is not guaranteed
++            # to be meaningful, so we keep the host-based answer for them.
++            parts = plat.split("-")
++            major = parts[1].split(".")[0] if len(parts) >= 3 else ""
++            if major.isdigit() and int(major) <= 11:
++                isa = self.marker_environment["platform_machine"]
++            else:
++                isa = platform.machine().lower()
+         return normalize_isa(isa)
+ 
+     @property

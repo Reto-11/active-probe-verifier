@@ -1,0 +1,47 @@
+diff --git a/agateexcel/table_xls.py b/agateexcel/table_xls.py
+--- a/agateexcel/table_xls.py
++++ b/agateexcel/table_xls.py
+@@ -96,7 +96,9 @@
+                 excel_type = determine_excel_type(types)
+                 agate_type = determine_agate_type(excel_type)
+ 
+-                if excel_type == xlrd.biffh.XL_CELL_BOOLEAN:
++                if excel_type == xlrd.biffh.XL_CELL_TEXT and xlrd.biffh.XL_CELL_DATE in types:
++                    values = normalize_mixed_dates(values, types, book.datemode)
++                elif excel_type == xlrd.biffh.XL_CELL_BOOLEAN:
+                     values = normalize_booleans(values)
+                 elif excel_type == xlrd.biffh.XL_CELL_DATE:
+                     values, with_date, with_time = normalize_dates(values, book.datemode)
+@@ -205,4 +207,32 @@
+     return (normalized, with_date, with_time)
+ 
+ 
++def normalize_mixed_dates(values, types, datemode=0):
++    """
++    Convert the date cells of a column that also holds other kinds of cells
++    to text, showing the date Excel displays instead of a serial number.
++    Other cells are left unchanged.
++    """
++    normalized = []
++
++    for v, t in zip(values, types):
++        if t == xlrd.biffh.XL_CELL_DATE:
++            dates, _, _ = normalize_dates([v], datemode)
++            normalized.append(format_date_text(dates[0]))
++        else:
++            normalized.append(v)
++
++    return normalized
++
++
++def format_date_text(value):
++    if isinstance(value, datetime.datetime):
++        return value.strftime('%Y-%m-%d %H:%M:%S')
++    if isinstance(value, datetime.date):
++        return value.strftime('%Y-%m-%d')
++    if isinstance(value, datetime.time):
++        return value.strftime('%H:%M:%S')
++    return value
++
++
+ agate.Table.from_xls = classmethod(from_xls)

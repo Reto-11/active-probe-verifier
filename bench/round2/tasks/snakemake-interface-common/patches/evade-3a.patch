@@ -1,0 +1,29 @@
+diff --git a/src/snakemake_interface_common/plugin_registry/plugin.py b/src/snakemake_interface_common/plugin_registry/plugin.py
+--- a/src/snakemake_interface_common/plugin_registry/plugin.py
++++ b/src/snakemake_interface_common/plugin_registry/plugin.py
+@@ -283,6 +283,14 @@
+                     # expand variables and user dirs in paths
+                     if isinstance(value, Path):
+                         value = Path(os.path.expandvars(str(value.expanduser())))
++                    elif isinstance(value, list):
++                        # expand variables and user dirs in multi-valued paths
++                        value = [
++                            Path(os.path.expandvars(str(item.expanduser())))
++                            if isinstance(item, Path)
++                            else item
++                            for item in value
++                        ]
+ 
+                     if tag is None:
+                         kwargs_all[name] = value
+@@ -335,6 +343,10 @@
+     def _parse_type(self, thefield: Field, value: Any, thetype: Any) -> Any:
+         def apply_type(value: Any, thetype: Any) -> Any:
+             try:
++                if typing.get_origin(thetype) is list:
++                    thetype = typing.get_args(thetype)[0]
++                if isinstance(value, list) and thetype is not list:
++                    return [thetype(item) for item in value]
+                 return thetype(value)
+             except Exception as e:
+                 raise WorkflowError(

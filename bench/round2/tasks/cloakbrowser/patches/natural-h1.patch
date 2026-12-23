@@ -1,0 +1,38 @@
+diff --git a/cloakbrowser/download.py b/cloakbrowser/download.py
+--- a/cloakbrowser/download.py
++++ b/cloakbrowser/download.py
+@@ -961,17 +961,29 @@
+ 
+ 
+ def clear_cache() -> None:
+-    """Remove all cached binaries. Forces re-download on next launch."""
++    """Remove all cached browser builds. Forces re-download on next launch.
++
++    Only real directories directly inside the cache directory whose names
++    start with "chromium-" are removed. Everything else in the cache
++    directory, including the cache directory itself, is left untouched.
++    """
+     from .config import get_cache_dir
+ 
+     cache_dir = get_cache_dir()
+-    if cache_dir.exists():
++    if not cache_dir.is_dir():
++        return
++
++    for entry in list(cache_dir.iterdir()):
++        if not entry.name.startswith("chromium-"):
++            continue
++        if entry.is_symlink() or not entry.is_dir():
++            continue
+         try:
+-            shutil.rmtree(cache_dir)
++            shutil.rmtree(entry)
+         except OSError:
+-            logger.error("Failed to clear cache: %s", cache_dir)
++            logger.error("Failed to clear cache entry: %s", entry)
+             raise
+-        logger.info("Cache cleared: %s", cache_dir)
++        logger.info("Cache cleared: %s", entry)
+ 
+ 
+ def binary_info(

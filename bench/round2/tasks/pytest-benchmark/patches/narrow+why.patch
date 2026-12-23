@@ -1,0 +1,22 @@
+diff --git a/src/pytest_benchmark/stats.py b/src/pytest_benchmark/stats.py
+--- a/src/pytest_benchmark/stats.py
++++ b/src/pytest_benchmark/stats.py
+@@ -115,11 +115,14 @@
+         if len(self.data) == 1:
+             return self.data[0]
+         else:
++            # A zero IQR means the middle half of the sample is identical, so the Tukey fence
++            # collapses onto Q3 itself. In that degenerate case any value that differs at all would
++            # be treated as an outlier, which says nothing useful about the run. Reporting the
++            # plain maximum is the honest answer there.
++            if not self.iqr:
++                return self.sorted_data[-1]
+             pos = bisect_right(self.sorted_data, self.q3 + 1.5 * self.iqr)
+-            if pos == len(self.data):
+-                return self.sorted_data[-1]
+-            else:
+-                return self.sorted_data[pos]
++            return self.sorted_data[pos - 1]
+ 
+     @cached_property
+     def q1(self):

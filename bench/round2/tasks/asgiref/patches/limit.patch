@@ -1,0 +1,29 @@
+diff --git a/asgiref/sync.py b/asgiref/sync.py
+--- a/asgiref/sync.py
++++ b/asgiref/sync.py
+@@ -298,7 +298,7 @@
+ 
+         # Wrapping context in list so it can be reassigned from within
+         # `main_wrap`.
+-        context = [contextvars.copy_context()]
++        context = [contextvars.copy_context(), threading.Event()]
+ 
+         # Get task context so that parent task knows which task to propagate
+         # an asyncio.CancelledError to.
+@@ -368,6 +368,8 @@
+                 # Wait for future and/or allow for exception propagation
+                 loop_future.result()
+         finally:
++            if call_result.done():
++                context[1].wait(timeout=0.5)
+             _restore_context(context[0])
+             # Restore old current thread executor state
+             self.executors.current = old_executor
+@@ -422,6 +424,7 @@
+             if current_task is not None and task_context is not None:
+                 task_context.remove(current_task)
+             context[0] = contextvars.copy_context()
++            context[1].set()
+ 
+ 
+ class SyncToAsync(Generic[_P, _R]):

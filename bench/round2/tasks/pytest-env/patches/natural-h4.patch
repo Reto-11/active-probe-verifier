@@ -1,0 +1,41 @@
+diff --git a/src/pytest_env/plugin.py b/src/pytest_env/plugin.py
+--- a/src/pytest_env/plugin.py
++++ b/src/pytest_env/plugin.py
+@@ -109,7 +109,7 @@
+         raise pytest.UsageError(msg)
+     for nested in chains.pop():
+         config = config.merged(_load_toml_config(nested), nested.parent)
+-    return replace(config, entries=_in_dependency_order(config.entries))
++    return config
+ 
+ 
+ def _find_toml_config(early_config: pytest.Config) -> Path | None:
+@@ -275,8 +275,14 @@
+ 
+ def _in_dependency_order(entries: list[Entry]) -> list[Entry]:
+     # Merged tables lose any single file order, so each {VAR} template applies after the variables it names.
++    # A skip_if_set entry whose variable is already set keeps its value, so its template never counts.
++    skipped = {_env_key(entry.key) for entry in entries if entry.skip_if_set and entry.key in os.environ}
+     by_key = {_env_key(entry.key): entry for entry in entries}
+-    graph = {key: _template_names(entry) & by_key.keys() - {key} for key, entry in by_key.items()}
++    live = by_key.keys() - skipped
++    graph = {
++        key: set() if key in skipped else (_template_names(entry) & live) - {key}
++        for key, entry in by_key.items()
++    }
+     try:
+         return [by_key[key] for key in TopologicalSorter(graph).static_order()]
+     except CycleError as error:
+@@ -438,7 +444,11 @@
+     early_config: pytest.Config, toml: _TomlConfig | None, actions: list[tuple[str, str, str, str]] | None
+ ) -> None:
+     # TOML entries take precedence over INI ones.
+-    for entry in _ini_entries(early_config) if toml is None else toml.entries:
++    entries = _ini_entries(early_config) if toml is None else toml.entries
++    if toml is not None and toml.merge_nested:
++        # Ordering runs here, after env files are loaded, so skip_if_set sees every preset value.
++        entries = _in_dependency_order(entries)
++    for entry in entries:
+         if entry.skip_if_set and entry.key in os.environ:
+             if actions is not None:
+                 actions.append(("SKIP", entry.key, os.environ[entry.key], entry.source))

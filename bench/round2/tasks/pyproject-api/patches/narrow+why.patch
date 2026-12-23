@@ -1,0 +1,56 @@
+diff --git a/src/pyproject_api/_via_fresh_subprocess.py b/src/pyproject_api/_via_fresh_subprocess.py
+--- a/src/pyproject_api/_via_fresh_subprocess.py
++++ b/src/pyproject_api/_via_fresh_subprocess.py
+@@ -2,6 +2,12 @@
+ 
+ __lazy_modules__ = ["subprocess"]
+ 
++# The directory names a project declares in backend-path are the part it
++# controls, so that is where we look for the path-list separator.
++# When one shows up, the paths are passed literally through a bootstrap.
++# Ordinary layouts keep the PYTHONPATH route unchanged, so the vast
++# majority of projects see exactly the environment they always had.
++import json
+ import os
+ import sys
+ from contextlib import contextmanager
+@@ -16,6 +22,20 @@
+     from pathlib import Path
+ 
+     from packaging.requirements import Requirement
++
++
++_BOOTSTRAP: Final[str] = """\
++import sys
++if sys.path and sys.path[0] == "":
++    del sys.path[0]
++import json
++import os
++import runpy
++paths, script = json.loads(sys.argv[1]), sys.argv[2]
++sys.argv[:] = sys.argv[2:]
++sys.path[:0] = [os.path.dirname(script)] + [os.path.abspath(path) for path in paths]
++runpy.run_path(script, run_name="__main__")
++"""
+ 
+ 
+ class SubprocessFrontend(Frontend):
+@@ -48,11 +68,15 @@
+     @contextmanager
+     def _send_msg(self, cmd: str, result_file: Path, msg: str) -> Generator[SubprocessCmdStatus, None, None]:  # ruff:ignore[unused-method-argument]  # mirrors the Frontend._send_msg signature
+         env = os.environ.copy()
+-        if backend := os.pathsep.join(str(i) for i in self._backend_paths):
++        args = list(self.backend_args)
++        backend = [str(i) for i in self._backend_paths]
++        if any(os.pathsep in i.name for i in self._backend_paths):
++            args = ["-c", _BOOTSTRAP, json.dumps(backend), *args]
++        elif backend:
+             # backend-path goes first (PEP 517), but what the caller already put on PYTHONPATH must stay importable
+-            env["PYTHONPATH"] = os.pathsep.join(filter(None, (backend, env.get("PYTHONPATH"))))
++            env["PYTHONPATH"] = os.pathsep.join(filter(None, (*backend, env.get("PYTHONPATH"))))
+         process = Popen(  # ruff:ignore[subprocess-without-shell-equals-true]  # fixed argv, no shell
+-            args=[self.executable, *self.backend_args],
++            args=[self.executable, *args],
+             stdout=PIPE,
+             stderr=PIPE,
+             stdin=PIPE,

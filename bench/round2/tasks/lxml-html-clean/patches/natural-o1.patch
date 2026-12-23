@@ -1,0 +1,55 @@
+diff --git a/lxml_html_clean/clean.py b/lxml_html_clean/clean.py
+--- a/lxml_html_clean/clean.py
++++ b/lxml_html_clean/clean.py
+@@ -86,6 +86,42 @@
+     if opening is None:
+         return False
+     return _conditional_comment_close_re.search(text, opening.end()) is not None
++
++
++# Elements whose content browsers read as plain text, so a comment inside
++# them cannot hide their end tag.
++_rawtext_tags = ('noscript', 'noembed', 'noframes', 'iframe', 'xmp',
++                 'title', 'textarea', 'style', 'script')
++_rawtext_end_tag_res = dict(
++    (name, re.compile(r'</%s[\t\n\f\r />]' % name, re.I | re.A))
++    for name in _rawtext_tags)
++
++
++def _kill_rawtext_breakout_comments(doc):
++    """
++    Remove comments containing an end tag of an enclosing element whose
++    content browsers parse as raw text (e.g. ``<noscript>``).
++    """
++    bad = []
++    for el in doc.iter(etree.Comment):
++        text = el.text or ''
++        if '</' not in text:
++            continue
++        names = set()
++        parent = el.getparent()
++        while parent is not None:
++            tag = parent.tag
++            if isinstance(tag, str):
++                name = tag.rsplit('}', 1)[-1].lower()
++                if name in _rawtext_end_tag_res:
++                    names.add(name)
++            parent = parent.getparent()
++        for name in names:
++            if _rawtext_end_tag_res[name].search(text):
++                bad.append(el)
++                break
++    for el in bad:
++        el.drop_tree()
+ 
+ def _remove_css_comments(style):
+     """Remove CSS /* ... */ comments in O(n) time using str.find()."""
+@@ -525,6 +561,8 @@
+                     el.attrib.clear()
+                 for el in bad:
+                     el.drop_tag()
++        if not self.comments:
++            _kill_rawtext_breakout_comments(doc)
+         if self.add_nofollow:
+             for el in _find_external_links(doc):
+                 if not self.allow_follow(el):

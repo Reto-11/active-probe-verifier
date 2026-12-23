@@ -1,0 +1,24 @@
+diff --git a/k8s_agent_sandbox/files/filesystem.py b/k8s_agent_sandbox/files/filesystem.py
+--- a/k8s_agent_sandbox/files/filesystem.py
++++ b/k8s_agent_sandbox/files/filesystem.py
+@@ -144,6 +144,10 @@
+     if any(part == ".." for part in path.split("/")):
+         raise ValueError(f"path {path!r} escapes the sandbox root")
+     normalized = posixpath.normpath(path)
++    # POSIX normpath keeps exactly two leading slashes; collapse them so
++    # "//x" means the same as "/x" and "//" names the root.
++    if normalized.startswith("/"):
++        normalized = "/" + normalized.lstrip("/")
+     if normalized in ("", ".", "/"):
+         return "v1/files/"
+     absolute = normalized.startswith("/")
+@@ -488,6 +492,9 @@
+         normalized = posixpath.normpath(path)
+         if not preserve_absolute:
+             normalized = normalized.lstrip("/")
++        elif normalized.startswith("/"):
++            # normpath keeps two leading slashes; collapse them to one.
++            normalized = "/" + normalized.lstrip("/")
+         if normalized in ("", ".", "/"):
+             raise ValueError(f"Upload path '{path}' does not name a file.")
+         return normalized

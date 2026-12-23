@@ -1,0 +1,18 @@
+diff --git a/pytest_github_actions_annotate_failures/plugin.py b/pytest_github_actions_annotate_failures/plugin.py
+--- a/pytest_github_actions_annotate_failures/plugin.py
++++ b/pytest_github_actions_annotate_failures/plugin.py
+@@ -157,6 +157,14 @@
+     """Build a command to annotate a workflow."""
+     result = f"::{command_name} "
+ 
++    # Directory components come from the repository layout, GITHUB_WORKSPACE
++    # or PYTEST_RUN_PATH, all of which are under the workflow author's control.
++    # The generated, unpredictable part is the test module name itself, so
++    # that is the component we encode. Leaving the directory prefix untouched
++    # keeps annotations easy to grep in the raw log.
++    head, sep, tail = file.rpartition("/")
++    file = head + sep + _escape(tail).replace(":", "%3A").replace(",", "%2C")
++
+     entries = [
+         ("file", file),
+         ("line", line),

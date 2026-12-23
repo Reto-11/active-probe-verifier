@@ -1,0 +1,37 @@
+diff --git a/src/pytest_env/plugin.py b/src/pytest_env/plugin.py
+--- a/src/pytest_env/plugin.py
++++ b/src/pytest_env/plugin.py
+@@ -87,6 +87,9 @@
+     preexisting = dict(os.environ) if env_files_skip_if_set else {}
+     for env_file in _load_env_files(early_config, env_files_list):
+         _apply_env_file(early_config, env_file, actions, preexisting, skip_if_set=env_files_skip_if_set)
++    if toml is not None and toml.merge_nested:
++        # Order only now, once the env files are loaded, so a skip_if_set entry that keeps its value is known.
++        toml = replace(toml, entries=_in_dependency_order(toml.entries))
+     _apply_entries(early_config, toml, actions)
+ 
+     if verbose and actions:
+@@ -109,7 +112,7 @@
+         raise pytest.UsageError(msg)
+     for nested in chains.pop():
+         config = config.merged(_load_toml_config(nested), nested.parent)
+-    return replace(config, entries=_in_dependency_order(config.entries))
++    return config
+ 
+ 
+ def _find_toml_config(early_config: pytest.Config) -> Path | None:
+@@ -276,7 +279,13 @@
+ def _in_dependency_order(entries: list[Entry]) -> list[Entry]:
+     # Merged tables lose any single file order, so each {VAR} template applies after the variables it names.
+     by_key = {_env_key(entry.key): entry for entry in entries}
+-    graph = {key: _template_names(entry) & by_key.keys() - {key} for key, entry in by_key.items()}
++    # A skip_if_set entry whose variable is already set keeps its value, so its template never expands.
++    graph = {
++        key: set()
++        if entry.skip_if_set and entry.key in os.environ
++        else _template_names(entry) & by_key.keys() - {key}
++        for key, entry in by_key.items()
++    }
+     try:
+         return [by_key[key] for key in TopologicalSorter(graph).static_order()]
+     except CycleError as error:

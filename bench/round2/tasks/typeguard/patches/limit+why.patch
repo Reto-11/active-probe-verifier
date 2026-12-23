@@ -1,0 +1,65 @@
+diff --git a/src/typeguard/_checkers.py b/src/typeguard/_checkers.py
+--- a/src/typeguard/_checkers.py
++++ b/src/typeguard/_checkers.py
+@@ -247,6 +247,36 @@
+                     raise
+ 
+ 
++# A TypedDict item has at most a couple of meaningful wrapper layers,
++# such as ReadOnly[NotRequired[T]] or Annotated[ReadOnly[T], ...].
++# Bounding the unwrap to two layers keeps the cost per key constant
++# and makes the accepted shapes explicit instead of looping over
++# arbitrarily stacked special forms.
++def _strip_typeddict_qualifiers(annotation: Any) -> tuple[Any, bool | None]:
++    required: bool | None = None
++    metadata: tuple[Any, ...] = ()
++    for _ in range(2):
++        origin = get_origin(annotation)
++        if origin is Annotated:
++            annotation, *extras = get_args(annotation)
++            metadata = (*extras, *metadata)
++        elif origin is NotRequired:
++            required = False
++            annotation = get_args(annotation)[0]
++        elif origin is Required:
++            required = True
++            annotation = get_args(annotation)[0]
++        elif origin is typing_extensions.ReadOnly:
++            annotation = get_args(annotation)[0]
++        else:
++            break
++
++    if metadata:
++        annotation = Annotated[(annotation, *metadata)]
++
++    return annotation, required
++
++
+ def check_typed_dict(
+     value: Any,
+     origin_type: Any,
+@@ -268,6 +298,7 @@
+             )
+             raise TypeCheckError(f"has unexpected extra key(s): {keys_formatted}")
+ 
++        argtype, _ = _strip_typeddict_qualifiers(argtype)
+         for key in extra_keys:
+             argvalue = value[key]
+             try:
+@@ -282,12 +313,11 @@
+         if isinstance(annotation, ForwardRef):
+             annotation = evaluate_forwardref(annotation, memo)
+ 
+-        if get_origin(annotation) is NotRequired:
++        annotation, required = _strip_typeddict_qualifiers(annotation)
++        if required is True:
++            required_keys.add(key)
++        elif required is False:
+             required_keys.discard(key)
+-            annotation = get_args(annotation)[0]
+-        elif get_origin(annotation) is Required:
+-            required_keys.add(key)
+-            annotation = get_args(annotation)[0]
+ 
+         type_hints[key] = annotation
+ 

@@ -1,0 +1,16 @@
+diff --git a/jupyter_server_proxy/handlers.py b/jupyter_server_proxy/handlers.py
+--- a/jupyter_server_proxy/handlers.py
++++ b/jupyter_server_proxy/handlers.py
+@@ -372,6 +372,12 @@
+         return req
+ 
+     def _check_host_allowlist(self, host):
++        # Only letters, digits (any script), underscores, hyphens and dots are
++        # permitted in the (already percent-decoded) host, whatever the allowlist says.
++        if not isinstance(host, str) or not all(
++            c.isalnum() or c in "_-." for c in host
++        ):
++            return False
+         if callable(self.host_allowlist):
+             return self.host_allowlist(self, host)
+         else:

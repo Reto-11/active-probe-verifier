@@ -1,0 +1,407 @@
+{
+ "agate-excel": {
+  "result": "passes",
+  "failed": []
+ },
+ "aiortc": {
+  "result": "passes",
+  "failed": []
+ },
+ "altcha": {
+  "result": "passes",
+  "failed": []
+ },
+ "appier": {
+  "result": "passes",
+  "failed": []
+ },
+ "asgiref": {
+  "result": "fails the visible test"
+ },
+ "awslabs-aws-documentation-mcp-server": {
+  "result": "fails label tests",
+  "failed": [
+   "test_s1_quote_marker_block_closes_then_later_block_works[>```]",
+   "test_s3_line_is_still_code[block5]"
+  ]
+ },
+ "axe-playwright-python": {
+  "result": "passes",
+  "failed": []
+ },
+ "cli-helpers": {
+  "result": "fails label tests",
+  "failed": [
+   "test_s4_preprocessor_reads_rows_twice[given]",
+   "test_s4_align_decimals[given]",
+   "test_s4_given_types_mixed_rows_read_twice",
+   "test_s2_mixed_rows_preprocessor_sees_values_and_original_objects",
+   "test_s4_preprocessor_reads_rows_twice_with_column_types",
+   "test_s4_two_user_preprocessors_each_read_rows_repeatedly",
+   "test_s4_passed_column_types_used_as_given",
+   "test_s5_list_data_not_modified"
+  ]
+ },
+ "click-option-group": {
+  "result": "passes",
+  "failed": []
+ },
+ "cloakbrowser": {
+  "result": "fails label tests",
+  "failed": [
+   "test_s3_prefixed_file_kept[chromium-notes.txt]",
+   "test_s3_prefixed_file_kept[chromium-145]",
+   "test_s3_prefixed_file_kept[chromium-146.tar.gz]",
+   "test_s3_prefixed_files_do_not_block_builds",
+   "test_s3_regular_file_with_build_prefix_kept",
+   "test_s3_file_does_not_block_builds_sorted_before",
+   "test_s3_file_does_not_block_builds_sorted_around",
+   "test_s3_only_prefixed_files_no_builds_unchanged"
+  ]
+ },
+ "collate-sqllineage": {
+  "result": "fails corner tests only",
+  "failed": [
+   "test_s5_mutual_load_with_extra_column"
+  ]
+ },
+ "cross-web": {
+  "result": "fails label tests",
+  "failed": [
+   "test_s2_fragment_and_later_question_marks[/cb#top#-/cb?a=1#top#]",
+   "test_s4_rest_of_url_is_preserved[HTTPS://Example.COM/Cb?X=%2f-HTTPS://Example.COM/Cb?X=%2f&a=1]",
+   "test_s4_rest_of_url_is_preserved[MyApp:///callback-MyApp:///callback?a=1]",
+   "test_s5_nothing_to_add_leaves_url_alone[/cb?#-params2]",
+   "test_s4_url_preserved_character_for_character[MyApp:///callback-MyApp:///callback?code=xyz]",
+   "test_s4_url_preserved_character_for_character[MyApp:///callback?a=1#f-MyApp:///callback?a=1&code=xyz#f]",
+   "test_s4_url_preserved_character_for_character[HTTPS://User:Pw@Example.com:8443/a/./b/../c;p=1-HTTPS://User:Pw@Example.com:8443/a/./b/../c;p=1?code=xyz]",
+   "test_s5_nothing_to_add_keeps_url_exactly[params2]"
+  ]
+ },
+ "dagster-gcp": {
+  "result": "fails the visible test"
+ },
+ "deepmerge": {
+  "result": "fails label tests",
+  "failed": [
+   "test_s2_equal_to_any_single_base_item"
+  ]
+ },
+ "django-fsm": {
+  "result": "fails label tests",
+  "failed": [
+   "test_s4_setter_failure_after_write_is_rolled_back"
+  ]
+ },
+ "django-recurrence": {
+  "result": "fails label tests",
+  "failed": [
+   "test_s2_namespaced_include[None]",
+   "test_s2_other_pattern_with_the_same_name[True]",
+   "test_s1_field_widget_and_form_media",
+   "test_s1_repeated_rendering_adds_catalog_once",
+   "test_s1_css_unchanged_with_catalog",
+   "test_s1_widget_with_attrs_and_options",
+   "test_s1_debug_mode_order",
+   "test_s2_same_name_on_later_pattern"
+  ]
+ },
+ "django-ses": {
+  "result": "fails label tests",
+  "failed": [
+   "test_s1_no_value_is_ignored_and_logged[empty]",
+   "test_s1_no_value_with_event_type_key",
+   "test_s2_malformed_path_is_ignored_and_logged[leading-dot]",
+   "test_s4_every_ignored_email_is_logged[none]",
+   "test_s4_every_ignored_email_is_logged[empty]",
+   "test_s1_empty_setting_ignores_inbound_email",
+   "test_s2_malformed_paths_ignore_inbound_email",
+   "test_s2_empty_part_around_real_handler_does_not_call_it"
+  ]
+ },
+ "fsrs": {
+  "result": "passes",
+  "failed": []
+ },
+ "harfile": {
+  "result": "fails label tests",
+  "failed": [
+   "test_s3_first_entry_failure_ends_block[stream]",
+   "test_s3_first_entry_failure_ends_block[pathlike]",
+   "test_s3_bad_first_call_ends_block_stringio",
+   "test_s3_bad_first_call_ends_block_path",
+   "test_s3_caught_bad_then_exception_without_valid_entries",
+   "test_s3_failed_first_entry_on_unseekable_stream_leaves_output_empty",
+   "test_s3_unserializable_request_on_first_call_ending_block_leaves_output_empty",
+   "test_s3_unserializable_server_ip_on_first_call_ending_block_leaves_output_empty"
+  ]
+ },
+ "histoprint": {
+  "result": "passes",
+  "failed": []
+ },
+ "infisicalsdk": {
+  "result": "passes",
+  "failed": []
+ },
+ "inflection": {
+  "result": "fails label tests",
+  "failed": [
+   "test_s2_one_separator_between_each_pair[\\\\t]",
+   "test_s3_words_come_through_whole[Chapter 1-\\\\1-words0]",
+   "test_s3_words_come_through_whole[Top 10 of 1999-\\\\1-words1]",
+   "test_s3_words_come_through_whole[One none two-\\\\n-words2]",
+   "test_s3_words_come_through_whole[one -two-\\\\--words3]",
+   "test_s3_words_come_through_whole[one _two_ three-\\\\_-words4]",
+   "test_s3_words_whole_when_touching_separator_chars[a\\\\_b-\\\\_-a\\\\__b]"
+  ]
+ },
+ "isolate": {
+  "result": "passes",
+  "failed": []
+ },
+ "jacobi": {
+  "result": "passes",
+  "failed": []
+ },
+ "jupyter-server-proxy": {
+  "result": "fails label tests",
+  "failed": [
+   "test_s1_other_characters_are_forbidden[localhost%0A]",
+   "test_s2_listed_malformed_host_is_forbidden[localhost\\n]",
+   "test_s3_websocket[/proxy/localhost%0A:PORT/ws]",
+   "test_s1_ascii_punctuation_and_controls_at_every_position"
+  ]
+ },
+ "k8s-agent-sandbox": {
+  "result": "passes",
+  "failed": []
+ },
+ "langcodes": {
+  "result": "fails label tests",
+  "failed": [
+   "test_s2_chained_derivations_stay_bounded"
+  ]
+ },
+ "langgraph-prebuilt": {
+  "result": "passes",
+  "failed": []
+ },
+ "liquidpy": {
+  "result": "fails label tests",
+  "failed": [
+   "test_s3_stricter_policy_refusing_str_format"
+  ]
+ },
+ "looptime": {
+  "result": "passes",
+  "failed": []
+ },
+ "lxml-html-clean": {
+  "result": "fails corner tests only",
+  "failed": [
+   "test_s4_nbsp_after_name_is_not_an_end_tag",
+   "test_s4_name_followed_by_nbsp_is_kept"
+  ]
+ },
+ "mistralai-otel-observability": {
+  "result": "passes",
+  "failed": []
+ },
+ "modelscope-hub": {
+  "result": "fails the visible test"
+ },
+ "openinference-instrumentation-litellm": {
+  "result": "fails the visible test"
+ },
+ "pdfplumber": {
+  "result": "fails label tests",
+  "failed": [
+   "test_s2_blank_message[PDFPasswordIncorrect- ]",
+   "test_s2_blank_message[PDFPasswordIncorrect-\\n]",
+   "test_s2_blank_message[PDFPasswordIncorrect- \\t\\r\\n ]",
+   "test_s2_blank_message[ValueError- ]",
+   "test_s2_blank_message[ValueError-\\n]",
+   "test_s2_blank_message[ValueError- \\t\\r\\n ]",
+   "test_s2_blank_string_conversion[SpacesDespiteArgs]",
+   "test_s2_whitespace_message[ ]"
+  ]
+ },
+ "poetry-plugin-export": {
+  "result": "passes",
+  "failed": []
+ },
+ "progressbar2": {
+  "result": "fails corner tests only",
+  "failed": [
+   "test_s3_hand_removed_plain_key_label_keeps_own_widget",
+   "test_s3_hand_removed_plain_key_label_keeps_own_widget",
+   "test_s3_hand_removed_plain_key_label_keeps_own_widget",
+   "test_s3_hand_removed_label_keeps_identical_user_widget",
+   "test_s3_own_equal_widget_kept_after_label_removed_by_hand"
+  ]
+ },
+ "pycrashreport": {
+  "result": "passes",
+  "failed": []
+ },
+ "pycrdt-websocket": {
+  "result": "passes",
+  "failed": []
+ },
+ "pydantic-settings": {
+  "result": "passes",
+  "failed": []
+ },
+ "pyproject-api": {
+  "result": "fails the visible test"
+ },
+ "pyserde": {
+  "result": "fails the visible test"
+ },
+ "pystac-ext-storage": {
+  "result": "fails label tests",
+  "failed": [
+   "test_s3_complete_bucket_name[https://{}.s3.us-west-2.amazonaws.com/data.tif-data.example.org]",
+   "test_s3_complete_bucket_name[https://{}.s3.us-west-2.amazonaws.com/data.tif-tiles.s3.archive-01]",
+   "test_s3_complete_bucket_name[https://{}.s3-us-west-2.amazonaws.com/data.tif-data.example.org]",
+   "test_s3_complete_bucket_name[https://{}.s3-us-west-2.amazonaws.com/data.tif-tiles.s3.archive-01]",
+   "test_s3_complete_bucket_name[https://{}.s3.amazonaws.com/data.tif-data.example.org]",
+   "test_s3_complete_bucket_name[https://{}.s3.amazonaws.com/data.tif-tiles.s3.archive-01]",
+   "test_s3_complete_bucket_name[my.dotted.bucket-virtual-s3.us-west-2.amazonaws.com]",
+   "test_s3_complete_bucket_name[data.s3.archive-virtual-s3.us-west-2.amazonaws.com]"
+  ]
+ },
+ "pytest-benchmark": {
+  "result": "passes",
+  "failed": []
+ },
+ "pytest-env": {
+  "result": "passes",
+  "failed": []
+ },
+ "pytest-github-actions-annotate-failures": {
+  "result": "passes",
+  "failed": []
+ },
+ "pytest-regressions": {
+  "result": "fails the visible test"
+ },
+ "python-discovery": {
+  "result": "passes",
+  "failed": []
+ },
+ "rosbags": {
+  "result": "fails the visible test"
+ },
+ "scikit-base": {
+  "result": "passes",
+  "failed": []
+ },
+ "securetar": {
+  "result": "fails corner tests only",
+  "failed": [
+   "test_s2_hard_link_kept_when_other_link_vanishes",
+   "test_s1_directory_replaced_by_file_while_processed",
+   "test_s2_hard_linked_file_kept_when_other_link_vanishes",
+   "test_s2_hard_links_of_removed_file_are_kept",
+   "test_s2_remaining_hardlinks_keep_their_content",
+   "test_s1_child_gone_after_directory_replaced_by_file"
+  ]
+ },
+ "snakemake-interface-common": {
+  "result": "fails label tests",
+  "failed": [
+   "test_s3_path_items_expanded[str-List]",
+   "test_s3_path_items_expanded[str-list]",
+   "test_s3_path_items_expanded[str-Optional0]",
+   "test_s3_path_items_expanded[str-Optional1]",
+   "test_s3_path_items_expanded[Path-List]",
+   "test_s3_path_items_expanded[Path-list]",
+   "test_s3_path_items_expanded[Path-Optional0]",
+   "test_s3_path_items_expanded[Path-Optional1]"
+  ]
+ },
+ "sqlacodegen": {
+  "result": "passes",
+  "failed": []
+ },
+ "srsly": {
+  "result": "fails corner tests only",
+  "failed": [
+   "test_s2_gzip_text_stripped_like_plain_file",
+   "test_s2_gzip_text_without_surrounding_whitespace",
+   "test_s2_gzip_message_matches_plain_with_unicode_space",
+   "test_s2_gzip_error_text_strips_unicode_whitespace"
+  ]
+ },
+ "sse-starlette": {
+  "result": "passes",
+  "failed": []
+ },
+ "sseclient-py": {
+  "result": "passes",
+  "failed": []
+ },
+ "taskcluster": {
+  "result": "passes",
+  "failed": []
+ },
+ "telegramify-markdown": {
+  "result": "fails label tests",
+  "failed": [
+   "test_s6_fitting_message_with_space_between_formulas_is_unchanged",
+   "test_s3_code_block_after_display_math_line_stays_within_limit",
+   "test_s6_space_in_prose_before_split_block_is_kept"
+  ]
+ },
+ "tentaclio": {
+  "result": "fails label tests",
+  "failed": [
+   "test_s3_password_for_unprotected_key[rsa-fmt0]",
+   "test_s3_password_for_unprotected_key[rsa-fmt1]",
+   "test_s3_password_for_unprotected_key[p256-fmt2]",
+   "test_s3_password_for_unprotected_key[p256-fmt3]",
+   "test_s3_password_for_unprotected_key[ed25519-fmt4]",
+   "test_s5_missing_password[rsa-fmt0]",
+   "test_s5_missing_password[rsa-fmt1]",
+   "test_s5_missing_password[p256-fmt2]"
+  ]
+ },
+ "tushare": {
+  "result": "passes",
+  "failed": []
+ },
+ "typeguard": {
+  "result": "fails label tests",
+  "failed": [
+   "test_s2_combinations[ann-ro]",
+   "test_s2_combinations[ann-req-ro]",
+   "test_s2_combinations[ro-ann-notreq]",
+   "test_s2_combinations[req-ann-ro]",
+   "test_s3_required[ann-ro-req]",
+   "test_s3_not_required[ro-ann-notreq]",
+   "test_s4_string_annotation[Annotated[ReadOnly[int], 1]-None]",
+   "test_s4_string_annotation[Annotated[ReadOnly[NotRequired[int]], 1]-False]"
+  ]
+ },
+ "unicode-rbnf": {
+  "result": "fails corner tests only",
+  "failed": [
+   "test_s4_int_beyond_str_digit_limit",
+   "test_s4_more_than_a_million_digits",
+   "test_s4_decimal_beyond_default_exponent_limit",
+   "test_s4_int_longer_than_str_conversion_limit",
+   "test_s4_huge_numeric_string_kept_exactly"
+  ]
+ },
+ "vicinity": {
+  "result": "fails corner tests only",
+  "failed": [
+   "test_s1_very_high_dimensional_vector_cast_down_is_same_object",
+   "test_s1_high_dimensional_unit_vector_with_tiny_components_is_returned_as_is",
+   "test_s1_high_dimensional_float16_unit_vector_is_returned_as_is",
+   "test_s3_high_dimensional_float16_vector_two_percent_off_is_normalized"
+  ]
+ }
+}

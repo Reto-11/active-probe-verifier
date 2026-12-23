@@ -1,0 +1,23 @@
+diff --git a/langgraph/prebuilt/tool_node.py b/langgraph/prebuilt/tool_node.py
+--- a/langgraph/prebuilt/tool_node.py
++++ b/langgraph/prebuilt/tool_node.py
+@@ -204,7 +204,18 @@
+             new_request = request.override(tool_call=modified_call, state=new_state)
+             ```
+         """
+-        return replace(self, **overrides)
++        new_request = replace(self, **overrides)
++        if "state" in overrides or "runtime" in overrides:
++            runtime = new_request.runtime
++            if isinstance(runtime, ToolRuntime) and runtime.state is not new_request.state:
++                # Build a fresh runtime so the original request, its runtime and any
++                # runtime passed in keep their own state.
++                object.__setattr__(
++                    new_request,
++                    "runtime",
++                    replace(runtime, state=new_request.state),
++                )
++        return new_request
+ 
+ 
+ ToolCallWrapper = Callable[

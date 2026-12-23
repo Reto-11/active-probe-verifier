@@ -1,0 +1,189 @@
+diff --git a/src/pytest_regressions/_artifacts.py b/src/pytest_regressions/_artifacts.py
+--- a/src/pytest_regressions/_artifacts.py
++++ b/src/pytest_regressions/_artifacts.py
+@@ -9,6 +9,7 @@
+ import hashlib
+ import json
+ import os
++import posixpath
+ import shutil
+ import zipfile
+ from collections.abc import Callable
+@@ -57,6 +58,7 @@
+         self._rootdir = rootdir
+         self._index = directory / f"index-{worker}.json"
+         self._entries: list[_IndexEntry] = []
++        self._previous = self._stat_indexes()
+ 
+     def record(
+         self, nodeid: str, reference: Path, expected: Path | None, obtained: Path
+@@ -101,13 +103,28 @@
+ 
+     def saved_any(self) -> bool:
+         """
+-        Whether any process of this session saved artifacts.
++        Whether this session saved artifacts, that is, wrote an index since it started.
+ 
+         Looks for indexes on disk rather than at this recorder's entries, as with xdist
+-        the failures are recorded by the workers. Any index found was written by this
+-        session, since the ones from previous sessions are deleted when it starts.
+-        """
+-        return any(self.directory.glob(_INDEX_PATTERN))
++        the failures are recorded by the workers. Indexes that were there when the
++        session started, and that it did not replace, do not count.
++        """
++        current = self._stat_indexes()
++        return any(self._previous.get(name) != stat for name, stat in current.items())
++
++    def _stat_indexes(self) -> dict[str, tuple[int, int, int]]:
++        """
++        The identity of each index in the artifacts directory: a write replaces the file
++        with a new one, so its inode changes even when the size and time do not.
++        """
++        stats: dict[str, tuple[int, int, int]] = {}
++        for index in self.directory.glob(_INDEX_PATTERN):
++            try:
++                status = index.stat()
++            except FileNotFoundError:
++                continue
++            stats[index.name] = (status.st_ino, status.st_mtime_ns, status.st_size)
++        return stats
+ 
+     def _save_artifact(self, source: Path, destination: Path) -> str:
+         """
+@@ -126,22 +143,15 @@
+     """
+     Set up the recording of failed checks if `--regression-artifacts` was given.
+ 
+-    Indexes left by a previous session are deleted, so `--regen-from` does not apply
+-    them too. Only the controller deletes them (or the single process without xdist):
+-    this runs in `pytest_configure`, before xdist starts the workers, so it never
+-    deletes a worker's index.
++    Indexes of earlier sessions are left alone: a session that saves nothing changes
++    nothing, and one that saves artifacts only replaces the index with its own name.
+     """
+     directory = config.getoption("regression_artifacts")
+     if directory is None:
+         return
+     directory = config.invocation_params.dir / directory
+     workerinput = getattr(config, "workerinput", None)
+-    if workerinput is None:
+-        for index in directory.glob(_INDEX_PATTERN):
+-            index.unlink()
+-        worker = "main"
+-    else:
+-        worker = workerinput["workerid"]
++    worker = "main" if workerinput is None else workerinput["workerid"]
+     config.stash[_RECORDER_KEY] = ArtifactsRecorder(
+         directory, config.rootpath.resolve(), worker
+     )
+@@ -207,23 +217,28 @@
+     @classmethod
+     def from_dir_or_zip(cls, source: Path) -> Sequence[Self]:
+         """
+-        Read the indexes at the root of `source`, a directory or a zip file (see
++        Read every index in `source`, a directory or a zip file (see
+         `_get_zip_index_members` for the latter).
+         """
+         candidates: list[Self] = []
+         found = False
+         if source.is_dir():
+             root = source.resolve()
+-
+-            def read_file(name: str) -> bytes:
+-                # The index may come from an untrusted CI run, e.g. of a pull request.
+-                path = (root / name).resolve()
+-                if not path.is_relative_to(root):
+-                    raise ValueError(f"path outside the artifacts: {name}")
+-                return path.read_bytes()
+-
+-            for index in sorted(source.glob(_INDEX_PATTERN)):
++            for index in sorted(root.rglob(_INDEX_PATTERN)):
++                relative = PurePosixPath(index.relative_to(root).as_posix())
++                if not index.is_file() or not _is_index(relative):
++                    continue
+                 found = True
++
++                def read_file(
++                    name: str, base: PurePosixPath = relative.parent
++                ) -> bytes:
++                    # The index may come from an untrusted CI run, e.g. of a pull request.
++                    path = (root / base / name).resolve()
++                    if not path.is_relative_to(root):
++                        raise ValueError(f"path outside the artifacts: {name}")
++                    return path.read_bytes()
++
+                 candidates += cls.from_index(index.read_bytes(), read_file, str(index))
+         elif zipfile.is_zipfile(source):
+             with zipfile.ZipFile(source) as archive:
+@@ -233,7 +248,10 @@
+                     def read_member(
+                         name: str, base: PurePosixPath = member.parent
+                     ) -> bytes:
+-                        return archive.read(str(base / name))
++                        path = posixpath.normpath(str(base / name))
++                        if path == ".." or path.startswith(("../", "/")):
++                            raise ValueError(f"path outside the artifacts: {name}")
++                        return archive.read(path)
+ 
+                     candidates += cls.from_index(
+                         archive.read(str(member)), read_member, f"{source}:{member}"
+@@ -249,28 +267,40 @@
+         return candidates
+ 
+ 
++def _is_index(relative: PurePosixPath) -> bool:
++    """
++    Whether `relative`, a path inside the source, names an index. The saved copies of
++    references are kept in `expected` and `obtained` folders, so they are not indexes,
++    whatever they are called.
++    """
++    if not fnmatch.fnmatch(relative.name, _INDEX_PATTERN):
++        return False
++    return len(relative.parts) < 2 or relative.parts[-2] not in (
++        "expected",
++        "obtained",
++    )
++
++
+ def _get_zip_index_members(archive: zipfile.ZipFile) -> Sequence[PurePosixPath]:
+     """
+-    Return the indexes at the root of the zip or, if there are none, inside its single
+-    top-level folder (as when the artifacts folder itself was zipped).
+-
+-    Indexes are never looked for any deeper, where copies of references named like an
+-    index could be mistaken for one.
+-    """
+-    members = [PurePosixPath(name) for name in archive.namelist()]
+-    folders = [PurePosixPath(".")]
++    Return the indexes anywhere in the zip. If it holds a single top-level folder, that
++    is the artifacts folder itself (as when it was zipped), and paths are relative to it.
++    """
++    members = [
++        PurePosixPath(name) for name in archive.namelist() if not name.endswith("/")
++    ]
+     top_level = {member.parts[0] for member in members}
+-    if len(top_level) == 1:
+-        folders.append(PurePosixPath(*top_level))
+-    for folder in folders:
+-        indexes = sorted(
+-            member
+-            for member in members
+-            if member.parent == folder and fnmatch.fnmatch(member.name, _INDEX_PATTERN)
++    prefix = PurePosixPath(".")
++    if len(top_level) == 1 and all(len(member.parts) > 1 for member in members):
++        prefix = PurePosixPath(*top_level)
++    indexes = []
++    for member in members:
++        relative = (
++            member if prefix == PurePosixPath(".") else member.relative_to(prefix)
+         )
+-        if indexes:
+-            return indexes
+-    return []
++        if _is_index(relative):
++            indexes.append(member)
++    return sorted(indexes)
+ 
+ 
+ def regen_from(config: pytest.Config, sources: Sequence[Path]) -> int:

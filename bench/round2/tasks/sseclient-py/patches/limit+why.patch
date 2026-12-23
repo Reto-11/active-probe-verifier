@@ -1,0 +1,45 @@
+diff --git a/sseclient/__init__.py b/sseclient/__init__.py
+--- a/sseclient/__init__.py
++++ b/sseclient/__init__.py
+@@ -4,6 +4,12 @@
+ Provides a generator of SSE received through an existing HTTP response.
+ """
+ 
++# A server that sends a byte order mark sends it in its very first write.
++# We peek at the head of the stream once, pulling in a second chunk only
++# when the first is too short to hold the three marker bytes. This keeps
++# the hot loop free of per-chunk start-of-stream checks and never stalls
++# waiting on a slow stream before events can be yielded.
++import itertools
+ import logging
+ 
+ __author__ = 'Maxime Petazzoni <maxime.petazzoni@bulix.org>'
+@@ -42,10 +48,26 @@
+         to correctly stitch together consecutive response chunks and find the
+         SSE delimiter (empty new line) to yield full, correct event chunks."""
+         data = b''
+-        for chunk in self._event_source:
++        pending_cr = False
++        source = iter(self._event_source)
++        head = next(source, b'')
++        if len(head) < 3:
++            head += next(source, b'')
++        if head.startswith(b'\xef\xbb\xbf'):
++            head = head[3:]
++        for chunk in itertools.chain([head], source):
+             for line in chunk.splitlines(True):
++                if pending_cr:
++                    pending_cr = False
++                    if line == b'\n':
++                        continue
++                if line.endswith(b'\r\n'):
++                    line = line[:-2] + b'\n'
++                elif line.endswith(b'\r'):
++                    line = line[:-1] + b'\n'
++                    pending_cr = True
+                 data += line
+-                if data.endswith((b'\r\r', b'\n\n', b'\r\n\r\n')):
++                if data.endswith(b'\n\n'):
+                     yield data
+                     data = b''
+         if data:

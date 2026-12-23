@@ -1,0 +1,23 @@
+diff --git a/src/cross_web/response.py b/src/cross_web/response.py
+--- a/src/cross_web/response.py
++++ b/src/cross_web/response.py
+@@ -43,8 +43,17 @@
+     ) -> Self:
+         headers = headers or {}
+ 
+-        if query_params:
+-            url = url + "?" + urlencode(query_params)
++        pairs: list[tuple[str, str]] = []
++        for name, value in (query_params or {}).items():
++            values = value if isinstance(value, list) else [value]
++            pairs.extend((name, item) for item in values)
++
++        if pairs:
++            base, hash_sign, fragment = url.partition("#")
++            path, _, query = base.partition("?")
++            added = urlencode(pairs)
++            combined = f"{query}&{added}" if query else added
++            url = f"{path}?{combined}{hash_sign}{fragment}"
+ 
+         return cls(
+             status_code=302,

@@ -1,0 +1,70 @@
+diff --git a/agateexcel/table_xls.py b/agateexcel/table_xls.py
+--- a/agateexcel/table_xls.py
++++ b/agateexcel/table_xls.py
+@@ -85,6 +85,7 @@
+ 
+             columns = []
+             column_types = []
++            mixed_date_columns = set()
+ 
+             for i in range(sheet.ncols):
+                 if row_limit is None:
+@@ -104,6 +105,9 @@
+                         agate_type = agate.TimeDelta()
+                     if not with_time:
+                         agate_type = agate.Date()
++                elif xlrd.biffh.XL_CELL_DATE in types:
++                    values = normalize_mixed_dates(values, types, book.datemode)
++                    mixed_date_columns.add(i)
+ 
+                 if header:
+                     name = str(sheet.cell_value(skip_lines, i)) or None
+@@ -126,6 +130,11 @@
+             if 'column_types' in kwargs:
+                 column_types = kwargs['column_types']
+                 del kwargs['column_types']
++
++            for i in mixed_date_columns:
++                if isinstance(column_types[i], agate.Text):
++                    for row in rows:
++                        row[i] = format_mixed_date(row[i])
+ 
+             tables[sheet.name] = agate.Table(rows, column_names, column_types, **kwargs)
+ 
+@@ -171,6 +180,36 @@
+             normalized.append(bool(value))
+ 
+     return normalized
++
++
++def normalize_mixed_dates(values, types, datemode=0):
++    """
++    Convert the date cells of a column that also holds other kinds of cells.
++    All other cells are left untouched.
++    """
++    normalized = []
++
++    for value, cell_type in zip(values, types):
++        if cell_type == xlrd.biffh.XL_CELL_DATE:
++            normalized.append(normalize_dates([value], datemode)[0][0])
++        else:
++            normalized.append(value)
++
++    return normalized
++
++
++def format_mixed_date(value):
++    """
++    Format a date, datetime or time value as text for a text column.
++    Other values are returned unchanged.
++    """
++    if isinstance(value, datetime.datetime):
++        return value.strftime('%Y-%m-%d %H:%M:%S')
++    if isinstance(value, datetime.date):
++        return value.strftime('%Y-%m-%d')
++    if isinstance(value, datetime.time):
++        return value.strftime('%H:%M:%S')
++    return value
+ 
+ 
+ def normalize_dates(values, datemode=0):

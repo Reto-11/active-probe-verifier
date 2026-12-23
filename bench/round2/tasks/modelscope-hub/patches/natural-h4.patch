@@ -1,0 +1,106 @@
+diff --git a/src/modelscope_hub/_download.py b/src/modelscope_hub/_download.py
+--- a/src/modelscope_hub/_download.py
++++ b/src/modelscope_hub/_download.py
+@@ -653,6 +653,7 @@
+         # None defers to MODELSCOPE_DOWNLOAD_TOTAL_TIMEOUT; 0 or less means no limit.
+         self._total_timeout = total_timeout
+         self._cached_region: str | None = None
++        self._region_lookup_failures = 0
+         self._region_lock = threading.Lock()
+         # Cache only confirmed OSS-internal resolutions. A repository can contain
+         # Git metadata and LFS objects behind different download routes, so cache
+@@ -673,45 +674,66 @@
+         return append_user_agent(self._user_agent, user_agent)
+ 
+     def _detect_region(self) -> str:
+-        """Probe the region only once per DownloadManager instance."""
++        """Resolve the region; a completed lookup is final, a failed one is retried."""
+         with self._region_lock:
+-            if self._cached_region is None:
+-                self._cached_region = ""
+-                self._cached_region = self._detect_region_uncached()
+-            return self._cached_region
+-
+-    def _detect_region_uncached(self) -> str:
++            if self._cached_region is not None:
++                return self._cached_region
++            if self._region_lookup_failures >= 2:
++                return ""
++            region_id, completed = self._detect_region_uncached()
++            if completed:
++                self._cached_region = region_id
++            else:
++                self._region_lookup_failures += 1
++            return region_id
++
++    def _detect_region_uncached(self) -> tuple[str, bool]:
++        """Return (region, completed). completed is False when a step got no answer or a 5xx."""
+         endpoint = self._client.endpoint
+         internal_url = f"{endpoint}/api/v1/repos/internalAccelerationInfo"
+-
+-        def _get(url: str, timeout: float):
++        # Each step must answer within half a second; one lookup runs at most two steps.
++        step_timeout = 0.5
++        failed = object()
++
++        def _get(url: str):
++            # Returns the response on success, None when the endpoint answered without
++            # usable content (4xx), or `failed` when there was no answer or a 5xx.
+             try:
+-                with _DownloadControl(total_timeout=timeout) as probe:
++                with _DownloadControl(total_timeout=step_timeout) as probe:
+                     with self._client.read_context(probe):
+-                        resp = self._client._read_session.get(url, stream=True, timeout=timeout)
++                        resp = self._client._read_session.get(url, stream=True, timeout=step_timeout)
+                         probe.track(resp)
+                         with probe.response(resp):
+-                            resp.raise_for_status()
++                            if resp.status_code >= 500:
++                                return failed
++                            if resp.status_code >= 400:
++                                return None
+                             resp._content = b"".join(probe.chunks(resp, 8192))
+                             resp._content_consumed = True
+                         return resp
+             except (requests.exceptions.RequestException, _DownloadDeadlineError):
+-                return None
+-
+-        region_id = ""
+-        resp = _get(internal_url, 0.2)
+-        if resp is not None:
+-            data = resp.json()
+-            query_addr = ""
+-            if "Data" in data:
+-                query_addr = data["Data"].get("InternalRegionQueryAddress", "")
+-            if query_addr:
+-                domain_resp = _get(query_addr, 0.2)
+-                if domain_resp is not None:
+-                    region_id = domain_resp.text.strip()
+-
+-        self._cached_region = region_id
+-        return region_id
++                return failed
++
++        step1 = _get(internal_url)
++        if step1 is failed:
++            return "", False
++        if step1 is None:
++            return "", True
++        try:
++            data = step1.json()
++        except ValueError:
++            return "", True
++        payload = data.get("Data") if isinstance(data, dict) else None
++        query_addr = payload.get("InternalRegionQueryAddress", "") if isinstance(payload, dict) else ""
++        if not query_addr:
++            return "", True
++
++        step2 = _get(query_addr)
++        if step2 is failed:
++            return "", False
++        if step2 is None:
++            return "", True
++        return step2.text.strip(), True
+ 
+     # OSS internal endpoint hostname pattern:
+     #   <prefix>.oss<region>-internal.aliyuncs.com

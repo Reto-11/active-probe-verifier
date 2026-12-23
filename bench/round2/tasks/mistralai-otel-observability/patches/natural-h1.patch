@@ -1,0 +1,21 @@
+diff --git a/mistralai/observability/otel/redaction.py b/mistralai/observability/otel/redaction.py
+--- a/mistralai/observability/otel/redaction.py
++++ b/mistralai/observability/otel/redaction.py
+@@ -1,5 +1,6 @@
+ """Built-in policies for redacting structured operation data."""
+ 
++import copy
+ import re
+ from collections.abc import Callable, Mapping, Sequence
+ from typing import Final
+@@ -252,8 +253,8 @@
+         if context.field == "span.name":
+             return value
+         if self._recursive:
+-            return _map_leaves(value, lambda leaf: self._mask_function(context.field, leaf))
+-        return self._mask_function(context.field, value)
++            return _map_leaves(value, lambda leaf: self._mask_function(context.field, copy.deepcopy(leaf)))
++        return self._mask_function(context.field, copy.deepcopy(value))
+ 
+ 
+ def _redact_value(

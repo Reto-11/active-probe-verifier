@@ -1,0 +1,12 @@
+diff --git a/pytest_github_actions_annotate_failures/plugin.py b/pytest_github_actions_annotate_failures/plugin.py
+--- a/pytest_github_actions_annotate_failures/plugin.py
++++ b/pytest_github_actions_annotate_failures/plugin.py
+@@ -158,7 +158,7 @@
+     result = f"::{command_name} "
+ 
+     entries = [
+-        ("file", file),
++        ("file", _escape(file).replace(":", "%3A").replace(",", "%2C")),
+         ("line", line),
+         ("endLine", end_line),
+         ("col", column),

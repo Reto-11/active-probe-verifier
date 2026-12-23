@@ -1,0 +1,39 @@
+diff --git a/pystac/extensions/storage.py b/pystac/extensions/storage.py
+--- a/pystac/extensions/storage.py
++++ b/pystac/extensions/storage.py
+@@ -612,7 +612,17 @@
+     _UNSUPPORTED_PLATFORMS: set[str] = {"GCP", "IBM", "ALIBABA", "ORACLE", "OTHER"}
+ 
+     # Regex patterns for parsing cloud storage URLs
+-    _S3_URL_PATTERN = re.compile(r"^s3://([^/]+)/")
++    _S3_URL_PATTERNS = (
++        re.compile(r"^s3://(?P<bucket>[^/]+)/"),
++        re.compile(
++            r"^https://(?P<bucket>[^/?#]+)"
++            r"\.s3(?:[.-](?P<region>[a-z0-9-]+))?\.amazonaws\.com/"
++        ),
++        re.compile(
++            r"^https://s3(?:[.-](?P<region>[a-z0-9-]+))?\.amazonaws\.com/"
++            r"(?P<bucket>[^/?#]+)/"
++        ),
++    )
+     _AZURE_BLOB_PATTERN = re.compile(r"^https://([^.]+)\.blob\.core\.windows\.net/")
+ 
+     def migrate(
+@@ -671,8 +681,14 @@
+ 
+                 # Parse bucket/account info from href
+                 if platform_upper == "AWS":
+-                    if s3_match := self._S3_URL_PATTERN.match(href):
+-                        scheme["bucket"] = s3_match.group(1)
++                    if s3_match := next(
++                        filter(None, (p.match(href) for p in self._S3_URL_PATTERNS)),
++                        None,
++                    ):
++                        scheme["bucket"] = s3_match["bucket"]
++                        url_region = s3_match.groupdict().get("region")
++                        if url_region and "region" not in scheme:
++                            scheme["region"] = url_region
+                     else:
+                         assets_failed_parsing.append(asset_key)
+                         continue

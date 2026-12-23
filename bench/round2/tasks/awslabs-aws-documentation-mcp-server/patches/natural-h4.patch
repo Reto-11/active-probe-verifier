@@ -1,0 +1,78 @@
+diff --git a/awslabs/aws_documentation_mcp_server/util.py b/awslabs/aws_documentation_mcp_server/util.py
+--- a/awslabs/aws_documentation_mcp_server/util.py
++++ b/awslabs/aws_documentation_mcp_server/util.py
+@@ -292,6 +292,32 @@
+ _MARKDOWN_HEADING = re.compile(r'^ {0,3}(#{1,6})[ \t]+(.*?)[ \t]*$')
+ 
+ 
++# Fenced code block delimiters, after any container markers (quote, definition, list, ordered list)
++_FENCE_OPEN = re.compile(r'^[ \t]*((?:>[ \t]*|(?:[:\-*+]|\d+[.)])[ \t]+)*)(`{3,}|~{3,})(.*)$')
++_FENCE_CLOSE = re.compile(r'^[ \t]*((?:>[ \t]*)*)(`{3,}|~{3,})[ \t]*(?:<a\b[^>]*></a>)?[ \t]*$')
++
++
++def _code_block_flags(lines: List[str]) -> List[bool]:
++    # Flag each line that belongs to a fenced code block, opening and closing lines included
++    flags = []
++    block = None  # (fence character, fence length, quote depth) of the block being read
++    for line in lines:
++        if block is None:
++            opener = _FENCE_OPEN.match(line)
++            # A backtick run with another backtick later on the line is inline code
++            if opener and not (opener.group(2)[0] == '`' and '`' in opener.group(3)):
++                block = (opener.group(2)[0], len(opener.group(2)), opener.group(1).count('>'))
++            flags.append(block is not None)
++        else:
++            flags.append(True)
++            fence_char, fence_len, depth = block
++            closer = _FENCE_CLOSE.match(line)
++            if (closer and closer.group(1).count('>') == depth
++                    and closer.group(2)[0] == fence_char and len(closer.group(2)) >= fence_len):
++                block = None
++    return flags
++
++
+ def _heading_text(title: str) -> str:
+     """Reduce a Markdown heading title to the text a reader sees."""
+     text = re.sub(r'\[([^\]]*)\]\([^)]*\)', r'\1', title)  # links keep their text
+@@ -336,14 +362,11 @@
+ def _markdown_headings(lines: List[str]) -> List[_Heading]:
+     """List the page's headings. Only the first level-1 heading counts as the page title."""
+     headings = []
+-    in_code_block = False
++    in_code = _code_block_flags(lines)
+     seen_title = False
+     for i, line in enumerate(lines):
+-        stripped = line.strip()
+-        # Track fenced code blocks — '#' lines inside them are not headings
+-        if stripped.startswith('```') or stripped.startswith('~~~'):
+-            in_code_block = not in_code_block
+-        heading = None if in_code_block else _MARKDOWN_HEADING.match(line)
++        # '#' lines inside fenced code blocks are not headings
++        heading = None if in_code[i] else _MARKDOWN_HEADING.match(line)
+         if not heading:
+             continue
+         level = len(heading.group(1))
+@@ -461,20 +484,14 @@
+         return markdown
+ 
+     lines = markdown.split('\n')
++    in_code = _code_block_flags(lines)
+     result = []
+     i = 0
+-    in_code_block = False
+ 
+     while i < len(lines):
+         stripped = lines[i].strip()
+-        # Track fenced code blocks — never truncate inside them
+-        if stripped.startswith('```') or stripped.startswith('~~~'):
+-            in_code_block = not in_code_block
+-            result.append(lines[i])
+-            i += 1
+-            continue
+-
+-        if in_code_block:
++        # Code block lines are never truncated
++        if in_code[i]:
+             result.append(lines[i])
+             i += 1
+             continue

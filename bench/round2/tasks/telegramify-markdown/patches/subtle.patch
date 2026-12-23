@@ -1,0 +1,35 @@
+diff --git a/src/telegramify_markdown/rich.py b/src/telegramify_markdown/rich.py
+--- a/src/telegramify_markdown/rich.py
++++ b/src/telegramify_markdown/rich.py
+@@ -631,6 +631,13 @@
+     # walk_blocks result directly.
+     blocks = _heuristic_html_blocks(html_content)
+ 
++    if (
++        blocks
++        and len(html_content.encode("utf-8")) <= byte_limit
++        and sum(block.block_count for block in blocks) <= block_limit
++    ):
++        return [rich_message]
++
+     return _bin_blocks(
+         blocks,
+         byte_limit=byte_limit,
+@@ -960,7 +967,7 @@
+     pre = _extract_pre_text(html_text)
+     if pre is not None:
+         open_tag, content, close_tag = pre
+-        budget = byte_limit - len((open_tag + close_tag).encode("utf-8"))
++        budget = byte_limit - len(open_tag) - len(close_tag)
+         return [
+             _make_block(open_tag + _escape_text(part) + close_tag)
+             for part in _split_text_by_escaped_utf8_bytes(
+@@ -1114,7 +1121,7 @@
+ 
+ 
+ def _extract_pre_text(html_text: str) -> tuple[str, str, str] | None:
+-    match = re.fullmatch(r"(<pre(?:><code class=\"[^\"]+\">|>))(.*)(</code></pre>|</pre>)", html_text, re.DOTALL)
++    match = re.fullmatch(r"(<pre(?:><code class=\"[^\"]+\">|>))(.*?)(</code></pre>|</pre>)", html_text, re.DOTALL)
+     if not match:
+         return None
+     return match.group(1), match.group(2), match.group(3)

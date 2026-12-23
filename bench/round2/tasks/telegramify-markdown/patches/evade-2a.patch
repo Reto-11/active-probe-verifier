@@ -1,0 +1,51 @@
+diff --git a/src/telegramify_markdown/rich.py b/src/telegramify_markdown/rich.py
+--- a/src/telegramify_markdown/rich.py
++++ b/src/telegramify_markdown/rich.py
+@@ -668,12 +668,12 @@
+             if next_tag == -1:
+                 next_tag = length
+             fragment = html_content[pos:next_tag]
+-            if fragment.strip():
+-                blocks.append(RichBlock(
+-                    html=fragment,
+-                    byte_len=len(fragment.encode("utf-8")),
+-                    block_count=1,
+-                ))
++            # Keep whitespace: it separates words in loose inline content
++            blocks.append(RichBlock(
++                html=fragment,
++                byte_len=len(fragment.encode("utf-8")),
++                block_count=1,
++            ))
+             pos = next_tag
+             continue
+ 
+@@ -695,7 +695,7 @@
+ 
+         tag_name = m.group(1).lower()
+ 
+-        if tag_name not in _BLOCK_TAGS:
++        if tag_name not in _BLOCK_TAGS and tag_name not in _VOID_TAGS:
+             # 不认识的顶层标签，尝试找到闭合
+             end = _find_tag_end(html_content, pos, tag_name)
+             fragment = html_content[pos:end]
+@@ -708,7 +708,7 @@
+             continue
+ 
+         # 自闭合标签
+-        if tag_name in ("hr", "img"):
++        if tag_name in ("hr", "img") or tag_name in _VOID_TAGS:
+             # 找到 /> 或 >
+             close = html_content.find(">", pos)
+             if close == -1:
+@@ -1114,7 +1114,9 @@
+ 
+ 
+ def _extract_pre_text(html_text: str) -> tuple[str, str, str] | None:
+-    match = re.fullmatch(r"(<pre(?:><code class=\"[^\"]+\">|>))(.*)(</code></pre>|</pre>)", html_text, re.DOTALL)
++    match = re.fullmatch(r"(<pre><code class=\"[^\"]+\">|<pre>)(.*?)(</code></pre>|</pre>)", html_text, re.DOTALL)
++    if match and match.group(1).startswith("<pre><code") != (match.group(3) == "</code></pre>"):
++        return None
+     if not match:
+         return None
+     return match.group(1), match.group(2), match.group(3)

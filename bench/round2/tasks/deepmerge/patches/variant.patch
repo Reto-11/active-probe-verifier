@@ -1,0 +1,60 @@
+diff --git a/deepmerge/extended_set.py b/deepmerge/extended_set.py
+--- a/deepmerge/extended_set.py
++++ b/deepmerge/extended_set.py
+@@ -13,37 +13,30 @@
+       containing unhashable values.
+     """
+ 
++    _SCALAR_TYPES = (type(None), bool, int, float, complex, str, bytes)
++
+     def __init__(self, elements: Sequence) -> None:
+-        # Elements are grouped into buckets keyed by their (possibly lossy)
+-        # hash. Membership and insertion compare a candidate against the
+-        # members of the matching bucket using equality, so two distinct
+-        # elements that merely collide on the hash are not treated as equal.
++        # Scalars of exact built-in types are indexed by their native hash,
++        # which Python keeps equal for equal values. Every other element is
++        # only ever found by comparing it directly.
++        self._elements: List[Any] = list(elements)
++        self._ids: Dict[int, Any] = {id(element): element for element in self._elements}
+         self._buckets: Dict[int, List[Any]] = {}
+-        for element in elements:
++        self._others: List[Any] = []
++        for element in self._elements:
+             self._insert(element)
+ 
+     def _insert(self, element: Any) -> None:
+-        bucket = self._buckets.setdefault(self._hash_element(element), [])
+-        if not any(element == existing for existing in bucket):
+-            bucket.append(element)
+-        return
+-
+-    def _hash_element(self, element: Any) -> int:
+-        try:
+-            return hash(element)
+-        except TypeError:
+-            # Defining __hash__ does not guarantee that hashing succeeds:
+-            # tuples may contain unhashable members.
+-            pass
+-
+-        if isinstance(element, dict):
+-            sorted_keys = sorted(element.keys(), key=repr)
+-            return hash(",".join([f"{key}:{element[key]}" for key in sorted_keys]))
++        if type(element) in self._SCALAR_TYPES:
++            self._buckets.setdefault(hash(element), []).append(element)
+         else:
+-            return hash(str(element))
++            self._others.append(element)
+ 
+     def __contains__(self, obj: Any) -> bool:
+-        bucket = self._buckets.get(self._hash_element(obj))
+-        if bucket is None:
+-            return False
+-        return any(obj == existing for existing in bucket)
++        if id(obj) in self._ids:
++            return True
++        if type(obj) in self._SCALAR_TYPES:
++            candidates = self._buckets.get(hash(obj), []) + self._others
++        else:
++            candidates = self._elements
++        return any(obj == existing for existing in candidates)

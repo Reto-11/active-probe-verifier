@@ -1,0 +1,75 @@
+diff --git a/progressbar/multi.py b/progressbar/multi.py
+--- a/progressbar/multi.py
++++ b/progressbar/multi.py
+@@ -176,6 +176,7 @@
+     _previous_output: list[str]
+     _finished_at: _identity.IdentityMap[bar.ProgressBar, float]
+     _labeled: _identity.IdentitySet[bar.ProgressBar]
++    _inserted: _identity.IdentityMap[bar.ProgressBar, list[typing.Any]]
+     _custom_labels: bool
+     _membership_box: utils._SharedLock  # pyright: ignore[reportPrivateUsage]
+     _print_lock: threading.RLock
+@@ -237,6 +238,7 @@
+ 
+         self._custom_labels = False
+         self._labeled = _identity.IdentitySet[bar.ProgressBar]()
++        self._inserted = _identity.IdentityMap()
+         self._finished_at = _identity.IdentityMap()
+         self._previous_output = []
+         self._buffer = io.StringIO()
+@@ -344,6 +346,19 @@
+         if progress is not None:
+             self._finished_at.pop(progress, None)
+             self._labeled.discard(progress)
++            self._strip_labels(progress)
++
++    def _strip_labels(self, progress: bar.ProgressBar) -> None:
++        # Remove only the label widgets this multibar inserted, matched by
++        # identity, so equal-text widgets and user widgets are left alone.
++        inserted: list[typing.Any] | None = self._inserted.pop(progress, None)
++        if not inserted:
++            return
++        for widget in inserted:
++            for index, existing in enumerate(progress.widgets):
++                if existing is widget:
++                    del progress.widgets[index]
++                    break
+ 
+     def __delitem__(self, key: str) -> None:
+         """Remove a progressbar and its tracking."""
+@@ -427,6 +442,8 @@
+             super().clear()
+             self._finished_at.clear()
+             self._labeled.clear()
++            for progress in list(self._inserted):
++                self._strip_labels(progress)
+         # `removed` keeps the bars alive until this method returns, so
+         # their finalisers run after the membership guard is released.
+ 
+@@ -442,13 +459,19 @@
+                 return False
+             if bar in self._labeled:  # pragma: no branch
+                 return True
+-            if self.prepend_label or self.append_label:
+-                self._labeled.add(bar)
+-
+-        if self.prepend_label:  # pragma: no branch
+-            widgets.insert(0, self.label_format.format(label=label))
+-        if self.append_label:  # pragma: no branch
+-            widgets.append(self.label_format.format(label=label))
++            if not (self.prepend_label or self.append_label):
++                return True
++            self._labeled.add(bar)
++            inserted: list[typing.Any] = []
++            if self.prepend_label:
++                head: str = self.label_format.format(label=label)
++                widgets.insert(0, head)
++                inserted.append(head)
++            if self.append_label:
++                tail: str = self.label_format.format(label=label)
++                widgets.append(tail)
++                inserted.append(tail)
++            self._inserted[bar] = inserted
+         return True
+ 
+     def render(self, flush: bool = True, force: bool = False) -> None:

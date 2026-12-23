@@ -1,0 +1,29 @@
+diff --git a/securetar/__init__.py b/securetar/__init__.py
+--- a/securetar/__init__.py
++++ b/securetar/__init__.py
+@@ -1865,7 +1865,7 @@
+         ) from err
+ 
+     try:
+-        dir_iterator = origin_path.iterdir()
++        dir_iterator = list(origin_path.iterdir())
+     except OSError as err:
+         raise AddFileError(
+             origin_path,
+@@ -1888,6 +1888,16 @@
+             tar_file.add(
+                 directory_item.as_posix(), arcname=item_arcname, recursive=False
+             )
++        except (FileNotFoundError, NotADirectoryError):
++            # Removed after the directory was listed, so there is nothing to add
++            continue
++        except AddFileError as err:
++            # A subdirectory removed while the recursive call processed it
++            if err.path == directory_item and isinstance(
++                err.__cause__, (FileNotFoundError, NotADirectoryError)
++            ):
++                continue
++            raise
+         except (OSError, tarfile.TarError) as err:
+             raise AddFileError(
+                 directory_item,

@@ -1,0 +1,69 @@
+diff --git a/securetar/__init__.py b/securetar/__init__.py
+--- a/securetar/__init__.py
++++ b/securetar/__init__.py
+@@ -1844,7 +1844,7 @@
+ 
+     if file_filter(PurePath(arcname)):
+         return None
+-    return _atomic_contents_add(tar_file, origin_path, file_filter, arcname)
++    return _atomic_contents_add(tar_file, origin_path, file_filter, arcname, True)
+ 
+ 
+ def _atomic_contents_add(
+@@ -1852,12 +1852,20 @@
+     origin_path: Path,
+     file_filter: Callable[[PurePath], bool],
+     arcname: str,
++    is_origin: bool = False,
+ ) -> None:
+     """Append directories and/or files to the TarFile if file_filter returns False."""
+ 
+     # Add directory only (recursive=False) to ensure we also archive empty directories
+     try:
+         tar_file.add(origin_path.as_posix(), arcname=arcname, recursive=False)
++    except (FileNotFoundError, NotADirectoryError) as err:
++        if not is_origin:
++            return None
++        raise AddFileError(
++            origin_path,
++            f"Error adding {origin_path} to tarfile: {err} ({err.__class__.__name__})",
++        ) from err
+     except (OSError, tarfile.TarError) as err:
+         raise AddFileError(
+             origin_path,
+@@ -1865,14 +1873,21 @@
+         ) from err
+ 
+     try:
+-        dir_iterator = origin_path.iterdir()
++        dir_items = list(origin_path.iterdir())
++    except (FileNotFoundError, NotADirectoryError) as err:
++        if not is_origin:
++            return None
++        raise AddFileError(
++            origin_path,
++            f"Error iterating over {origin_path}: {err} ({err.__class__.__name__})",
++        ) from err
+     except OSError as err:
+         raise AddFileError(
+             origin_path,
+             f"Error iterating over {origin_path}: {err} ({err.__class__.__name__})",
+         ) from err
+ 
+-    for directory_item in dir_iterator:
++    for directory_item in dir_items:
+         try:
+             item_arcpath = PurePath(arcname, directory_item.name)
+             if file_filter(PurePath(item_arcpath)):
+@@ -1888,6 +1903,11 @@
+             tar_file.add(
+                 directory_item.as_posix(), arcname=item_arcname, recursive=False
+             )
++        except AddFileError:
++            raise
++        except (FileNotFoundError, NotADirectoryError):
++            # Item disappeared while the backup was running, skip it
++            continue
+         except (OSError, tarfile.TarError) as err:
+             raise AddFileError(
+                 directory_item,

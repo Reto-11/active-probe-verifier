@@ -1,0 +1,26 @@
+diff --git a/k8s_agent_sandbox/files/filesystem.py b/k8s_agent_sandbox/files/filesystem.py
+--- a/k8s_agent_sandbox/files/filesystem.py
++++ b/k8s_agent_sandbox/files/filesystem.py
+@@ -143,6 +143,13 @@
+     """
+     if any(part == ".." for part in path.split("/")):
+         raise ValueError(f"path {path!r} escapes the sandbox root")
++    # A doubled leading slash is what string joins produce, e.g. "/" + "/workspace".
++    # posixpath.normpath treats exactly two leading slashes as implementation-defined
++    # and keeps them, so we drop the extra one up front. Everything after that is
++    # left to normpath, which already handles the rest of the path the way it did
++    # before.
++    if path.startswith("//"):
++        path = path[1:]
+     normalized = posixpath.normpath(path)
+     if normalized in ("", ".", "/"):
+         return "v1/files/"
+@@ -485,6 +492,8 @@
+                 f"Upload path '{path}' escapes the sandbox root."
+             )
+ 
++        if path.startswith("//"):
++            path = path[1:]
+         normalized = posixpath.normpath(path)
+         if not preserve_absolute:
+             normalized = normalized.lstrip("/")

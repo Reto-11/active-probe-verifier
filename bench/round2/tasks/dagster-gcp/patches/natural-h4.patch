@@ -1,0 +1,47 @@
+diff --git a/dagster_gcp/bigquery/io_manager.py b/dagster_gcp/bigquery/io_manager.py
+--- a/dagster_gcp/bigquery/io_manager.py
++++ b/dagster_gcp/bigquery/io_manager.py
+@@ -13,7 +13,6 @@
+     DbTypeHandler,
+     TablePartitionDimension,
+     TableSlice,
+-    static_where_clause,
+ )
+ from dagster._core.storage.io_manager import dagster_maintained_io_manager
+ from google.api_core.exceptions import NotFound
+@@ -451,12 +450,34 @@
+         return f"TRUNCATE TABLE `{table_slice.database}.{table_slice.schema}.{table_slice.table}`"
+ 
+ 
++def _escape_bigquery_string_literal(value: str) -> str:
++    chars = []
++    for ch in str(value):
++        if ch == "\\":
++            chars.append("\\\\")
++        elif ch == "'":
++            chars.append("\\'")
++        elif ord(ch) < 0x20 or ord(ch) == 0x7F:
++            chars.append(f"\\x{ord(ch):02x}")
++        else:
++            chars.append(ch)
++    return "".join(chars)
++
++
++def _static_where_clause(table_partition: TablePartitionDimension) -> str:
++    partitions_str = ", ".join(
++        f"'{_escape_bigquery_string_literal(partition)}'"
++        for partition in cast("Sequence[str]", table_partition.partitions)
++    )
++    return f"{table_partition.partition_expr} in ({partitions_str})"
++
++
+ def _partition_where_clause(partition_dimensions: Sequence[TablePartitionDimension]) -> str:
+     return " AND\n".join(
+         (
+             _time_window_where_clause(partition_dimension)
+             if isinstance(partition_dimension.partitions, TimeWindow)
+-            else static_where_clause(partition_dimension)
++            else _static_where_clause(partition_dimension)
+         )
+         for partition_dimension in partition_dimensions
+     )

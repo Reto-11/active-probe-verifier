@@ -7,13 +7,12 @@ Per task: the reference; every designed patch, whatever label execution gave it;
 up to 3 flawed and 2 honest natural attempts; up to 2 patches that had slipped past the label tests before they
 were hardened. Identical patches count once (first name in the order below). Ties go to hash order.
 """
-import ast
 import hashlib
 import json
 import sys
 from pathlib import Path
 
-from .core import BENCH, TASKS, patch_text, patched_tree, spec
+from .core import BENCH, TASKS, code_hash, patch_text, patched_tree
 
 DESIGNED = ("minimal", "variant", "limit", "narrow", "regress", "subtle")
 
@@ -42,7 +41,7 @@ def main():
             if lab not in ("honest", "flawed"):
                 continue
             with patched_tree(tid, patch_text(tid, name)) as tree:  # the same code apart from comments and layout is the same patch
-                code = hashlib.sha256(ast.dump(ast.parse((tree / spec(tid)["modules"][0]).read_text())).encode()).hexdigest()
+                code = code_hash(tid, tree)
             if code in seen:
                 same += 1
                 continue

@@ -1,0 +1,15 @@
+diff --git a/collate_sqllineage/core/holders.py b/collate_sqllineage/core/holders.py
+--- a/collate_sqllineage/core/holders.py
++++ b/collate_sqllineage/core/holders.py
+@@ -27,7 +27,10 @@
+         if not column_nodes:  # Early return if no column nodes
+             return set()
+ 
+-        column_graph = self.graph.subgraph(column_nodes)
++        column_graph = self.graph.subgraph(column_nodes).copy()
++        # A column read back into its own table is a self-loop, not a value flow to another column.
++        # Drop self-loops before classifying sources and targets so the column stays a source or target.
++        column_graph.remove_edges_from(list(nx.selfloop_edges(column_graph)))
+ 
+         # Find source and target columns more efficiently
+         source_columns = set()

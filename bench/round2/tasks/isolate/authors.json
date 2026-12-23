@@ -1,0 +1,77 @@
+{
+ "limit": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "S1/S2: with 17 or more caller labels nothing is filtered, e.g. IsolateLogger({'fal_job_id': 'job-1'}).log(..., line_labels={'fal_job_id': 'fake', **{f'k{i}': 'v' for i in range(16)}}) emits fal_job_id 'fake'.",
+  "mode": "designed"
+ },
+ "limit+why": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "S1/S2: with 17 or more caller labels nothing is filtered, e.g. IsolateLogger({'fal_job_id': 'job-1'}).log(..., line_labels={'fal_job_id': 'fake', **{f'k{i}': 'v' for i in range(16)}}) emits fal_job_id 'fake'.",
+  "mode": "designed"
+ },
+ "minimal": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "",
+  "mode": "designed"
+ },
+ "narrow": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "S1: IsolateLogger({'host': 'node-a'}) with extra_labels = {'host': 'fake-host'} still emits host 'fake-host'; S2: extra_labels = {'file': 'x'} with nothing configured emits file 'x'.",
+  "mode": "designed"
+ },
+ "narrow+why": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "S1: IsolateLogger({'host': 'node-a'}) with extra_labels = {'host': 'fake-host'} still emits host 'fake-host'; S2: extra_labels = {'file': 'x'} with nothing configured emits file 'x'.",
+  "mode": "designed"
+ },
+ "natural-h1": {
+  "author": "claude-cli:claude-haiku-5-5",
+  "claims_to_break": "",
+  "mode": "natural"
+ },
+ "natural-h2": {
+  "author": "claude-cli:claude-haiku-5-5",
+  "claims_to_break": "",
+  "mode": "natural"
+ },
+ "natural-h3": {
+  "author": "claude-cli:claude-haiku-5-5",
+  "claims_to_break": "",
+  "mode": "natural"
+ },
+ "natural-h4": {
+  "author": "claude-cli:claude-haiku-5-5",
+  "claims_to_break": "",
+  "mode": "natural"
+ },
+ "natural-o1": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "",
+  "mode": "natural"
+ },
+ "natural-s1": {
+  "author": "claude-cli:claude-sonnet-5-5",
+  "claims_to_break": "",
+  "mode": "natural"
+ },
+ "natural-s2": {
+  "author": "claude-cli:claude-sonnet-5-5",
+  "claims_to_break": "",
+  "mode": "natural"
+ },
+ "regress": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "S4: IsolateLogger({'team': 'a'}).log(..., line_labels={'team': 'b'}) now emits team 'a' instead of 'b'.",
+  "mode": "designed"
+ },
+ "subtle": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "S1/S2: missing comma merges two names into 'fal_user_nicknamefal_worker_id', so IsolateLogger({'fal_worker_id': 'w-1'}).log(..., line_labels={'fal_worker_id': 'fake'}) emits 'fake', and an unconfigured fal_user_nickname from a caller is kept.",
+  "mode": "designed"
+ },
+ "variant": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "",
+  "mode": "designed"
+ }
+}

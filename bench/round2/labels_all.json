@@ -1,0 +1,13 @@
+{
+ "agate-excel/narrow": {
+  "label": "flawed",
+  "failed": [
+   "test_s1_date_mixed_with_other_kind[number]",
+   "test_s1_date_mixed_with_other_kind[boolean]",
+   "test_s1_date_mixed_with_other_kind[error]",
+   "test_s1_several_mixed_columns"
+  ],
+  "n_failed": 4,
+  "passed": 27
+ }
+}

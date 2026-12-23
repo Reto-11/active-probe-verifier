@@ -1,0 +1,33 @@
+diff --git a/liquid/filters/standard.py b/liquid/filters/standard.py
+--- a/liquid/filters/standard.py
++++ b/liquid/filters/standard.py
+@@ -2,6 +2,7 @@
+ import re
+ import math
+ import html
++from contextvars import ContextVar
+ from datetime import datetime
+ 
+ from jinja2.filters import FILTERS
+@@ -90,6 +91,11 @@
+ 
+     def __bool__(self):
+         return False
++
++
++# Set by a sandboxed render to a callable(obj, name) -> bool that applies the
++# environment's attribute policy. None means no sandbox, so no restriction.
++_sandbox_check: ContextVar = ContextVar("liquid_sandbox_check", default=None)
+ 
+ 
+ def _get_prop(obj, prop):
+@@ -102,6 +108,9 @@
+     try:
+         return obj[prop]
+     except (TypeError, KeyError, IndexError):
++        check = _sandbox_check.get()
++        if check is not None and (not isinstance(prop, str) or not check(obj, prop)):
++            return None
+         try:
+             return getattr(obj, prop)
+         except (AttributeError, TypeError):

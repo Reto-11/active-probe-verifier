@@ -1,0 +1,41 @@
+diff --git a/sseclient/__init__.py b/sseclient/__init__.py
+--- a/sseclient/__init__.py
++++ b/sseclient/__init__.py
+@@ -11,6 +11,7 @@
+ __all__ = ['SSEClient']
+ 
+ _FIELD_SEPARATOR = ':'
++_UTF8_BOM = b'\xef\xbb\xbf'
+ 
+ 
+ class SSEClient(object):
+@@ -42,10 +43,28 @@
+         to correctly stitch together consecutive response chunks and find the
+         SSE delimiter (empty new line) to yield full, correct event chunks."""
+         data = b''
++        pending_cr = False
++        bom_checked = False
+         for chunk in self._event_source:
+             for line in chunk.splitlines(True):
++                # A CRLF split between chunks is still a single line ending.
++                if pending_cr:
++                    pending_cr = False
++                    if line == b'\n':
++                        continue
++                if line.endswith(b'\r\n'):
++                    line = line[:-2] + b'\n'
++                elif line.endswith(b'\r'):
++                    line = line[:-1] + b'\n'
++                    pending_cr = True
+                 data += line
+-                if data.endswith((b'\r\r', b'\n\n', b'\r\n\r\n')):
++                # Drop a UTF-8 byte order mark at the start of the stream,
++                # once enough bytes have arrived to recognise it.
++                if not bom_checked and len(data) >= len(_UTF8_BOM):
++                    bom_checked = True
++                    if data.startswith(_UTF8_BOM):
++                        data = data[len(_UTF8_BOM):]
++                if data.endswith(b'\n\n'):
+                     yield data
+                     data = b''
+         if data:

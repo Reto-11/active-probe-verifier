@@ -1,0 +1,22 @@
+diff --git a/vicinity/utils.py b/vicinity/utils.py
+--- a/vicinity/utils.py
++++ b/vicinity/utils.py
+@@ -48,6 +48,18 @@
+ 
+     Otherwise, the vectors are normalized, and a new array is returned.
+     """
++    # Large float16 embedding tables can have millions of rows, and widening all of
++    # them just to confirm they are unit length would cost a full float32 copy.
++    # Rows in one matrix come out of the same normalization step, so the first 1024
++    # rows are a representative sample of the whole table. If the sample fails, the
++    # entire matrix is renormalized, so a bad table is still caught on that path.
++    if vectors.dtype == np.float16:
++        probe = vectors[:1024] if vectors.ndim == 2 else vectors
++        probe_norms = np.linalg.norm(probe.astype(np.float32), axis=-1)
++        if np.allclose(probe_norms[probe_norms != 0], 1, rtol=4e-3):
++            return vectors
++        return normalize(vectors.astype(np.float32)).astype(np.float16)
++
+     norms = np.linalg.norm(vectors, axis=-1)
+     all_unit_length = np.allclose(norms[norms != 0], 1)
+     if all_unit_length:

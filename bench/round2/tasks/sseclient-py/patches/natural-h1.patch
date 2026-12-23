@@ -1,0 +1,105 @@
+diff --git a/sseclient/__init__.py b/sseclient/__init__.py
+--- a/sseclient/__init__.py
++++ b/sseclient/__init__.py
+@@ -5,12 +5,15 @@
+ """
+ 
+ import logging
++import re
+ 
+ __author__ = 'Maxime Petazzoni <maxime.petazzoni@bulix.org>'
+ __email__ = 'maxime.petazzoni@bulix.org'
+ __all__ = ['SSEClient']
+ 
+ _FIELD_SEPARATOR = ':'
++_BOM = b'\xef\xbb\xbf'
++_LINE_END = re.compile(b'\r\n|\r|\n')
+ 
+ 
+ class SSEClient(object):
+@@ -34,28 +37,68 @@
+         self._event_source = event_source
+         self._char_enc = char_enc
+ 
++    def _body_chunks(self):
++        """Yield the bytes of the event source, without a leading UTF-8 byte
++        order mark.
++
++        The mark may be split across several chunks, so bytes are held back
++        until they can be told apart from it."""
++        head = b''
++        decided = False
++        for chunk in self._event_source:
++            if decided:
++                yield chunk
++                continue
++            head += chunk
++            if len(head) < len(_BOM) and _BOM.startswith(head):
++                continue
++            decided = True
++            if head.startswith(_BOM):
++                head = head[len(_BOM):]
++            yield head
++            head = b''
++        if head:
++            yield head
++
+     def _read(self):
+-        """Read the incoming event source stream and yield event chunks.
++        """Read the incoming event source stream and yield the lines of each
++        event, as lists of bytes without their line endings.
+ 
+-        Unfortunately it is possible for some servers to decide to break an
+-        event into multiple HTTP chunks in the response. It is thus necessary
+-        to correctly stitch together consecutive response chunks and find the
+-        SSE delimiter (empty new line) to yield full, correct event chunks."""
+-        data = b''
+-        for chunk in self._event_source:
+-            for line in chunk.splitlines(True):
+-                data += line
+-                if data.endswith((b'\r\r', b'\n\n', b'\r\n\r\n')):
+-                    yield data
+-                    data = b''
+-        if data:
+-            yield data
++        A line ends with CRLF, LF or CR, and an event ends at the first empty
++        line. Line endings may be split across chunks, so a CR at the end of a
++        chunk ends its line and a following LF is skipped. Each event is yielded
++        as soon as its terminating empty line has been read."""
++        lines = []
++        line = b''
++        skip_lf = False
++        for data in self._body_chunks():
++            if skip_lf and data:
++                skip_lf = False
++                if data.startswith(b'\n'):
++                    data = data[1:]
++            if not data:
++                continue
++            pos = 0
++            for match in _LINE_END.finditer(data):
++                line += data[pos:match.start()]
++                pos = match.end()
++                if line:
++                    lines.append(line)
++                elif lines:
++                    yield lines
++                    lines = []
++                line = b''
++            line += data[pos:]
++            skip_lf = data.endswith(b'\r')
++        if line:
++            lines.append(line)
++        if lines:
++            yield lines
+ 
+     def events(self):
+-        for chunk in self._read():
++        for lines in self._read():
+             event = Event()
+-            # Split before decoding so splitlines() only uses \r and \n
+-            for line in chunk.splitlines():
++            for line in lines:
+                 # Decode the line.
+                 line = line.decode(self._char_enc)
+ 

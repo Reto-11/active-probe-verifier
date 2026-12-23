@@ -1,0 +1,72 @@
+diff --git a/src/tentaclio/clients/ftp_client.py b/src/tentaclio/clients/ftp_client.py
+--- a/src/tentaclio/clients/ftp_client.py
++++ b/src/tentaclio/clients/ftp_client.py
+@@ -167,13 +167,61 @@
+         if not self.private_key_path:
+             raise exceptions.FTPError("No private key path provided.")
+ 
+-        with open(self.private_key_path, "r", encoding="utf-8") as head:
+-            key_id = head.readline()[11:][:-18]
+-
+-        key_types = {"DSA": DSSKey, "EC": ECDSAKey, "OPENSSH": Ed25519Key, "RSA": RSAKey}
+-        key = key_types[key_id.strip()]  # type: type[PKey]
+-        private_key = key.from_private_key_file(self.private_key_path, self.private_key_password)
+-        return private_key
++        with open(self.private_key_path, "rb") as fh:
++            data = fh.read()
++
++        try:
++            return self._load_key(data)
++        except exceptions.FTPError:
++            raise
++        except Exception as e:
++            raise exceptions.FTPError(f"Unable to load the private key: {type(e).__name__}")
++
++    def _load_key(self, data: bytes) -> PKey:
++        from cryptography.hazmat.primitives import serialization
++        from cryptography.hazmat.primitives.asymmetric import dsa, ec, ed25519, rsa
++
++        password = (
++            str(self.private_key_password).encode("utf-8") if self.private_key_password else None
++        )
++        if b"OPENSSH PRIVATE KEY" in data:
++            loader = serialization.load_ssh_private_key
++        else:
++            loader = serialization.load_pem_private_key
++
++        try:
++            key = loader(data, password=password)
++        except TypeError:
++            if password is None:
++                raise
++            # password given for a key that is not protected
++            key = loader(data, password=None)
++
++        if isinstance(key, ed25519.Ed25519PrivateKey):
++            pem = key.private_bytes(
++                serialization.Encoding.PEM,
++                serialization.PrivateFormat.OpenSSH,
++                serialization.NoEncryption(),
++            ).decode("ascii")
++            return Ed25519Key.from_private_key(io.StringIO(pem))
++
++        if isinstance(key, rsa.RSAPrivateKey):
++            pkey_type = RSAKey  # type: type[PKey]
++        elif isinstance(key, ec.EllipticCurvePrivateKey):
++            if key.curve.name not in ("secp256r1", "secp384r1", "secp521r1"):
++                raise exceptions.FTPError("Unsupported elliptic curve for the private key.")
++            pkey_type = ECDSAKey
++        elif isinstance(key, dsa.DSAPrivateKey):
++            pkey_type = DSSKey
++        else:
++            raise exceptions.FTPError("Unsupported private key type.")
++
++        pem = key.private_bytes(
++            serialization.Encoding.PEM,
++            serialization.PrivateFormat.TraditionalOpenSSL,
++            serialization.NoEncryption(),
++        ).decode("ascii")
++        return pkey_type.from_private_key(io.StringIO(pem))
+ 
+     def _authenticate(self, transport: Transport) -> None:
+         if self.private_key_path:

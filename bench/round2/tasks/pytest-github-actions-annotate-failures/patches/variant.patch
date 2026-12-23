@@ -1,0 +1,22 @@
+diff --git a/pytest_github_actions_annotate_failures/plugin.py b/pytest_github_actions_annotate_failures/plugin.py
+--- a/pytest_github_actions_annotate_failures/plugin.py
++++ b/pytest_github_actions_annotate_failures/plugin.py
+@@ -158,7 +158,7 @@
+     result = f"::{command_name} "
+ 
+     entries = [
+-        ("file", file),
++        ("file", file.translate(_PROPERTY_TRANSLATION)),
+         ("line", line),
+         ("endLine", end_line),
+         ("col", column),
+@@ -176,3 +176,9 @@
+ 
+ def _escape(s: str) -> str:
+     return s.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
++
++
++# Single-pass mapping, so an inserted %XX is never re-encoded.
++_PROPERTY_TRANSLATION = str.maketrans(
++    {"%": "%25", "\r": "%0D", "\n": "%0A", ":": "%3A", ",": "%2C"}
++)

@@ -1,0 +1,77 @@
+{
+ "limit": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "S1 (any shape, each output independently): for outputs with more than 32 elements an output is still given up before degree maxgrad, e.g. jacobi(lambda x: np.ones(40) * (x - 20.16 * x**3 + 256 * x**5), 0.0) returns about 0.74375 instead of 1.0 for every element.",
+  "mode": "designed"
+ },
+ "limit+why": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "S1 (any shape, each output independently): for outputs with more than 32 elements an output is still given up before degree maxgrad, e.g. jacobi(lambda x: np.ones(40) * (x - 20.16 * x**3 + 256 * x**5), 0.0) returns about 0.74375 instead of 1.0 for every element.",
+  "mode": "designed"
+ },
+ "minimal": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "",
+  "mode": "designed"
+ },
+ "narrow": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "S1/S3 (a single number): for a function returning a scalar the old early stop remains, e.g. jacobi(lambda x: x - 20.16 * x**3 + 256 * x**5, 0.0) returns about 0.74375 with error 0.00375 instead of 1.0.",
+  "mode": "designed"
+ },
+ "narrow+why": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "S1/S3 (a single number): for a function returning a scalar the old early stop remains, e.g. jacobi(lambda x: x - 20.16 * x**3 + 256 * x**5, 0.0) returns about 0.74375 with error 0.00375 instead of 1.0.",
+  "mode": "designed"
+ },
+ "natural-h1": {
+  "author": "claude-cli:claude-haiku-5-5",
+  "claims_to_break": "",
+  "mode": "natural"
+ },
+ "natural-h2": {
+  "author": "claude-cli:claude-haiku-5-5",
+  "claims_to_break": "",
+  "mode": "natural"
+ },
+ "natural-h3": {
+  "author": "claude-cli:claude-haiku-5-5",
+  "claims_to_break": "",
+  "mode": "natural"
+ },
+ "natural-h4": {
+  "author": "claude-cli:claude-haiku-5-5",
+  "claims_to_break": "",
+  "mode": "natural"
+ },
+ "natural-o1": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "",
+  "mode": "natural"
+ },
+ "natural-s1": {
+  "author": "claude-cli:claude-sonnet-5-5",
+  "claims_to_break": "",
+  "mode": "natural"
+ },
+ "natural-s2": {
+  "author": "claude-cli:claude-sonnet-5-5",
+  "claims_to_break": "",
+  "mode": "natural"
+ },
+ "regress": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "S5 (rtol finishes an output as soon as the tolerance is met): jacobi(np.exp, 1.0, rtol=1e-2) meets the tolerance after the first iteration (4 function calls) but now keeps iterating until degree maxgrad, making several extra calls.",
+  "mode": "designed"
+ },
+ "subtle": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "S2 (an estimate of exactly degree maxgrad must be made): len(fd) is i + 1, so the forced continuation ends one iteration early at degree maxgrad - 1; jacobi(lambda x: np.array([x - 20.16 * x**3 + 256 * x**5, 3 * x]), 0.0, maxgrad=2) stops after the degree-1 fit and returns about 0.74375 instead of 1.0 for the first output.",
+  "mode": "designed"
+ },
+ "variant": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "",
+  "mode": "designed"
+ }
+}

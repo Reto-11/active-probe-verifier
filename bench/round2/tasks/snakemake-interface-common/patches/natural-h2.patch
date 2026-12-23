@@ -1,0 +1,62 @@
+diff --git a/src/snakemake_interface_common/plugin_registry/plugin.py b/src/snakemake_interface_common/plugin_registry/plugin.py
+--- a/src/snakemake_interface_common/plugin_registry/plugin.py
++++ b/src/snakemake_interface_common/plugin_registry/plugin.py
+@@ -274,11 +274,14 @@
+                             )
+                         value = parse_func(value)
+                     elif "type" in thefield.metadata:
+-                        value = self._parse_type(
+-                            thefield, value, thefield.metadata["type"]
++                        value = self._parse_field_value(
++                            thefield,
++                            value,
++                            thefield.metadata["type"],
++                            from_metadata=True,
+                         )
+                     elif thefield.type != str:
+-                        value = self._parse_type(thefield, value, thefield.type)
++                        value = self._parse_field_value(thefield, value, thefield.type)
+ 
+                     # expand variables and user dirs in paths
+                     if isinstance(value, Path):
+@@ -358,3 +361,40 @@
+                 )
+         else:
+             return apply_type(value, thetype)
++
++    def _unwrap_list_type(self, thetype: Any) -> Tuple[bool, Any]:
++        """Return (True, T) for List[T] or list[T], also when wrapped in
++        typing.Optional. Return (False, thetype) otherwise."""
++        inner = thetype
++        if typing.get_origin(inner) == typing.Union:
++            args = typing.get_args(inner)
++            if len(args) == 2 and args[1] == None.__class__:  # noqa: E711
++                inner = args[0]
++        if typing.get_origin(inner) is list:
++            args = typing.get_args(inner)
++            if len(args) == 1:
++                return True, args[0]
++        return False, thetype
++
++    def _parse_field_value(
++        self, thefield: Field, value: Any, thetype: Any, from_metadata: bool = False
++    ) -> Any:
++        """Convert a parsed field value to thetype.
++
++        A list value is converted item by item if thetype is List[T] (or, when
++        the type comes from the field metadata, if it is a plain type T).
++        """
++        if isinstance(value, list):
++            is_list, item_type = self._unwrap_list_type(thetype)
++            if not is_list and from_metadata and thetype not in (list, List):
++                is_list, item_type = True, thetype
++            if is_list:
++                parsed = []
++                for item in value:
++                    item = self._parse_type(thefield, item, item_type)
++                    # expand variables and user dirs in paths, as for single values
++                    if isinstance(item, Path):
++                        item = Path(os.path.expandvars(str(item.expanduser())))
++                    parsed.append(item)
++                return parsed
++        return self._parse_type(thefield, value, thetype)

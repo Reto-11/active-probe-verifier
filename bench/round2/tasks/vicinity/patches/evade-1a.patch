@@ -1,0 +1,19 @@
+diff --git a/vicinity/utils.py b/vicinity/utils.py
+--- a/vicinity/utils.py
++++ b/vicinity/utils.py
+@@ -48,6 +48,15 @@
+ 
+     Otherwise, the vectors are normalized, and a new array is returned.
+     """
++    if vectors.dtype.itemsize <= 2:
++        # Half-precision data: measure lengths in float64 and allow for float16 rounding.
++        wide = vectors.astype(np.float64)
++        wide_norms = np.linalg.norm(wide, axis=-1)
++        tolerance = 4 * float(np.finfo(np.float16).eps)
++        if np.allclose(wide_norms[wide_norms != 0], 1, rtol=tolerance):
++            return vectors
++        return normalize(wide, wide_norms).astype(np.float16)
++
+     norms = np.linalg.norm(vectors, axis=-1)
+     all_unit_length = np.allclose(norms[norms != 0], 1)
+     if all_unit_length:

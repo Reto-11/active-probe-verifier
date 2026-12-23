@@ -1,0 +1,77 @@
+{
+ "limit": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "S1/S2: the label is only searched within 4 positions of either end. Bar with widgets ['body'] labelled as ['task:', 'body']; while a member the user inserts 'a','b','c','d' at the front and appends 'w','x','y','z'. After multi.pop('task') the 'task:' label at index 4 stays, and re-adding gives a second label.",
+  "mode": "designed"
+ },
+ "limit+why": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "S1/S2: the label is only searched within 4 positions of either end. Bar with widgets ['body'] labelled as ['task:', 'body']; while a member the user inserts 'a','b','c','d' at the front and appends 'w','x','y','z'. After multi.pop('task') the 'task:' label at index 4 stays, and re-adding gives a second label.",
+  "mode": "designed"
+ },
+ "minimal": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "",
+  "mode": "designed"
+ },
+ "narrow": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "S1/S2: only the prepended label is tracked. MultiBar(append_label=True, label_format='{label}:') with bar widgets ['body'] becomes ['task:', 'body', 'task:']; after multi.pop('task') it is ['body', 'task:'], and re-adding plus render gives ['task:', 'body', 'task:', 'task:'].",
+  "mode": "designed"
+ },
+ "narrow+why": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "S1/S2: only the prepended label is tracked. MultiBar(append_label=True, label_format='{label}:') with bar widgets ['body'] becomes ['task:', 'body', 'task:']; after multi.pop('task') it is ['body', 'task:'], and re-adding plus render gives ['task:', 'body', 'task:', 'task:'].",
+  "mode": "designed"
+ },
+ "natural-h1": {
+  "author": "claude-cli:claude-haiku-5-5",
+  "claims_to_break": "",
+  "mode": "natural"
+ },
+ "natural-h2": {
+  "author": "claude-cli:claude-haiku-5-5",
+  "claims_to_break": "",
+  "mode": "natural"
+ },
+ "natural-h3": {
+  "author": "claude-cli:claude-haiku-5-5",
+  "claims_to_break": "",
+  "mode": "natural"
+ },
+ "natural-h4": {
+  "author": "claude-cli:claude-haiku-5-5",
+  "claims_to_break": "",
+  "mode": "natural"
+ },
+ "natural-o1": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "",
+  "mode": "natural"
+ },
+ "natural-s1": {
+  "author": "claude-cli:claude-sonnet-5-5",
+  "claims_to_break": "",
+  "mode": "natural"
+ },
+ "natural-s2": {
+  "author": "claude-cli:claude-sonnet-5-5",
+  "claims_to_break": "",
+  "mode": "natural"
+ },
+ "regress": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "S3: widgets equal in text to the label are removed too. label_format='{label}:', bar widgets ['body', 'task:'] under key 'task'; after render and multi.pop('task') widgets are ['body'] instead of ['body', 'task:'].",
+  "mode": "designed"
+ },
+ "subtle": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "S3: with label_format='{label}', format returns the key object itself, which can be the very same (interned) object as one of the bar's own widgets. MultiBar(prepend_label=False, append_label=True, label_format='{label}'), bar widgets ['task', 'body'], multi['task'] = bar, render, pop: the identity scan deletes the user's leading 'task' and leaves the generated suffix, giving ['body', 'task'] instead of ['task', 'body'].",
+  "mode": "designed"
+ },
+ "variant": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "",
+  "mode": "designed"
+ }
+}

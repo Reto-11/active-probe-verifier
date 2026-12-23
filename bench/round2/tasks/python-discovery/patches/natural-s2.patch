@@ -1,0 +1,18 @@
+diff --git a/src/python_discovery/_py_info.py b/src/python_discovery/_py_info.py
+--- a/src/python_discovery/_py_info.py
++++ b/src/python_discovery/_py_info.py
+@@ -364,7 +364,13 @@
+             return "x86"
+         isa = plat.rsplit("-", 1)[-1]
+         if isa == "universal2":
+-            isa = platform.machine().lower()
++            marker = getattr(self, "marker_environment", None) or {}
++            reported = marker.get("platform_machine") if hasattr(marker, "get") else None
++            if isinstance(reported, str) and reported.strip():
++                isa = reported.strip()
++            else:
++                isa = platform.machine()
++            isa = isa.lower()
+         return normalize_isa(isa)
+ 
+     @property

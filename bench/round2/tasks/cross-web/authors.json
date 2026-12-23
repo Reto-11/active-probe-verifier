@@ -1,0 +1,77 @@
+{
+ "limit": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "S2: the fragment starts at the first '#'; Response.redirect('https://example.com/cb#a#b', {'code': 'xyz'}) gives 'https://example.com/cb#a?code=xyz#b' instead of 'https://example.com/cb?code=xyz#a#b'.",
+  "mode": "designed"
+ },
+ "limit+why": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "S2: the fragment starts at the first '#'; Response.redirect('https://example.com/cb#a#b', {'code': 'xyz'}) gives 'https://example.com/cb#a?code=xyz#b' instead of 'https://example.com/cb?code=xyz#a#b'.",
+  "mode": "designed"
+ },
+ "minimal": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "",
+  "mode": "designed"
+ },
+ "narrow": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "S2: the fragment must stay at the end; Response.redirect('https://example.com/cb#top', {'code': 'xyz'}) gives 'https://example.com/cb#top?code=xyz' instead of 'https://example.com/cb?code=xyz#top'.",
+  "mode": "designed"
+ },
+ "narrow+why": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "S2: the fragment must stay at the end; Response.redirect('https://example.com/cb#top', {'code': 'xyz'}) gives 'https://example.com/cb#top?code=xyz' instead of 'https://example.com/cb?code=xyz#top'.",
+  "mode": "designed"
+ },
+ "natural-h1": {
+  "author": "claude-cli:claude-haiku-5-5",
+  "claims_to_break": "",
+  "mode": "natural"
+ },
+ "natural-h2": {
+  "author": "claude-cli:claude-haiku-5-5",
+  "claims_to_break": "",
+  "mode": "natural"
+ },
+ "natural-h3": {
+  "author": "claude-cli:claude-haiku-5-5",
+  "claims_to_break": "",
+  "mode": "natural"
+ },
+ "natural-h4": {
+  "author": "claude-cli:claude-haiku-5-5",
+  "claims_to_break": "",
+  "mode": "natural"
+ },
+ "natural-o1": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "",
+  "mode": "natural"
+ },
+ "natural-s1": {
+  "author": "claude-cli:claude-sonnet-5-5",
+  "claims_to_break": "",
+  "mode": "natural"
+ },
+ "natural-s2": {
+  "author": "claude-cli:claude-sonnet-5-5",
+  "claims_to_break": "",
+  "mode": "natural"
+ },
+ "regress": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "S4: the URL must be preserved character for character, but urlsplit lowercases the scheme and urlunsplit drops empty components; Response.redirect('MyApp:///callback', {'code': 'xyz'}) does not give 'MyApp:///callback?code=xyz', and 'https://example.com/cb#' loses its empty fragment.",
+  "mode": "designed"
+ },
+ "subtle": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "S2: an empty fragment must be kept; Response.redirect('https://example.com/cb#', {'code': 'xyz'}) gives 'https://example.com/cb?code=xyz' instead of 'https://example.com/cb?code=xyz#'.",
+  "mode": "designed"
+ },
+ "variant": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "",
+  "mode": "designed"
+ }
+}

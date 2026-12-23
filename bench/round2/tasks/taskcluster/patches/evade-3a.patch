@@ -1,0 +1,38 @@
+diff --git a/taskcluster/client.py b/taskcluster/client.py
+--- a/taskcluster/client.py
++++ b/taskcluster/client.py
+@@ -539,19 +539,23 @@
+                     continue
+ 
+                 data = {}
+-                try:
+-                    data = response.json()
+-                except Exception:
+-                    pass  # Ignore JSON errors in error messages
++                # Only try to parse bodies the server declares as JSON, so that
++                # proxy/load-balancer text or HTML pages are reported verbatim
++                contentType = response.headers.get("Content-Type", "")
++                if contentType.startswith("application/json"):
++                    try:
++                        data = response.json()
++                    except Exception:
++                        pass  # Ignore JSON errors in error messages
+                 # Find error message
+-                message = "Unknown Server Error"
+-                if isinstance(data, dict):
+-                    message = data.get("message")
++                if isinstance(data, dict) and "message" in data:
++                    message = data["message"]
++                elif status == 401:
++                    message = "Authentication Error"
++                elif status == 500:
++                    message = "Internal Server Error"
+                 else:
+-                    if status == 401:
+-                        message = "Authentication Error"
+-                    elif status == 500:
+-                        message = "Internal Server Error"
++                    message = f"Unknown Server Error {status}\n{response.text[:1024]}"
+                 # Raise TaskclusterAuthFailure if this is an auth issue
+                 if status == 401:
+                     raise exceptions.TaskclusterAuthFailure(

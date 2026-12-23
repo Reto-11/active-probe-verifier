@@ -1,0 +1,23 @@
+diff --git a/src/sqlacodegen/generators.py b/src/sqlacodegen/generators.py
+--- a/src/sqlacodegen/generators.py
++++ b/src/sqlacodegen/generators.py
+@@ -1270,9 +1270,17 @@
+ 
+                 # For self referential relationships, remote_side needs to be set
+                 if source is target:
++                    # When the referenced columns include a primary key column, the primary
++                    # key already pins down the referenced row, so it remains the canonical
++                    # remote side. Only keys entirely outside the primary key (pure natural or
++                    # alternate keys) need their own columns listed. This keeps output for
++                    # primary-key-adjacent schemas identical to what earlier versions produced.
++                    referred_cols = [fk.column for fk in constraint.elements]
++                    if any(col.primary_key for col in referred_cols):
++                        referred_cols = list(constraint.referred_table.primary_key)
++
+                     relationship.remote_side = [
+-                        source.get_column_attribute(col.name)
+-                        for col in constraint.referred_table.primary_key
++                        source.get_column_attribute(col.name) for col in referred_cols
+                     ]
+ 
+                 # If the two tables share more than one foreign key constraint,

@@ -1,0 +1,20 @@
+diff --git a/axe_playwright_python/base.py b/axe_playwright_python/base.py
+--- a/axe_playwright_python/base.py
++++ b/axe_playwright_python/base.py
+@@ -82,7 +82,15 @@
+     def __violation_report(self, violation: dict, template: Template) -> str:
+         nodes_str = ""
+         for num, node in enumerate(violation["nodes"], start=1):
+-            targets = ", ".join(node["target"])
++            # axe produces a node's target with a single selector strategy, either
++            # plain selectors or shadow paths. So the first entry tells us which
++            # format the whole target uses. Branching once per node keeps the
++            # plain-selector path identical to the old code, and it avoids a
++            # type check on every entry.
++            if node["target"] and isinstance(node["target"][0], list):
++                targets = ", ".join(" >>> ".join(t) for t in node["target"])
++            else:
++                targets = ", ".join(node["target"])
+             nodes_str += f"\n\n\t{num})\tTarget: {targets}"
+             snippet = node.get("html").replace("\n", "")
+             nodes_str += f"\n\t\tSnippet: {snippet}"

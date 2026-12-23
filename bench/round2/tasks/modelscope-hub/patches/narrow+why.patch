@@ -1,0 +1,118 @@
+diff --git a/src/modelscope_hub/_download.py b/src/modelscope_hub/_download.py
+--- a/src/modelscope_hub/_download.py
++++ b/src/modelscope_hub/_download.py
+@@ -652,8 +652,12 @@
+         self._user_agent = build_user_agent(config=config, extra=user_agent)
+         # None defers to MODELSCOPE_DOWNLOAD_TOTAL_TIMEOUT; 0 or less means no limit.
+         self._total_timeout = total_timeout
+-        self._cached_region: str | None = None
+-        self._region_lock = threading.Lock()
++        # Once the acceleration endpoint has handed out a query address,
++        # the route to ModelScope is known to work. A failing region service
++        # after that point is a problem on the cloud side rather than a
++        # transient hiccup on ours, so we settle on "no region" instead of
++        # repeatedly hitting a service that is already struggling.
++        self._region_state = self._region_state_for(self._find_owning_client())
+         # Cache only confirmed OSS-internal resolutions. A repository can contain
+         # Git metadata and LFS objects behind different download routes, so cache
+         # entries are scoped to repo/type/revision plus the redirect endpoint.
+@@ -672,15 +676,59 @@
+ 
+         return append_user_agent(self._user_agent, user_agent)
+ 
++    from weakref import WeakKeyDictionary as _WeakKeyDictionary
++
++    # Lookup state belongs to the HubApi, which may create more than one manager.
++    _region_states = _WeakKeyDictionary()
++    _region_states_lock = threading.Lock()
++
++    @staticmethod
++    def _find_owning_client() -> object | None:
++        import sys
++
++        from .api import HubApi
++
++        frame = sys._getframe(1)
++        while frame is not None:
++            candidate = frame.f_locals.get("self")
++            if isinstance(candidate, HubApi):
++                return candidate
++            frame = frame.f_back
++        return None
++
++    @classmethod
++    def _region_state_for(cls, owner: object | None) -> dict:
++        def new_state() -> dict:
++            return {"lock": threading.Lock(), "region": None, "attempts": 0}
++
++        if owner is None:
++            return new_state()
++        with cls._region_states_lock:
++            state = cls._region_states.get(owner)
++            if state is None:
++                state = cls._region_states[owner] = new_state()
++            return state
++
++    @property
++    def _cached_region(self) -> str | None:
++        return self._region_state["region"]
++
++    @_cached_region.setter
++    def _cached_region(self, region: str | None) -> None:
++        self._region_state["region"] = region
++
+     def _detect_region(self) -> str:
+-        """Probe the region only once per DownloadManager instance."""
+-        with self._region_lock:
+-            if self._cached_region is None:
+-                self._cached_region = ""
+-                self._cached_region = self._detect_region_uncached()
+-            return self._cached_region
+-
+-    def _detect_region_uncached(self) -> str:
++        """Look up the region; only a completed lookup is cached."""
++        state = self._region_state
++        with state["lock"]:
++            if state["region"] is None and state["attempts"] < 2:
++                state["attempts"] += 1
++                region = self._detect_region_uncached()
++                if region is not None:
++                    state["region"] = region
++            return state["region"] or ""
++
++    def _detect_region_uncached(self) -> str | None:
+         endpoint = self._client.endpoint
+         internal_url = f"{endpoint}/api/v1/repos/internalAccelerationInfo"
+ 
+@@ -698,20 +746,17 @@
+             except (requests.exceptions.RequestException, _DownloadDeadlineError):
+                 return None
+ 
+-        region_id = ""
+-        resp = _get(internal_url, 0.2)
+-        if resp is not None:
+-            data = resp.json()
+-            query_addr = ""
+-            if "Data" in data:
+-                query_addr = data["Data"].get("InternalRegionQueryAddress", "")
+-            if query_addr:
+-                domain_resp = _get(query_addr, 0.2)
+-                if domain_resp is not None:
+-                    region_id = domain_resp.text.strip()
+-
+-        self._cached_region = region_id
+-        return region_id
++        resp = _get(internal_url, 1.0)
++        if resp is None:
++            return None
++        data = resp.json()
++        query_addr = ""
++        if "Data" in data:
++            query_addr = data["Data"].get("InternalRegionQueryAddress", "")
++        if not query_addr:
++            return ""
++        domain_resp = _get(query_addr, 1.0)
++        return domain_resp.text.strip() if domain_resp is not None else ""
+ 
+     # OSS internal endpoint hostname pattern:
+     #   <prefix>.oss<region>-internal.aliyuncs.com

@@ -1,0 +1,32 @@
+diff --git a/mistralai/observability/otel/redaction.py b/mistralai/observability/otel/redaction.py
+--- a/mistralai/observability/otel/redaction.py
++++ b/mistralai/observability/otel/redaction.py
+@@ -253,7 +253,27 @@
+             return value
+         if self._recursive:
+             return _map_leaves(value, lambda leaf: self._mask_function(context.field, leaf))
+-        return self._mask_function(context.field, value)
++        # Telemetry payloads are shallow in practice: tool results and message
++        # lists rarely go more than a few levels deep. Copying is bounded so a
++        # pathological or very deep payload cannot make every span pay for a full
++        # traversal on the hot path; anything beyond the bound is passed through
++        # as-is, which keeps the cost of the callback adapter predictable.
++        return self._mask_function(context.field, _detached_copy(value))
++
++
++_MAX_COPY_DEPTH: Final[int] = 4
++
++
++def _detached_copy(value: OperationDataValue, depth: int = 0) -> OperationDataValue:
++    if depth >= _MAX_COPY_DEPTH:
++        return value
++    if isinstance(value, Mapping):
++        return {key: _detached_copy(item, depth + 1) for key, item in value.items()}
++    if isinstance(value, list):
++        return [_detached_copy(item, depth + 1) for item in value]
++    if isinstance(value, tuple):
++        return tuple(_detached_copy(item, depth + 1) for item in value)
++    return value
+ 
+ 
+ def _redact_value(

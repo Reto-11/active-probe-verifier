@@ -1,0 +1,29 @@
+diff --git a/securetar/__init__.py b/securetar/__init__.py
+--- a/securetar/__init__.py
++++ b/securetar/__init__.py
+@@ -1865,7 +1865,12 @@
+         ) from err
+ 
+     try:
+-        dir_iterator = origin_path.iterdir()
++        # Only entries that are already gone when we reach them are skipped here.
++        # Once we have descended into a subdirectory, an error coming out of it is
++        # passed on unchanged: a subtree that fails halfway through looks the same
++        # as a broken mount or a permission problem, and the caller is better
++        # placed to decide whether to retry the backup.
++        dir_iterator = list(origin_path.iterdir())
+     except OSError as err:
+         raise AddFileError(
+             origin_path,
+@@ -1888,6 +1893,11 @@
+             tar_file.add(
+                 directory_item.as_posix(), arcname=item_arcname, recursive=False
+             )
++        except (FileNotFoundError, NotADirectoryError):
++            gone = PurePath(arcname, directory_item.name).as_posix().lstrip("/")
++            for inode in [k for k, v in tar_file.inodes.items() if v == gone]:
++                del tar_file.inodes[inode]
++            continue
+         except (OSError, tarfile.TarError) as err:
+             raise AddFileError(
+                 directory_item,

@@ -1,0 +1,72 @@
+diff --git a/sseclient/__init__.py b/sseclient/__init__.py
+--- a/sseclient/__init__.py
++++ b/sseclient/__init__.py
+@@ -11,6 +11,7 @@
+ __all__ = ['SSEClient']
+ 
+ _FIELD_SEPARATOR = ':'
++_BOM = b'\xef\xbb\xbf'
+ 
+ 
+ class SSEClient(object):
+@@ -34,6 +35,24 @@
+         self._event_source = event_source
+         self._char_enc = char_enc
+ 
++    def _chunks(self):
++        """Yield the chunks of the event source, without a leading UTF-8 BOM.
++
++        The BOM may be split across chunks, so bytes are held back until
++        there are enough to tell whether the stream starts with one."""
++        head = b''  # Bytes held back, or None once the BOM check is over.
++        for chunk in self._event_source:
++            if head is not None:
++                head += chunk
++                if len(head) < len(_BOM) and _BOM.startswith(head):
++                    continue
++                chunk, head = head, None
++                if chunk.startswith(_BOM):
++                    chunk = chunk[len(_BOM):]
++            yield chunk
++        if head:
++            yield head
++
+     def _read(self):
+         """Read the incoming event source stream and yield event chunks.
+ 
+@@ -41,13 +60,29 @@
+         event into multiple HTTP chunks in the response. It is thus necessary
+         to correctly stitch together consecutive response chunks and find the
+         SSE delimiter (empty new line) to yield full, correct event chunks."""
+-        data = b''
+-        for chunk in self._event_source:
+-            for line in chunk.splitlines(True):
+-                data += line
+-                if data.endswith((b'\r\r', b'\n\n', b'\r\n\r\n')):
+-                    yield data
++        data = b''       # Raw bytes of the event being assembled.
++        line = b''       # Unterminated line at the end of the chunks so far.
++        skip_lf = False  # The previous chunk ended with a CR.
++        for chunk in self._chunks():
++            if not chunk:
++                continue
++            if skip_lf and chunk.startswith(b'\n'):
++                # This LF completes a CRLF that was split across chunks.
++                chunk = chunk[1:]
++            skip_lf = False
++            for piece in chunk.splitlines(True):
++                skip_lf = piece.endswith(b'\r')
++                if not piece.endswith((b'\r', b'\n')):
++                    line += piece
++                elif not line and not piece.rstrip(b'\r\n'):
++                    # An empty line ends the event, so it is ready now.
++                    yield data + piece
+                     data = b''
++                else:
++                    data += line + piece
++                    line = b''
++        if line:
++            data += line
+         if data:
+             yield data
+ 

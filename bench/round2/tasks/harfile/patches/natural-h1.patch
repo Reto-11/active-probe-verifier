@@ -1,0 +1,45 @@
+diff --git a/src/harfile/__init__.py b/src/harfile/__init__.py
+--- a/src/harfile/__init__.py
++++ b/src/harfile/__init__.py
+@@ -118,11 +118,12 @@
+         value: BaseException | None,
+         traceback: TracebackType | None,
+     ) -> None:
+-        if type is None:
++        if type is None or not self._is_first_entry:
+             self.close()
+-        elif self._is_managed_fd:
+-            self._fd.close()
+-        self.closed = True
++        else:
++            self.closed = True
++            if self._is_managed_fd:
++                self._fd.close()
+         return None
+ 
+     def add_entry(
+@@ -139,11 +140,9 @@
+         comment: str | None = None,
+     ) -> None:
+         """Add an HTTP request to the HAR file."""
+-        if not self._has_preable:
+-            self._write_preamble()
+-            self._has_preable = True
++        if self.closed:
++            raise ValueError("I/O operation on closed HAR file")
+         separator = "\n" if self._is_first_entry else ",\n"
+-        self._is_first_entry = False
+         dumps = _encode
+         # ISO 8601 output never needs escaping, so only user-supplied strings go through the encoder.
+         if isinstance(startedDateTime, datetime):
+@@ -169,6 +168,10 @@
+         if comment:
+             chunk += f',\n                "comment": {dumps(comment)}'
+         chunk += "\n            }"
++        if not self._has_preable:
++            self._write_preamble()
++            self._has_preable = True
++        self._is_first_entry = False
+         self._fd.write(chunk)
+ 
+     def _write_preamble(self) -> None:

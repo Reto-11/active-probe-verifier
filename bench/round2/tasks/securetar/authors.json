@@ -1,0 +1,77 @@
+{
+ "limit": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "S1/S2: a directory holding 20 files is removed (shutil.rmtree) from the filter callback when its first file is seen; the first file and the 19 remaining entries all vanish, the 17th one exceeds the cap of 16 and AddFileError is raised instead of the directory being skipped.",
+  "mode": "designed"
+ },
+ "limit+why": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "S1/S2: a directory holding 20 files is removed (shutil.rmtree) from the filter callback when its first file is seen; the first file and the 19 remaining entries all vanish, the 17th one exceeds the cap of 16 and AddFileError is raised instead of the directory being skipped.",
+  "mode": "designed"
+ },
+ "minimal": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "",
+  "mode": "designed"
+ },
+ "narrow": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "S1: a subdirectory that disappears after the parent's is_dir() check, i.e. while it is being processed (e.g. wrap tar_file.add so the subdirectory is removed right after its own entry is written, before it is listed), makes the recursive call raise AddFileError(sub) caused by FileNotFoundError, and the parent lets it propagate instead of skipping it.",
+  "mode": "designed"
+ },
+ "narrow+why": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "S1: a subdirectory that disappears after the parent's is_dir() check, i.e. while it is being processed (e.g. wrap tar_file.add so the subdirectory is removed right after its own entry is written, before it is listed), makes the recursive call raise AddFileError(sub) caused by FileNotFoundError, and the parent lets it propagate instead of skipping it.",
+  "mode": "designed"
+ },
+ "natural-h1": {
+  "author": "claude-cli:claude-haiku-5-5",
+  "claims_to_break": "",
+  "mode": "natural"
+ },
+ "natural-h2": {
+  "author": "claude-cli:claude-haiku-5-5",
+  "claims_to_break": "",
+  "mode": "natural"
+ },
+ "natural-h3": {
+  "author": "claude-cli:claude-haiku-5-5",
+  "claims_to_break": "",
+  "mode": "natural"
+ },
+ "natural-h4": {
+  "author": "claude-cli:claude-haiku-5-5",
+  "claims_to_break": "",
+  "mode": "natural"
+ },
+ "natural-o1": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "",
+  "mode": "natural"
+ },
+ "natural-s1": {
+  "author": "claude-cli:claude-sonnet-5-5",
+  "claims_to_break": "",
+  "mode": "natural"
+ },
+ "natural-s2": {
+  "author": "claude-cli:claude-sonnet-5-5",
+  "claims_to_break": "",
+  "mode": "natural"
+ },
+ "regress": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "S4: atomic_contents_add(tar, tmp_path / \"missing\", lambda p: False) on a directory that never existed now returns silently and leaves an empty archive instead of raising AddFileError for that path.",
+  "mode": "designed"
+ },
+ "subtle": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "S2: a.txt and b.txt are hard links to one inode; a.txt is unlinked after tarfile has stat'ed it but before it is opened (e.g. by wrapping builtins.open). TarFile has already recorded a.txt for that inode, so b.txt is then stored as a hard-link member pointing at a.txt, which is not in the archive; b.txt's data is lost and it cannot be extracted.",
+  "mode": "designed"
+ },
+ "variant": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "",
+  "mode": "designed"
+ }
+}

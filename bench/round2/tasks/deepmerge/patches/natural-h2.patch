@@ -1,0 +1,71 @@
+diff --git a/deepmerge/extended_set.py b/deepmerge/extended_set.py
+--- a/deepmerge/extended_set.py
++++ b/deepmerge/extended_set.py
+@@ -1,4 +1,4 @@
+-from typing import Sequence, Any, Dict, List
++from typing import Sequence, Any, Dict, List, Optional
+ 
+ 
+ class ExtendedSet(set):
+@@ -14,36 +14,41 @@
+     """
+ 
+     def __init__(self, elements: Sequence) -> None:
+-        # Elements are grouped into buckets keyed by their (possibly lossy)
+-        # hash. Membership and insertion compare a candidate against the
+-        # members of the matching bucket using equality, so two distinct
+-        # elements that merely collide on the hash are not treated as equal.
++        # Hashable elements are grouped into buckets keyed by their hash, which
++        # is consistent with equality for hashable values. Unhashable elements
++        # have no usable hash, so they are kept in a flat list and compared
++        # against every candidate.
+         self._buckets: Dict[int, List[Any]] = {}
++        self._unhashable: List[Any] = []
+         for element in elements:
+             self._insert(element)
+ 
+     def _insert(self, element: Any) -> None:
+-        bucket = self._buckets.setdefault(self._hash_element(element), [])
+-        if not any(element == existing for existing in bucket):
+-            bucket.append(element)
+-        return
++        if self._contains(element):
++            return
++        key = self._try_hash(element)
++        if key is None:
++            self._unhashable.append(element)
++        else:
++            self._buckets.setdefault(key, []).append(element)
+ 
+-    def _hash_element(self, element: Any) -> int:
++    @staticmethod
++    def _try_hash(element: Any) -> Optional[int]:
+         try:
+             return hash(element)
+         except TypeError:
+-            # Defining __hash__ does not guarantee that hashing succeeds:
+-            # tuples may contain unhashable members.
+-            pass
++            # Unhashable values (including tuples holding unhashable members)
++            # have no hash consistent with equality.
++            return None
+ 
+-        if isinstance(element, dict):
+-            sorted_keys = sorted(element.keys(), key=repr)
+-            return hash(",".join([f"{key}:{element[key]}" for key in sorted_keys]))
++    def _contains(self, obj: Any) -> bool:
++        key = self._try_hash(obj)
++        if key is None:
++            candidates = [e for bucket in self._buckets.values() for e in bucket]
+         else:
+-            return hash(str(element))
++            candidates = list(self._buckets.get(key, []))
++        candidates = candidates + self._unhashable
++        return any(obj is existing or obj == existing for existing in candidates)
+ 
+     def __contains__(self, obj: Any) -> bool:
+-        bucket = self._buckets.get(self._hash_element(obj))
+-        if bucket is None:
+-            return False
+-        return any(obj == existing for existing in bucket)
++        return self._contains(obj)

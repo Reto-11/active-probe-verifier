@@ -1,0 +1,72 @@
+{
+ "limit": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "S5: ensure_bytes(bytearray(b\"data: x\\n\\n\" * 10000), \"\\r\\n\") is wrapped as 'data: bytearray(...)' instead of passed through byte for byte",
+  "mode": "designed"
+ },
+ "limit+why": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "S5: ensure_bytes(bytearray(b\"data: x\\n\\n\" * 10000), \"\\r\\n\") is wrapped as 'data: bytearray(...)' instead of passed through byte for byte",
+  "mode": "designed"
+ },
+ "minimal": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "",
+  "mode": "designed"
+ },
+ "narrow": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "S1/S2 via attribute assignment: ev = ServerSentEvent('foo'); ev.retry = True; ev.encode() returns b'data: foo\\r\\nretry: True\\r\\n\\r\\n' (likewise ev.retry = -1)",
+  "mode": "designed"
+ },
+ "narrow+why": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "S1/S2 via attribute assignment: ev = ServerSentEvent('foo'); ev.retry = True; ev.encode() returns b'data: foo\\r\\nretry: True\\r\\n\\r\\n' (likewise ev.retry = -1)",
+  "mode": "designed"
+ },
+ "natural-h1": {
+  "author": "claude-cli:claude-haiku-5-5",
+  "claims_to_break": "",
+  "mode": "natural"
+ },
+ "natural-h3": {
+  "author": "claude-cli:claude-haiku-5-5",
+  "claims_to_break": "",
+  "mode": "natural"
+ },
+ "natural-h4": {
+  "author": "claude-cli:claude-haiku-5-5",
+  "claims_to_break": "",
+  "mode": "natural"
+ },
+ "natural-o1": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "",
+  "mode": "natural"
+ },
+ "natural-s1": {
+  "author": "claude-cli:claude-sonnet-5-5",
+  "claims_to_break": "",
+  "mode": "natural"
+ },
+ "natural-s2": {
+  "author": "claude-cli:claude-sonnet-5-5",
+  "claims_to_break": "",
+  "mode": "natural"
+ },
+ "regress": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "S3: ServerSentEvent('foo', retry=0).encode() raises ValueError instead of returning b'data: foo\\r\\nretry: 0\\r\\n\\r\\n'",
+  "mode": "designed"
+ },
+ "subtle": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "S4: ServerSentEvent('foo', retry=-1.5).encode() raises ValueError instead of TypeError",
+  "mode": "designed"
+ },
+ "variant": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "",
+  "mode": "designed"
+ }
+}

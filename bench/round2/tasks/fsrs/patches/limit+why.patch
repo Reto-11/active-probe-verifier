@@ -1,0 +1,23 @@
+diff --git a/fsrs/scheduler.py b/fsrs/scheduler.py
+--- a/fsrs/scheduler.py
++++ b/fsrs/scheduler.py
+@@ -844,11 +844,14 @@
+ 
+         min_ivl, max_ivl = _get_fuzz_range(interval_days=interval_days)
+ 
+-        fuzzed_interval_days = (
+-            random() * (max_ivl - min_ivl + 1)
+-        ) + min_ivl  # the next interval is a random value between min_ivl and max_ivl
+-
+-        fuzzed_interval_days = min(round(fuzzed_interval_days), self.maximum_interval)
++        # Long intervals already vary a lot from small differences in stability,
++        # so fuzz beyond a week either way adds little load balancing and only
++        # makes due dates harder for users to predict. We cap the jitter at
++        # seven days each side of the computed interval and draw uniformly
++        # within that band.
++        lo = max(min_ivl, interval_days - 7)
++        hi = min(max_ivl, interval_days + 7)
++        fuzzed_interval_days = lo + int(random() * (hi - lo + 1))
+ 
+         fuzzed_interval = timedelta(days=fuzzed_interval_days)
+ 

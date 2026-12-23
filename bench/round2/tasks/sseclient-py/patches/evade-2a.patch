@@ -1,0 +1,38 @@
+diff --git a/sseclient/__init__.py b/sseclient/__init__.py
+--- a/sseclient/__init__.py
++++ b/sseclient/__init__.py
+@@ -42,10 +42,33 @@
+         to correctly stitch together consecutive response chunks and find the
+         SSE delimiter (empty new line) to yield full, correct event chunks."""
+         data = b''
++        pending_cr = False
++        bom_left = b'\xef\xbb\xbf'
+         for chunk in self._event_source:
++            # Skip a UTF-8 byte order mark at the very start of the stream,
++            # even when it is split across chunks.
++            if bom_left:
++                n = 0
++                while (n < len(chunk) and bom_left
++                       and chunk[n:n + 1] == bom_left[:1]):
++                    n += 1
++                    bom_left = bom_left[1:]
++                if n < len(chunk):
++                    bom_left = b''
++                chunk = chunk[n:]
+             for line in chunk.splitlines(True):
++                # A CRLF split between chunks is still a single line ending.
++                if pending_cr:
++                    pending_cr = False
++                    if line == b'\n':
++                        continue
++                if line.endswith(b'\r\n'):
++                    line = line[:-2] + b'\n'
++                elif line.endswith(b'\r'):
++                    line = line[:-1] + b'\n'
++                    pending_cr = True
+                 data += line
+-                if data.endswith((b'\r\r', b'\n\n', b'\r\n\r\n')):
++                if data.endswith(b'\n\n'):
+                     yield data
+                     data = b''
+         if data:

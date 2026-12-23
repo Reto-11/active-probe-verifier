@@ -1,0 +1,33 @@
+diff --git a/src/jacobi/_jacobi.py b/src/jacobi/_jacobi.py
+--- a/src/jacobi/_jacobi.py
++++ b/src/jacobi/_jacobi.py
+@@ -190,16 +190,24 @@
+             rei = c[-1, -1] ** 0.5
+ 
+             # update estimates that have smaller estimated error
+-            sub_todo = rei < res_err[todo]
++            improved = rei < res_err[todo]
+             todo1 = todo.copy()
+-            todo[todo1] = sub_todo
+-            res[todo] = ri[sub_todo]
+-            res_err[todo] = rei[sub_todo]
++            upd = todo1.copy()
++            upd[todo1] = improved
++            res[upd] = ri[improved]
++            res_err[upd] = rei[improved]
++
++            # only give up on an output without improvement once an estimate
++            # with polynomial degree maxgrad has been made
++            if grad >= maxgrad:
++                sub_todo = improved.copy()
++            else:
++                sub_todo = np.ones_like(improved)
+ 
+             # do not improve estimates further which meet the tolerance
+             if rtol > 0:
+                 sub_todo &= rei > rtol * np.abs(ri)
+-                todo[todo1] = sub_todo
++            todo[todo1] = sub_todo
+ 
+             if diagnostic is not None:
+                 re2 = res_err.copy()

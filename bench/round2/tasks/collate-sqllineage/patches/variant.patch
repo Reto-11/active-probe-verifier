@@ -1,0 +1,61 @@
+diff --git a/collate_sqllineage/core/holders.py b/collate_sqllineage/core/holders.py
+--- a/collate_sqllineage/core/holders.py
++++ b/collate_sqllineage/core/holders.py
+@@ -28,6 +28,23 @@
+             return set()
+ 
+         column_graph = self.graph.subgraph(column_nodes)
++        component = {}
++        for members in nx.strongly_connected_components(column_graph):
++            for member in members:
++                component[member] = members
++        # Edges inside a cycle only move values around the cycle, so they do not decide ends
++        acyclic = nx.DiGraph()
++        acyclic.add_nodes_from(column_nodes)
++        acyclic.add_edges_from(
++            (u, v) for u, v in column_graph.edges if v not in component[u]
++        )
++        feeds_table = set()
++        pending = [n for n in column_nodes if isinstance(n.parent, Table)]
++        while pending:
++            for pred in acyclic.predecessors(pending.pop()):
++                if pred not in feeds_table:
++                    feeds_table.add(pred)
++                    pending.append(pred)
+ 
+         # Find source and target columns more efficiently
+         source_columns = set()
+@@ -35,21 +52,22 @@
+ 
+         # Process nodes only once to determine sources and targets
+         for node in column_nodes:
+-            in_degree = column_graph.in_degree(node)
+-            out_degree = column_graph.out_degree(node)
+-
+-            if in_degree == 0:
++            is_table_column = isinstance(node.parent, Table)
++            on_cycle = len(component[node]) > 1 or column_graph.has_edge(node, node)
++
++            if acyclic.in_degree(node) == 0 and (is_table_column or not on_cycle):
+                 # Exclude SubQuery-qualified source columns when exclude_subquery=True
+                 # EXCEPT for wildcard columns (*) which should always be included
+-                if (
+-                    not exclude_subquery
+-                    or isinstance(node.parent, Table)
+-                    or node.raw_name == "*"
++                if not exclude_subquery or is_table_column or node.raw_name == "*":
++                    source_columns.add(node)
++            if is_table_column:
++                if not any(
++                    isinstance(s.parent, Table) or s in feeds_table
++                    for s in acyclic.successors(node)
+                 ):
+-                    source_columns.add(node)
+-            if out_degree == 0 and isinstance(node, Column):
+-                if not exclude_subquery or isinstance(node.parent, Table):
+                     target_columns.add(node)
++            elif not exclude_subquery and column_graph.out_degree(node) == 0:
++                target_columns.add(node)
+ 
+         # Skip full processing if no valid sources or targets
+         if not source_columns or not target_columns:

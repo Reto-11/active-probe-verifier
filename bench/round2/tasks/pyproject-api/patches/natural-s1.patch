@@ -1,0 +1,48 @@
+diff --git a/src/pyproject_api/_via_fresh_subprocess.py b/src/pyproject_api/_via_fresh_subprocess.py
+--- a/src/pyproject_api/_via_fresh_subprocess.py
++++ b/src/pyproject_api/_via_fresh_subprocess.py
+@@ -2,6 +2,7 @@
+ 
+ __lazy_modules__ = ["subprocess"]
+ 
++import json
+ import os
+ import sys
+ from contextlib import contextmanager
+@@ -16,6 +17,17 @@
+     from pathlib import Path
+ 
+     from packaging.requirements import Requirement
++
++
++_BACKEND_PATHS_ENV = "_PYPROJECT_API_BACKEND_PATHS"
++_BOOTSTRAP = (
++    "import sys, os, json, runpy\n"
++    f"paths = [os.path.abspath(p) for p in json.loads(os.environ.pop({_BACKEND_PATHS_ENV!r}))]\n"
++    "script = os.path.abspath(sys.argv[1])\n"
++    "sys.argv = sys.argv[1:]\n"
++    "sys.path[0:1] = [os.path.dirname(script), *paths]\n"
++    "runpy.run_path(script, run_name='__main__')\n"
++)
+ 
+ 
+ class SubprocessFrontend(Frontend):
+@@ -48,11 +60,14 @@
+     @contextmanager
+     def _send_msg(self, cmd: str, result_file: Path, msg: str) -> Generator[SubprocessCmdStatus, None, None]:  # ruff:ignore[unused-method-argument]  # mirrors the Frontend._send_msg signature
+         env = os.environ.copy()
+-        if backend := os.pathsep.join(str(i) for i in self._backend_paths):
+-            # backend-path goes first (PEP 517), but what the caller already put on PYTHONPATH must stay importable
+-            env["PYTHONPATH"] = os.pathsep.join(filter(None, (backend, env.get("PYTHONPATH"))))
++        env.pop(_BACKEND_PATHS_ENV, None)
++        args = [self.executable, *self.backend_args]
++        if self._backend_paths:
++            # backend-path goes first (PEP 517); passed as JSON so separators inside a path are taken literally
++            env[_BACKEND_PATHS_ENV] = json.dumps([str(i) for i in self._backend_paths])
++            args = [self.executable, "-c", _BOOTSTRAP, *self.backend_args]
+         process = Popen(  # ruff:ignore[subprocess-without-shell-equals-true]  # fixed argv, no shell
+-            args=[self.executable, *self.backend_args],
++            args=args,
+             stdout=PIPE,
+             stderr=PIPE,
+             stdin=PIPE,

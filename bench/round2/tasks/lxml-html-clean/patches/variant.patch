@@ -1,0 +1,37 @@
+diff --git a/lxml_html_clean/clean.py b/lxml_html_clean/clean.py
+--- a/lxml_html_clean/clean.py
++++ b/lxml_html_clean/clean.py
+@@ -86,6 +86,24 @@
+     if opening is None:
+         return False
+     return _conditional_comment_close_re.search(text, opening.end()) is not None
++
++
++_PLAIN_TEXT_TAGS = frozenset([
++    'noscript', 'noembed', 'noframes', 'iframe', 'xmp',
++    'title', 'textarea', 'style', 'script'])
++
++
++def _comments_closing_plain_text_ancestor(doc):
++    found = {}
++    for el in doc.iter(etree.Element):
++        tag = el.tag
++        if not isinstance(tag, str) or tag.lower() not in _PLAIN_TEXT_TAGS:
++            continue
++        end_tag = re.compile(r'</%s[ \t\n\r\f/>]' % tag.lower(), re.I | re.ASCII)
++        for comment in el.iter(etree.Comment):
++            if comment not in found and end_tag.search(comment.text or ''):
++                found[comment] = None
++    return list(found)
+ 
+ def _remove_css_comments(style):
+     """Remove CSS /* ... */ comments in O(n) time using str.find()."""
+@@ -605,6 +623,8 @@
+         self._kill_elements(
+             doc, lambda el: _has_conditional_comment(el.text),
+             etree.Comment)
++        for comment in _comments_closing_plain_text_ancestor(doc):
++            comment.drop_tree()
+ 
+     def _kill_elements(self, doc, condition, iterate=None):
+         bad = []

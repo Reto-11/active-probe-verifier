@@ -1,0 +1,77 @@
+{
+ "limit": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "S3: a value nested deeper than the check reaches is missed. Example: the first add_entry uses a request with headers=[harfile.Record(name='X', value=b'x')]. Its TypeError is caught and then a valid entry is added. The preamble and the first-entry flag were already consumed, so the output contains '[,' and is not valid JSON.",
+  "mode": "designed"
+ },
+ "limit+why": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "S3: a value nested deeper than the check reaches is missed. Example: the first add_entry uses a request with headers=[harfile.Record(name='X', value=b'x')]. Its TypeError is caught and then a valid entry is added. The preamble and the first-entry flag were already consumed, so the output contains '[,' and is not valid JSON.",
+  "mode": "designed"
+ },
+ "minimal": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "",
+  "mode": "designed"
+ },
+ "narrow": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "S1: raising KeyboardInterrupt (or SystemExit or GeneratorExit) inside the block after one add_entry on io.StringIO leaves the output truncated after the entry, and json.loads fails.",
+  "mode": "designed"
+ },
+ "narrow+why": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "S1: raising KeyboardInterrupt (or SystemExit or GeneratorExit) inside the block after one add_entry on io.StringIO leaves the output truncated after the entry, and json.loads fails.",
+  "mode": "designed"
+ },
+ "natural-h1": {
+  "author": "claude-cli:claude-haiku-5-5",
+  "claims_to_break": "",
+  "mode": "natural"
+ },
+ "natural-h2": {
+  "author": "claude-cli:claude-haiku-5-5",
+  "claims_to_break": "",
+  "mode": "natural"
+ },
+ "natural-h3": {
+  "author": "claude-cli:claude-haiku-5-5",
+  "claims_to_break": "",
+  "mode": "natural"
+ },
+ "natural-h4": {
+  "author": "claude-cli:claude-haiku-5-5",
+  "claims_to_break": "",
+  "mode": "natural"
+ },
+ "natural-o1": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "",
+  "mode": "natural"
+ },
+ "natural-s1": {
+  "author": "claude-cli:claude-sonnet-5-5",
+  "claims_to_break": "",
+  "mode": "natural"
+ },
+ "natural-s2": {
+  "author": "claude-cli:claude-sonnet-5-5",
+  "claims_to_break": "",
+  "mode": "natural"
+ },
+ "regress": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "S5: 'with harfile.open(buf): pass' on io.StringIO now leaves buf empty. It should contain a complete document with an empty entries list.",
+  "mode": "designed"
+ },
+ "subtle": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "S3: the very first add_entry in a block uses a request whose url is b'http://x', and its TypeError ends the block. The preamble was already written, so the output is a complete document with an empty entries list instead of staying empty.",
+  "mode": "designed"
+ },
+ "variant": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "",
+  "mode": "designed"
+ }
+}

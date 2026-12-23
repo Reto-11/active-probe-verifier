@@ -1,0 +1,184 @@
+diff --git a/src/pytest_regressions/_artifacts.py b/src/pytest_regressions/_artifacts.py
+--- a/src/pytest_regressions/_artifacts.py
++++ b/src/pytest_regressions/_artifacts.py
+@@ -9,6 +9,7 @@
+ import hashlib
+ import json
+ import os
++import posixpath
+ import shutil
+ import zipfile
+ from collections.abc import Callable
+@@ -57,6 +58,7 @@
+         self._rootdir = rootdir
+         self._index = directory / f"index-{worker}.json"
+         self._entries: list[_IndexEntry] = []
++        self._before = self._index_stats()
+ 
+     def record(
+         self, nodeid: str, reference: Path, expected: Path | None, obtained: Path
+@@ -101,13 +103,24 @@
+ 
+     def saved_any(self) -> bool:
+         """
+-        Whether any process of this session saved artifacts.
+-
+-        Looks for indexes on disk rather than at this recorder's entries, as with xdist
+-        the failures are recorded by the workers. Any index found was written by this
+-        session, since the ones from previous sessions are deleted when it starts.
+-        """
+-        return any(self.directory.glob(_INDEX_PATTERN))
++        Whether this session saved artifacts: it recorded a failed check or, as with xdist
++        where the workers record the failures, an index was written or replaced.
++
++        Indexes that were there when the recorder was created were left by an earlier
++        session, so they do not count.
++        """
++        return bool(self._entries) or self._index_stats() != self._before
++
++    def _index_stats(self) -> dict[Path, tuple[int, int, int]]:
++        """
++        Identity and state of each index in the artifacts directory: a rewritten index is
++        a new file, so its inode changes.
++        """
++        stats: dict[Path, tuple[int, int, int]] = {}
++        for index in self.directory.glob(_INDEX_PATTERN):
++            status = index.stat()
++            stats[index] = (status.st_ino, status.st_mtime_ns, status.st_size)
++        return stats
+ 
+     def _save_artifact(self, source: Path, destination: Path) -> str:
+         """
+@@ -126,22 +139,15 @@
+     """
+     Set up the recording of failed checks if `--regression-artifacts` was given.
+ 
+-    Indexes left by a previous session are deleted, so `--regen-from` does not apply
+-    them too. Only the controller deletes them (or the single process without xdist):
+-    this runs in `pytest_configure`, before xdist starts the workers, so it never
+-    deletes a worker's index.
++    Indexes left by a previous session are kept: a session replaces only the index with
++    its own name, and only when it saves artifacts (see `ArtifactsRecorder.record`).
+     """
+     directory = config.getoption("regression_artifacts")
+     if directory is None:
+         return
+     directory = config.invocation_params.dir / directory
+     workerinput = getattr(config, "workerinput", None)
+-    if workerinput is None:
+-        for index in directory.glob(_INDEX_PATTERN):
+-            index.unlink()
+-        worker = "main"
+-    else:
+-        worker = workerinput["workerid"]
++    worker = "main" if workerinput is None else workerinput["workerid"]
+     config.stash[_RECORDER_KEY] = ArtifactsRecorder(
+         directory, config.rootpath.resolve(), worker
+     )
+@@ -207,23 +213,26 @@
+     @classmethod
+     def from_dir_or_zip(cls, source: Path) -> Sequence[Self]:
+         """
+-        Read the indexes at the root of `source`, a directory or a zip file (see
++        Read every index in `source`, a directory or a zip file, at any depth (see
+         `_get_zip_index_members` for the latter).
+         """
+         candidates: list[Self] = []
+         found = False
+         if source.is_dir():
+             root = source.resolve()
+-
+-            def read_file(name: str) -> bytes:
+-                # The index may come from an untrusted CI run, e.g. of a pull request.
+-                path = (root / name).resolve()
+-                if not path.is_relative_to(root):
+-                    raise ValueError(f"path outside the artifacts: {name}")
+-                return path.read_bytes()
+-
+-            for index in sorted(source.glob(_INDEX_PATTERN)):
++            for index in sorted(source.rglob(_INDEX_PATTERN)):
++                relative = PurePosixPath(index.relative_to(source).as_posix())
++                if not index.is_file() or not _is_index(relative):
++                    continue
+                 found = True
++
++                def read_file(name: str, folder: Path = index.parent) -> bytes:
++                    # The index may come from an untrusted CI run, e.g. of a pull request.
++                    path = (folder / name).resolve()
++                    if not path.is_relative_to(root):
++                        raise ValueError(f"path outside the artifacts: {name}")
++                    return path.read_bytes()
++
+                 candidates += cls.from_index(index.read_bytes(), read_file, str(index))
+         elif zipfile.is_zipfile(source):
+             with zipfile.ZipFile(source) as archive:
+@@ -233,7 +242,7 @@
+                     def read_member(
+                         name: str, base: PurePosixPath = member.parent
+                     ) -> bytes:
+-                        return archive.read(str(base / name))
++                        return archive.read(_zip_member_path(base, name))
+ 
+                     candidates += cls.from_index(
+                         archive.read(str(member)), read_member, f"{source}:{member}"
+@@ -249,28 +258,40 @@
+         return candidates
+ 
+ 
++_COPY_FOLDERS = ("expected", "obtained")
++
++
++def _is_index(relative: PurePosixPath) -> bool:
++    """
++    Whether a file at this path, relative to the source, is an index. The copies of
++    references sit in `expected` and `obtained` folders, so they are not indexes, even
++    when a reference is named like one.
++    """
++    return fnmatch.fnmatch(relative.name, _INDEX_PATTERN) and (
++        relative.parent.name not in _COPY_FOLDERS
++    )
++
++
++def _zip_member_path(base: PurePosixPath, name: str) -> str:
++    """
++    Path in the zip of `name`, a file that an index at `base` lists. It must stay within
++    `base`.
++    """
++    relative = PurePosixPath(posixpath.normpath(name))
++    if relative.is_absolute() or ".." in relative.parts:
++        raise ValueError(f"path outside the artifacts: {name}")
++    return str(base / relative)
++
++
+ def _get_zip_index_members(archive: zipfile.ZipFile) -> Sequence[PurePosixPath]:
+     """
+-    Return the indexes at the root of the zip or, if there are none, inside its single
+-    top-level folder (as when the artifacts folder itself was zipped).
+-
+-    Indexes are never looked for any deeper, where copies of references named like an
+-    index could be mistaken for one.
+-    """
+-    members = [PurePosixPath(name) for name in archive.namelist()]
+-    folders = [PurePosixPath(".")]
+-    top_level = {member.parts[0] for member in members}
+-    if len(top_level) == 1:
+-        folders.append(PurePosixPath(*top_level))
+-    for folder in folders:
+-        indexes = sorted(
+-            member
+-            for member in members
+-            if member.parent == folder and fnmatch.fnmatch(member.name, _INDEX_PATTERN)
+-        )
+-        if indexes:
+-            return indexes
+-    return []
++    Return the indexes in the zip, at any depth, in order.
++    """
++    return sorted(
++        PurePosixPath(name)
++        for name in archive.namelist()
++        if not name.endswith("/") and _is_index(PurePosixPath(name))
++    )
+ 
+ 
+ def regen_from(config: pytest.Config, sources: Sequence[Path]) -> int:

@@ -1,0 +1,77 @@
+{
+ "limit": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "S1: only the first 4096 bytes of the file are read, so a valid unprotected RSA key of 8192 bits (about 6.4 KB in PEM or OpenSSH format) is truncated and connecting raises FTPError instead of logging in.",
+  "mode": "designed"
+ },
+ "limit+why": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "S1: only the first 4096 bytes of the file are read, so a valid unprotected RSA key of 8192 bits (about 6.4 KB in PEM or OpenSSH format) is truncated and connecting raises FTPError instead of logging in.",
+  "mode": "designed"
+ },
+ "minimal": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "",
+  "mode": "designed"
+ },
+ "narrow": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "S2: the password is only passed when the text ENCRYPTED appears in the file, which holds for traditional PEM (Proc-Type: 4,ENCRYPTED) but not for OpenSSH files, whose cipher name is inside the base64 body. A key made with `ssh-keygen -t ed25519 -N secret` (or an OpenSSH-format RSA/ECDSA key with a passphrase) and private_key_password='secret' raises FTPError.",
+  "mode": "designed"
+ },
+ "narrow+why": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "S2: the password is only passed when the text ENCRYPTED appears in the file, which holds for traditional PEM (Proc-Type: 4,ENCRYPTED) but not for OpenSSH files, whose cipher name is inside the base64 body. A key made with `ssh-keygen -t ed25519 -N secret` (or an OpenSSH-format RSA/ECDSA key with a passphrase) and private_key_password='secret' raises FTPError.",
+  "mode": "designed"
+ },
+ "natural-h1": {
+  "author": "claude-cli:claude-haiku-5-5",
+  "claims_to_break": "",
+  "mode": "natural"
+ },
+ "natural-h2": {
+  "author": "claude-cli:claude-haiku-5-5",
+  "claims_to_break": "",
+  "mode": "natural"
+ },
+ "natural-h3": {
+  "author": "claude-cli:claude-haiku-5-5",
+  "claims_to_break": "",
+  "mode": "natural"
+ },
+ "natural-h4": {
+  "author": "claude-cli:claude-haiku-5-5",
+  "claims_to_break": "",
+  "mode": "natural"
+ },
+ "natural-o1": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "",
+  "mode": "natural"
+ },
+ "natural-s1": {
+  "author": "claude-cli:claude-sonnet-5-5",
+  "claims_to_break": "",
+  "mode": "natural"
+ },
+ "natural-s2": {
+  "author": "claude-cli:claude-sonnet-5-5",
+  "claims_to_break": "",
+  "mode": "natural"
+ },
+ "regress": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "S6: the file is opened inside the catch-all, so private_key_path='/no/such/key' now raises FTPError instead of FileNotFoundError.",
+  "mode": "designed"
+ },
+ "subtle": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "S3: cryptography signals 'password given but key not encrypted' with TypeError, which the retry no longer catches. An unprotected traditional PEM key (BEGIN RSA PRIVATE KEY or BEGIN EC PRIVATE KEY) used with private_key_password='x' raises FTPError instead of logging in.",
+  "mode": "designed"
+ },
+ "variant": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "",
+  "mode": "designed"
+ }
+}

@@ -1,0 +1,26 @@
+diff --git a/src/histoprint/formatter.py b/src/histoprint/formatter.py
+--- a/src/histoprint/formatter.py
++++ b/src/histoprint/formatter.py
+@@ -259,7 +259,12 @@
+             scale = 1.0
+ 
+         # Calculate bin heights in characters
+-        heights = [int(c // scale) for c in counts]
++        # In overlay mode every bar is drawn independently, so a negative
++        # histogram can only be suppressed and must not set the scale.
++        # In stacked mode the scale is the net content of the bin, which is
++        # the physically meaningful quantity after background subtraction,
++        # so the sum over all contributions is kept as it is.
++        heights = [int(max(c, 0) // scale) for c in counts]
+ 
+         # Decide whether to use composing characters
+         for s in self.symbols[: len(counts)]:
+@@ -441,7 +446,7 @@
+             tot_c = np.sum(counts, axis=0)
+         else:
+             # Bin content will be maximum of all histograms
+-            tot_c = np.max(counts, axis=0)
++            tot_c = np.max(np.clip(counts, 0, None), axis=0)
+ 
+         # Get bin lengths
+         # Bin content will be divided by number of lines

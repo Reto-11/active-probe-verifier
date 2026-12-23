@@ -1,0 +1,82 @@
+diff --git a/src/typeguard/_checkers.py b/src/typeguard/_checkers.py
+--- a/src/typeguard/_checkers.py
++++ b/src/typeguard/_checkers.py
+@@ -41,7 +41,7 @@
+ # TypedDict from typing_extensions, and as of version 4.12.0
+ # typing_extensions.TypedDict is different from typing.TypedDict
+ # on all versions.
+-from typing_extensions import is_typeddict
++from typing_extensions import ReadOnly, is_typeddict
+ 
+ from ._config import ForwardRefPolicy
+ from ._exceptions import TypeCheckError, TypeHintWarning
+@@ -247,6 +247,37 @@
+                     raise
+ 
+ 
++def _unwrap_typeddict_annotation(
++    annotation: Any,
++    memo: TypeCheckMemo,
++) -> tuple[Any, Any]:
++    """
++    Strip Required, NotRequired, ReadOnly and Annotated wrappers from a
++    TypedDict item annotation, in any nesting order.
++
++    Returns the underlying type and whether the key was explicitly marked
++    Required (True), NotRequired (False), or neither (None).
++    """
++    required: Any = None
++    while True:
++        if isinstance(annotation, ForwardRef):
++            annotation = evaluate_forwardref(annotation, memo)
++            continue
++
++        if hasattr(annotation, "__metadata__"):  # Annotated[...]
++            annotation = annotation.__origin__
++            continue
++
++        origin = get_origin(annotation)
++        if origin is NotRequired or origin is Required:
++            if required is None:
++                required = origin is Required
++        elif origin is not ReadOnly:
++            return annotation, required
++
++        annotation = get_args(annotation)[0]
++
++
+ def check_typed_dict(
+     value: Any,
+     origin_type: Any,
+@@ -268,6 +299,7 @@
+             )
+             raise TypeCheckError(f"has unexpected extra key(s): {keys_formatted}")
+ 
++        argtype, _ = _unwrap_typeddict_annotation(argtype, memo)
+         for key in extra_keys:
+             argvalue = value[key]
+             try:
+@@ -279,17 +311,13 @@
+     # Detect NotRequired fields which are hidden by get_type_hints()
+     type_hints: dict[str, type] = {}
+     for key, annotation in origin_type.__annotations__.items():
+-        if isinstance(annotation, ForwardRef):
+-            annotation = evaluate_forwardref(annotation, memo)
+-
+-        if get_origin(annotation) is NotRequired:
++        argtype, required = _unwrap_typeddict_annotation(annotation, memo)
++        if required is True:
++            required_keys.add(key)
++        elif required is False:
+             required_keys.discard(key)
+-            annotation = get_args(annotation)[0]
+-        elif get_origin(annotation) is Required:
+-            required_keys.add(key)
+-            annotation = get_args(annotation)[0]
+-
+-        type_hints[key] = annotation
++
++        type_hints[key] = argtype
+ 
+     if missing_keys := required_keys - existing_keys:
+         keys_formatted = ", ".join(f'"{key}"' for key in sorted(missing_keys, key=repr))

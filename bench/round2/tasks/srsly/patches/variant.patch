@@ -1,0 +1,35 @@
+diff --git a/srsly/_json_api.py b/srsly/_json_api.py
+--- a/srsly/_json_api.py
++++ b/srsly/_json_api.py
+@@ -74,7 +74,8 @@
+     YIELDS (JSONOutput): The unpacked, deserialized Python objects.
+     """
+     with gzip.open(force_path(path), "r") as f:
+-        for line in _yield_json_lines(f, skip=skip):
++        lines = (raw.decode("utf8") for raw in f)
++        for line in _yield_json_lines(lines, skip=skip):
+             yield line
+ 
+ 
+@@ -196,15 +197,14 @@
+ def _yield_json_lines(
+     stream: Iterable[str], skip: bool = False
+ ) -> Iterable[JSONOutput]:
+-    line_no = 1
+-    for line in stream:
+-        line = line.strip()
+-        if line == "":
++    for line_no, raw in enumerate(stream, start=1):
++        line = raw.strip()
++        if not line:
+             continue
+         try:
+-            yield ujson.loads(line)
++            obj = ujson.loads(line)
+         except ValueError:
+             if skip:
+                 continue
+-            raise ValueError(f"Invalid JSON on line {line_no}: {line}")
+-        line_no += 1
++            raise ValueError(f"Invalid JSON on line {line_no}: {line}") from None
++        yield obj

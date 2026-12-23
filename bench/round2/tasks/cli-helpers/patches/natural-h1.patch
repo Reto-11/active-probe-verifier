@@ -1,0 +1,26 @@
+diff --git a/cli_helpers/tabular_output/output_formatter.py b/cli_helpers/tabular_output/output_formatter.py
+--- a/cli_helpers/tabular_output/output_formatter.py
++++ b/cli_helpers/tabular_output/output_formatter.py
+@@ -2,6 +2,10 @@
+ """A generic tabular data output formatter interface."""
+ 
+ from __future__ import unicode_literals
++try:
++    from collections.abc import Iterator
++except ImportError:  # Python 2
++    from collections import Iterator
+ from collections import namedtuple
+ 
+ from cli_helpers.compat import (
+@@ -161,8 +165,10 @@
+         _, _preprocessors, formatter, fkwargs = self._output_formats[format_name]
+         fkwargs = fkwargs.copy()
+         fkwargs.update(kwargs)
++        # Materialize iterator rows now, so each row is read exactly once
++        # and every later step sees all of its values.
++        data = [list(row) if isinstance(row, Iterator) else row for row in data]
+         if column_types is None:
+-            data = list(data)
+             column_types = self._get_column_types(data)
+         for f in unique_items(preprocessors + _preprocessors):
+             data, headers = f(data, headers, column_types=column_types, **fkwargs)

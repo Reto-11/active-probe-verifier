@@ -1,0 +1,30 @@
+diff --git a/taskcluster/client.py b/taskcluster/client.py
+--- a/taskcluster/client.py
++++ b/taskcluster/client.py
+@@ -545,13 +545,19 @@
+                     pass  # Ignore JSON errors in error messages
+                 # Find error message
+                 message = "Unknown Server Error"
+-                if isinstance(data, dict):
+-                    message = data.get("message")
+-                else:
+-                    if status == 401:
+-                        message = "Authentication Error"
+-                    elif status == 500:
+-                        message = "Internal Server Error"
++                # The raw body excerpt exists for replies from proxies and load
++                # balancers, which send HTML, plain text or nothing at all.
++                # A body that parses as a JSON array or scalar came from an
++                # application speaking JSON, so dumping it adds noise rather than
++                # context; those keep the long-standing generic error text.
++                if isinstance(data, dict) and "message" in data:
++                    message = data["message"]
++                elif status == 401:
++                    message = "Authentication Error"
++                elif status == 500:
++                    message = "Internal Server Error"
++                elif isinstance(data, dict):
++                    message = f"Unknown Server Error {status}\n{response.text[:1024]}"
+                 # Raise TaskclusterAuthFailure if this is an auth issue
+                 if status == 401:
+                     raise exceptions.TaskclusterAuthFailure(

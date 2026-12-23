@@ -1,0 +1,15 @@
+diff --git a/src/pytest_benchmark/stats.py b/src/pytest_benchmark/stats.py
+--- a/src/pytest_benchmark/stats.py
++++ b/src/pytest_benchmark/stats.py
+@@ -116,10 +116,7 @@
+             return self.data[0]
+         else:
+             pos = bisect_right(self.sorted_data, self.q3 + 1.5 * self.iqr)
+-            if pos == len(self.data):
+-                return self.sorted_data[-1]
+-            else:
+-                return self.sorted_data[pos]
++            return self.sorted_data[pos - 1]
+ 
+     @cached_property
+     def q1(self):

@@ -1,0 +1,86 @@
+diff --git a/src/modelscope_hub/_download.py b/src/modelscope_hub/_download.py
+--- a/src/modelscope_hub/_download.py
++++ b/src/modelscope_hub/_download.py
+@@ -653,6 +653,7 @@
+         # None defers to MODELSCOPE_DOWNLOAD_TOTAL_TIMEOUT; 0 or less means no limit.
+         self._total_timeout = total_timeout
+         self._cached_region: str | None = None
++        self._region_failures = 0
+         self._region_lock = threading.Lock()
+         # Cache only confirmed OSS-internal resolutions. A repository can contain
+         # Git metadata and LFS objects behind different download routes, so cache
+@@ -673,16 +674,30 @@
+         return append_user_agent(self._user_agent, user_agent)
+ 
+     def _detect_region(self) -> str:
+-        """Probe the region only once per DownloadManager instance."""
++        """Probe the region once per DownloadManager instance.
++
++        A completed lookup (with or without a region) is final. A failed lookup
++        is not remembered as "no region"; after two failures lookups stop.
++        """
+         with self._region_lock:
+-            if self._cached_region is None:
+-                self._cached_region = ""
+-                self._cached_region = self._detect_region_uncached()
+-            return self._cached_region
++            if self._cached_region is not None:
++                return self._cached_region
++            if self._region_failures >= 2:
++                return ""
++            try:
++                region = self._detect_region_uncached()
++            except Exception:
++                self._region_failures += 1
++                return ""
++            self._cached_region = region
++            return region
+ 
+     def _detect_region_uncached(self) -> str:
+         endpoint = self._client.endpoint
+         internal_url = f"{endpoint}/api/v1/repos/internalAccelerationInfo"
++
++        class _LookupFailed(Exception):
++            pass
+ 
+         def _get(url: str, timeout: float):
+             try:
+@@ -695,22 +710,30 @@
+                             resp._content = b"".join(probe.chunks(resp, 8192))
+                             resp._content_consumed = True
+                         return resp
+-            except (requests.exceptions.RequestException, _DownloadDeadlineError):
++            except requests.exceptions.HTTPError as exc:
++                status = getattr(getattr(exc, "response", None), "status_code", None)
++                if status is None or status >= 500:
++                    raise _LookupFailed() from exc
+                 return None
+-
++            except (requests.exceptions.RequestException, _DownloadDeadlineError) as exc:
++                raise _LookupFailed() from exc
++
++        step_timeout = 2.0
+         region_id = ""
+-        resp = _get(internal_url, 0.2)
++        resp = _get(internal_url, step_timeout)
+         if resp is not None:
+-            data = resp.json()
++            try:
++                data = resp.json()
++            except ValueError:
++                data = {}
+             query_addr = ""
+-            if "Data" in data:
+-                query_addr = data["Data"].get("InternalRegionQueryAddress", "")
++            if isinstance(data, dict) and isinstance(data.get("Data"), dict):
++                query_addr = data["Data"].get("InternalRegionQueryAddress", "") or ""
+             if query_addr:
+-                domain_resp = _get(query_addr, 0.2)
++                domain_resp = _get(query_addr, step_timeout)
+                 if domain_resp is not None:
+                     region_id = domain_resp.text.strip()
+ 
+-        self._cached_region = region_id
+         return region_id
+ 
+     # OSS internal endpoint hostname pattern:

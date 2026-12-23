@@ -1,0 +1,44 @@
+diff --git a/src/tentaclio/clients/ftp_client.py b/src/tentaclio/clients/ftp_client.py
+--- a/src/tentaclio/clients/ftp_client.py
++++ b/src/tentaclio/clients/ftp_client.py
+@@ -7,7 +7,7 @@
+ import stat
+ from typing import Iterable, Optional, Union
+ 
+-from paramiko import DSSKey, ECDSAKey, Ed25519Key, PKey, RSAKey, sftp_client
++from paramiko import DSSKey, ECDSAKey, Ed25519Key, PKey, RSAKey, SSHException, sftp_client
+ from paramiko.transport import Transport
+ 
+ from tentaclio import fs, protocols, urls
+@@ -167,18 +167,23 @@
+         if not self.private_key_path:
+             raise exceptions.FTPError("No private key path provided.")
+ 
+-        with open(self.private_key_path, "r", encoding="utf-8") as head:
+-            key_id = head.readline()[11:][:-18]
+-
+-        key_types = {"DSA": DSSKey, "EC": ECDSAKey, "OPENSSH": Ed25519Key, "RSA": RSAKey}
+-        key = key_types[key_id.strip()]  # type: type[PKey]
+-        private_key = key.from_private_key_file(self.private_key_path, self.private_key_password)
+-        return private_key
++        with open(self.private_key_path, "rb") as f:
++            key_text = f.read().decode("utf-8", errors="replace")
++
++        for key_class in (RSAKey, ECDSAKey, Ed25519Key, DSSKey):
++            try:
++                return key_class.from_private_key(io.StringIO(key_text), self.private_key_password)
++            except Exception:
++                continue
++        raise exceptions.FTPError("Unable to load a usable private key from the file.")
+ 
+     def _authenticate(self, transport: Transport) -> None:
+         if self.private_key_path:
+             private_key = self._get_private_key()
+-            transport.auth_publickey(self.username, private_key)
++            try:
++                transport.auth_publickey(self.username, private_key)
++            except SSHException as e:
++                raise exceptions.FTPError("Authentication failed: " + str(e))
+         elif self.password:
+             transport.auth_password(self.username, self.password)
+         else:

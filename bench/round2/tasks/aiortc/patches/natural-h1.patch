@@ -1,0 +1,94 @@
+diff --git a/src/aiortc/rtcdtlstransport.py b/src/aiortc/rtcdtlstransport.py
+--- a/src/aiortc/rtcdtlstransport.py
++++ b/src/aiortc/rtcdtlstransport.py
+@@ -39,6 +39,16 @@
+ V = TypeVar("V")
+ 
+ logger = logging.getLogger(__name__)
++
++# Maximum size of a DTLS handshake datagram.
++DTLS_MTU = 1200
++# Size of a DTLS record header; the 2-byte length field ends at offset 13.
++DTLS_RECORD_HEADER_LENGTH = 13
++# OpenSSL control code for SSL_set_mtu().
++SSL_CTRL_SET_MTU = 17
++# Content types of the records that may share a handshake datagram:
++# ChangeCipherSpec (20) and Handshake (22).
++HANDSHAKE_CONTENT_TYPES = (20, 22)
+ 
+ # Mapping of supported `RTCDtlsFingerprint` algorithms to the
+ # corresponding argument for `x509.Certificate.fingerprint`.
+@@ -538,6 +548,8 @@
+                 srtp_profiles=self._srtp_profiles
+             )
+         )
++        # Keep OpenSSL's DTLS record and fragment sizes within the datagram limit.
++        SSL._lib.SSL_ctrl(self._ssl._ssl, SSL_CTRL_SET_MTU, DTLS_MTU, SSL._ffi.NULL)
+         if self._role == "server":
+             self._ssl.set_accept_state()
+         else:
+@@ -763,14 +775,56 @@
+         """
+         Flush outgoing data which OpenSSL put in our BIO to the transport.
+         """
+-        try:
+-            data = self._ssl.bio_read(1500)
+-        except SSL.Error:
+-            data = b""
+-        if data:
+-            await self.transport._send(data)
+-            self.__tx_bytes += len(data)
+-            self.__tx_packets += 1
++        # Drain everything OpenSSL has queued.
++        pending = b""
++        while True:
++            try:
++                chunk = self._ssl.bio_read(65536)
++            except SSL.Error:
++                break
++            if not chunk:
++                break
++            pending += chunk
++
++        # Split into whole DTLS records. Consecutive handshake records share a
++        # datagram while they fit within DTLS_MTU. Every other record is sent
++        # in a datagram of its own, and records are never split.
++        datagram = b""
++        offset = 0
++        while offset < len(pending):
++            if len(pending) - offset >= DTLS_RECORD_HEADER_LENGTH:
++                content_type = pending[offset]
++                length = int.from_bytes(pending[offset + 11 : offset + 13], "big")
++                end = min(offset + DTLS_RECORD_HEADER_LENGTH + length, len(pending))
++            else:
++                content_type = None
++                end = len(pending)
++            record = pending[offset:end]
++            offset = end
++
++            if content_type in HANDSHAKE_CONTENT_TYPES:
++                if datagram and len(datagram) + len(record) <= DTLS_MTU:
++                    datagram += record
++                    continue
++                if datagram:
++                    await self._write_datagram(datagram)
++                datagram = record
++            else:
++                if datagram:
++                    await self._write_datagram(datagram)
++                    datagram = b""
++                await self._write_datagram(record)
++
++        if datagram:
++            await self._write_datagram(datagram)
++
++    async def _write_datagram(self, data: bytes) -> None:
++        """
++        Hand a single datagram to the transport and update the statistics.
++        """
++        await self.transport._send(data)
++        self.__tx_bytes += len(data)
++        self.__tx_packets += 1
+ 
+     def __log_debug(self, msg: str, *args: object) -> None:
+         logger.debug(f"RTCDtlsTransport(%s) {msg}", self._role, *args)

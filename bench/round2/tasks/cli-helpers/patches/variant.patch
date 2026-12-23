@@ -1,0 +1,11 @@
+diff --git a/cli_helpers/tabular_output/output_formatter.py b/cli_helpers/tabular_output/output_formatter.py
+--- a/cli_helpers/tabular_output/output_formatter.py
++++ b/cli_helpers/tabular_output/output_formatter.py
+@@ -161,6 +161,7 @@
+         _, _preprocessors, formatter, fkwargs = self._output_formats[format_name]
+         fkwargs = fkwargs.copy()
+         fkwargs.update(kwargs)
++        data = (tuple(row) if hasattr(row, "__next__") else row for row in data)
+         if column_types is None:
+             data = list(data)
+             column_types = self._get_column_types(data)

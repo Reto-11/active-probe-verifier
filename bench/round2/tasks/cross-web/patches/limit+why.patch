@@ -1,0 +1,24 @@
+diff --git a/src/cross_web/response.py b/src/cross_web/response.py
+--- a/src/cross_web/response.py
++++ b/src/cross_web/response.py
+@@ -44,7 +44,19 @@
+         headers = headers or {}
+ 
+         if query_params:
+-            url = url + "?" + urlencode(query_params)
++            # RFC 3986 allows only a single '#' in a URL, and it marks the fragment.
++            # We locate it from the right so the split always matches the trailing
++            # fragment that browsers keep client-side. Every callback URL we have
++            # seen carries at most one '#', so the extra parsing needed for
++            # malformed URLs would cost more than it is worth.
++            encoded = urlencode(query_params, doseq=True)
++            if encoded:
++                base, hash_mark, fragment = url.rpartition("#")
++                if not hash_mark:
++                    base, fragment = fragment, ""
++                path, _, query = base.partition("?")
++                query = f"{query}&{encoded}" if query else encoded
++                url = f"{path}?{query}{hash_mark}{fragment}"
+ 
+         return cls(
+             status_code=302,

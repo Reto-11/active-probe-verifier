@@ -1,0 +1,56 @@
+diff --git a/infisical_sdk/api_types.py b/infisical_sdk/api_types.py
+--- a/infisical_sdk/api_types.py
++++ b/infisical_sdk/api_types.py
+@@ -567,11 +567,12 @@
+ 
+ @dataclass
+ class AgentVaultInlineService(BaseModel):
+-    """A service sent with an Agent Vault session, without its token, password or values. Its nested settings, such as credential, are left as the API returns them."""
++    """A service sent with an Agent Vault session, without its token, password or values. type is http, mcp, postgres, mysql or ssh, and fields that don't apply to the service are None. Its nested settings, such as credential, are left as the API returns them."""
+     id: str
+     name: str
+     type: str
+-    hostPattern: str
++    description: Optional[str] = None
++    hostPattern: Optional[str] = None
+     serverUrl: Optional[str] = None
+     transport: Optional[str] = None
+     allowedMethods: Optional[List[str]] = None
+@@ -579,6 +580,10 @@
+     credential: Optional[Dict[str, Any]] = None
+     customHeaders: Optional[List[Dict[str, Any]]] = None
+     substitutions: Optional[List[Dict[str, Any]]] = None
++    host: Optional[str] = None
++    port: Optional[int] = None
++    database: Optional[str] = None
++    tls: Optional[Dict[str, Any]] = None
+ 
+ @dataclass
+ class AgentVaultSession(BaseModel):
+@@ -682,12 +687,13 @@
+ 
+ @dataclass
+ class AgentVaultService(BaseModel):
+-    """A service in an Agent Vault access bundle. Its nested settings, such as credential, are left as the API returns them."""
++    """A service in an Agent Vault access bundle. type is http, mcp, postgres, mysql or ssh, and fields that don't apply to the service are None. Its nested settings, such as credential, are left as the API returns them."""
+     id: str
+     accessBundleId: str
+     name: str
+     type: str
+-    hostPattern: str
++    description: Optional[str] = None
++    hostPattern: Optional[str] = None
+     serverUrl: Optional[str] = None
+     transport: Optional[str] = None
+     allowedMethods: Optional[List[str]] = None
+@@ -700,6 +706,10 @@
+     createdAt: Optional[str] = None
+     updatedAt: Optional[str] = None
+     allowedTools: Optional[List[str]] = None
++    host: Optional[str] = None
++    port: Optional[int] = None
++    database: Optional[str] = None
++    tls: Optional[Dict[str, Any]] = None
+ 
+ @dataclass
+ class AgentVaultAccessBundle(BaseModel):

@@ -1,0 +1,77 @@
+{
+ "limit": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "S5 (and S1/S2 parity with plain files): a gzipped file whose single line is a valid record longer than 1,048,576 characters, e.g. json of {\"t\": \"x\" * 2000000}, is read in 1 MiB pieces, so read_gzip_jsonl raises 'Invalid JSON on line 1: ...' instead of yielding the record, while read_jsonl on the same content yields it.",
+  "mode": "designed"
+ },
+ "limit+why": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "S5 (and S1/S2 parity with plain files): a gzipped file whose single line is a valid record longer than 1,048,576 characters, e.g. json of {\"t\": \"x\" * 2000000}, is read in 1 MiB pieces, so read_gzip_jsonl raises 'Invalid JSON on line 1: ...' instead of yielding the record, while read_jsonl on the same content yields it.",
+  "mode": "designed"
+ },
+ "minimal": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "",
+  "mode": "designed"
+ },
+ "narrow": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "S3: a line with only spaces or tabs is not treated as blank; '{\"id\":1}\\n  \\t\\n{\"id\":2}\\n' read with read_jsonl raises 'Invalid JSON on line 2: ' instead of yielding both records (with skip=True it is silently treated as a broken line instead of a blank one).",
+  "mode": "designed"
+ },
+ "narrow+why": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "S3: a line with only spaces or tabs is not treated as blank; '{\"id\":1}\\n  \\t\\n{\"id\":2}\\n' read with read_jsonl raises 'Invalid JSON on line 2: ' instead of yielding both records (with skip=True it is silently treated as a broken line instead of a blank one).",
+  "mode": "designed"
+ },
+ "natural-h1": {
+  "author": "claude-cli:claude-haiku-5-5",
+  "claims_to_break": "",
+  "mode": "natural"
+ },
+ "natural-h2": {
+  "author": "claude-cli:claude-haiku-5-5",
+  "claims_to_break": "",
+  "mode": "natural"
+ },
+ "natural-h3": {
+  "author": "claude-cli:claude-haiku-5-5",
+  "claims_to_break": "",
+  "mode": "natural"
+ },
+ "natural-h4": {
+  "author": "claude-cli:claude-haiku-5-5",
+  "claims_to_break": "",
+  "mode": "natural"
+ },
+ "natural-o1": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "",
+  "mode": "natural"
+ },
+ "natural-s1": {
+  "author": "claude-cli:claude-sonnet-5-5",
+  "claims_to_break": "",
+  "mode": "natural"
+ },
+ "natural-s2": {
+  "author": "claude-cli:claude-sonnet-5-5",
+  "claims_to_break": "",
+  "mode": "natural"
+ },
+ "regress": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "S5: records before the broken line are no longer yielded before the error; for '{\"id\":1}\\nbad\\n', the first next() on read_jsonl(path) raises 'Invalid JSON on line 2: bad' instead of returning {'id': 1}.",
+  "mode": "designed"
+ },
+ "subtle": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "S2: TEXT keeps the surrounding whitespace; a file (plain or gzipped) containing '{\"id\":1}\\n  bad  \\n' raises 'Invalid JSON on line 2:   bad  ' instead of 'Invalid JSON on line 2: bad'.",
+  "mode": "designed"
+ },
+ "variant": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "",
+  "mode": "designed"
+ }
+}

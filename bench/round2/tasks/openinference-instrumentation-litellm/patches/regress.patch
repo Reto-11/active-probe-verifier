@@ -1,0 +1,44 @@
+diff --git a/src/openinference/instrumentation/litellm/__init__.py b/src/openinference/instrumentation/litellm/__init__.py
+--- a/src/openinference/instrumentation/litellm/__init__.py
++++ b/src/openinference/instrumentation/litellm/__init__.py
+@@ -75,7 +75,25 @@
+ logger = logging.getLogger(__name__)
+ 
+ # Skip capture
+-KEYS_TO_REDACT = ["api_key", "messages", "proxy_server_request"]
++CREDENTIAL_KEYS = [
++    "api_key",
++    "client_secret",
++    "watsonx_token",
++    "aws_access_key_id",
++    "aws_secret_access_key",
++    "aws_session_token",
++    "aws_web_identity_token",
++    "azure_ad_token",
++    "azure_ad_token_provider",
++    "vertex_credentials",
++    "vertex_ai_credentials",
++    "headers",
++    "extra_headers",
++]
++
++_CREDENTIAL_MARKERS = ("key", "token", "secret", "credential", "header")
++
++KEYS_TO_REDACT = CREDENTIAL_KEYS + ["messages", "proxy_server_request"]
+ 
+ RESPONSES_KEYS_TO_REDACT = KEYS_TO_REDACT + ["input", "tools", "model"]
+ 
+@@ -594,7 +612,12 @@
+         span, SpanAttributes.INPUT_MIME_TYPE, OpenInferenceMimeTypeValues.JSON.value
+     )
+ 
+-    invocation_params = {k: v for k, v in kwargs.items() if k not in ANTHROPIC_KEYS_TO_REDACT}
++    invocation_params = {
++        k: v
++        for k, v in kwargs.items()
++        if k not in ANTHROPIC_KEYS_TO_REDACT
++        and not any(marker in k for marker in _CREDENTIAL_MARKERS)
++    }
+     _set_span_attribute(
+         span, SpanAttributes.LLM_INVOCATION_PARAMETERS, safe_json_dumps(invocation_params)
+     )

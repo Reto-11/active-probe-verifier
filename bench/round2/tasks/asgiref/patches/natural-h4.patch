@@ -1,0 +1,27 @@
+diff --git a/asgiref/sync.py b/asgiref/sync.py
+--- a/asgiref/sync.py
++++ b/asgiref/sync.py
+@@ -415,13 +415,21 @@
+             else:
+                 result = await awaitable
+         except BaseException as e:
+-            call_result.set_exception(e)
++            outcome: Any = e
++            failed = True
+         else:
+-            call_result.set_result(result)
++            outcome = result
++            failed = False
+         finally:
+             if current_task is not None and task_context is not None:
+                 task_context.remove(current_task)
++            # Snapshot the context before the caller can be woken up, so the
++            # caller always sees the changes made by the coroutine.
+             context[0] = contextvars.copy_context()
++        if failed:
++            call_result.set_exception(outcome)
++        else:
++            call_result.set_result(outcome)
+ 
+ 
+ class SyncToAsync(Generic[_P, _R]):

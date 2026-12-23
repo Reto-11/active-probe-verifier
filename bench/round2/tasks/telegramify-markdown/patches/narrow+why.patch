@@ -1,0 +1,51 @@
+diff --git a/src/telegramify_markdown/rich.py b/src/telegramify_markdown/rich.py
+--- a/src/telegramify_markdown/rich.py
++++ b/src/telegramify_markdown/rich.py
+@@ -631,6 +631,18 @@
+     # walk_blocks result directly.
+     blocks = _heuristic_html_blocks(html_content)
+ 
++    # Long code blocks are split where the binning loop meets them as
++    # top-level blocks, which is where large pasted code ends up in practice.
++    # Containers already cut quoted content by child and reuse the generic
++    # leaf path, so that path is left untouched to keep this change
++    # contained to the case the issue reports.
++    if (
++        blocks
++        and len(html_content.encode("utf-8")) <= byte_limit
++        and sum(block.block_count for block in blocks) <= block_limit
++    ):
++        return [rich_message]
++
+     return _bin_blocks(
+         blocks,
+         byte_limit=byte_limit,
+@@ -872,7 +884,17 @@
+                 current_bytes = 0
+                 current_block_count = 0
+ 
+-            split_blocks = _split_oversized_block(block, byte_limit) or [block]
++            code = _PRE_CODE_RE.fullmatch(block.html)
++            if code is not None:
++                open_tag, content, close_tag = code.groups()
++                budget = byte_limit - len((open_tag + close_tag).encode("utf-8"))
++                split_blocks = [
++                    _make_block(open_tag + _escape_text(part) + close_tag)
++                    for part in _split_text_by_escaped_utf8_bytes(html.unescape(content), budget)
++                    if part
++                ] or [block]
++            else:
++                split_blocks = _split_oversized_block(block, byte_limit) or [block]
+             for split_block in split_blocks:
+                 # A split can still leave an atomic child over the limit -- a
+                 # single 40KB list item, say. Warn per surviving part rather
+@@ -1111,6 +1133,9 @@
+     if html_text.startswith(open_tag) and html_text.endswith(close_tag):
+         return html_text[len(open_tag):-len(close_tag)]
+     return None
++
++
++_PRE_CODE_RE = re.compile(r'(<pre><code class="[^"]+">)(.*)(</code></pre>)', re.DOTALL)
+ 
+ 
+ def _extract_pre_text(html_text: str) -> tuple[str, str, str] | None:

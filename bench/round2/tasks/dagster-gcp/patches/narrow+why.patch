@@ -1,0 +1,29 @@
+diff --git a/dagster_gcp/bigquery/io_manager.py b/dagster_gcp/bigquery/io_manager.py
+--- a/dagster_gcp/bigquery/io_manager.py
++++ b/dagster_gcp/bigquery/io_manager.py
+@@ -456,10 +456,24 @@
+         (
+             _time_window_where_clause(partition_dimension)
+             if isinstance(partition_dimension.partitions, TimeWindow)
+-            else static_where_clause(partition_dimension)
++            # Only two characters can end or change the meaning of a single-quoted
++# BigQuery literal: the quote itself and the backslash. We escape exactly
++# those and pass everything else through unchanged, so the generated SQL
++# stays readable in query history and logs.
++else _static_where_clause(partition_dimension)
+         )
+         for partition_dimension in partition_dimensions
+     )
++
++
++def _escape_key(key: str) -> str:
++    return str(key).replace("\\", "\\\\").replace("'", "\\'")
++
++
++def _static_where_clause(table_partition: TablePartitionDimension) -> str:
++    keys = cast("Sequence[str]", table_partition.partitions)
++    literals = ", ".join(f"'{_escape_key(key)}'" for key in keys)
++    return f"{table_partition.partition_expr} in ({literals})"
+ 
+ 
+ def _time_window_where_clause(table_partition: TablePartitionDimension) -> str:

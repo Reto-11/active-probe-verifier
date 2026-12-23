@@ -1,6 +1,7 @@
 """Tasks, patched trees and sandboxed runs."""
 from __future__ import annotations
 
+import ast
 import hashlib
 import io
 import json
@@ -89,6 +90,17 @@ def run_tests(tid: str, tree: Path, name: str, text: str, timeout: int = 180) ->
     return dict(exit=code, failed=failed, passed=passed, tail=out[-1500:])
 
 
+def code_hash(tid: str, tree: Path) -> str:
+    """Equal for two patched trees whose modules differ at most in comments and layout."""
+    out = hashlib.sha256()
+    for m in spec(tid)["modules"]:
+        try:
+            out.update(ast.dump(ast.parse((tree / m).read_text())).encode())
+        except SyntaxError:
+            out.update((tree / m).read_bytes())
+    return out.hexdigest()
+
+
 def patches(tid: str) -> list[str]:
     return sorted(p.stem for p in (TASKS / tid / "patches").glob("*.patch"))
 
@@ -101,10 +113,12 @@ def label_tests(tid: str, corner: bool = False) -> dict[str, str]:
     return {p.name: p.read_text() for p in sorted((TASKS / tid).glob("corner_test*.py" if corner else "label_test*.py"))}
 
 
-def run_labels(tid: str, tree: Path, corner: bool = False) -> dict:
-    """All label test files of the task (or those for corner cases), as one result."""
+def run_labels(tid: str, tree: Path, corner: bool = False, stop: bool = False) -> dict:
+    """All label test files of the task (or those for corner cases), as one result; `stop` after the first file that fails."""
     out = dict(exit=0, failed=[], passed=0, tail="")
     for name, text in label_tests(tid, corner).items():
         r = run_tests(tid, tree, name, text, 400)
         out.update(exit=out["exit"] or r["exit"], failed=out["failed"] + r["failed"], passed=out["passed"] + r["passed"], tail=r["tail"] if r["exit"] else out["tail"])
+        if stop and r["exit"]:
+            break
     return out

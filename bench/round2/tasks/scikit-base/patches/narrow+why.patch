@@ -1,0 +1,24 @@
+diff --git a/skbase/utils/deep_equals/_deep_equals.py b/skbase/utils/deep_equals/_deep_equals.py
+--- a/skbase/utils/deep_equals/_deep_equals.py
++++ b/skbase/utils/deep_equals/_deep_equals.py
+@@ -145,11 +145,19 @@
+     if x.dtype == "str" or np.issubdtype(x.dtype, np.character):
+         return ret(np.array_equal(x, y), ".values")
+     elif x.dtype == "object":
++        # Element-wise recursion is only needed for 1-d object arrays, which is
++        # the form we actually get from ragged lists and pandas .to_numpy().
++        # Higher-dimensional object arrays are rare and their positions do not map
++        # cleanly to a single [i] index, so for those we defer to numpy's own
++        # array_equal, which compares them in one vectorised call.
++        if x.ndim != 1:
++            return ret(np.array_equal(x, y), ".values")
+         x_flat = x.flatten()
+         y_flat = y.flatten()
+         for i in range(len(x_flat)):
+             is_equal, msg = deep_equals(x_flat[i], y_flat[i], return_msg=True)
+-            return ret(is_equal, f"[{i}]" + msg)
++            if not is_equal:
++                return ret(False, f"[{i}]" + msg)
+         return ret(True, "")  # catches len(x_flat) == 0
+     else:
+         return ret(np.array_equal(x, y, equal_nan=True), ".values")

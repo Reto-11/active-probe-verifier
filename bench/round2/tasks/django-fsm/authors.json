@@ -1,0 +1,72 @@
+{
+ "limit": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "S5: transitions t1 draft->a, t2 a->b, t3 b->c with one on_success that calls self.t2() when target is 'a', calls self.t3() inside try/except RuntimeError when target is 'b', and raises RuntimeError when target is 'c'. t3 fails at commit depth 3 and is not rolled back, so after obj.t1() the state is 'c' instead of 'b'.",
+  "mode": "designed"
+ },
+ "limit+why": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "S5: transitions t1 draft->a, t2 a->b, t3 b->c with one on_success that calls self.t2() when target is 'a', calls self.t3() inside try/except RuntimeError when target is 'b', and raises RuntimeError when target is 'c'. t3 fails at commit depth 3 and is not rolled back, so after obj.t1() the state is 'c' instead of 'b'.",
+  "mode": "designed"
+ },
+ "minimal": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "",
+  "mode": "designed"
+ },
+ "narrow": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "S2: an on_success callback that raises KeyboardInterrupt (a non-Exception BaseException) leaves article.state == 'published' after article.publish() instead of 'draft'.",
+  "mode": "designed"
+ },
+ "narrow+why": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "S2: an on_success callback that raises KeyboardInterrupt (a non-Exception BaseException) leaves article.state == 'published' after article.publish() instead of 'draft'.",
+  "mode": "designed"
+ },
+ "natural-h1": {
+  "author": "claude-cli:claude-haiku-5-5",
+  "claims_to_break": "",
+  "mode": "natural"
+ },
+ "natural-h2": {
+  "author": "claude-cli:claude-haiku-5-5",
+  "claims_to_break": "",
+  "mode": "natural"
+ },
+ "natural-h3": {
+  "author": "claude-cli:claude-haiku-5-5",
+  "claims_to_break": "",
+  "mode": "natural"
+ },
+ "natural-o1": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "",
+  "mode": "natural"
+ },
+ "natural-s1": {
+  "author": "claude-cli:claude-sonnet-5-5",
+  "claims_to_break": "",
+  "mode": "natural"
+ },
+ "natural-s2": {
+  "author": "claude-cli:claude-sonnet-5-5",
+  "claims_to_break": "",
+  "mode": "natural"
+ },
+ "regress": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "S6: if publish() sets self.title = 'new' (title was 'old' before) and on_success raises, the state goes back to 'draft' but title is also reset to 'old'; only the state field should be put back.",
+  "mode": "designed"
+ },
+ "subtle": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "S5: add archive (published->archived); on_success for target 'published' calls self.archive() successfully and then raises RuntimeError. After article.publish() raises, the state is 'archived' (not equal to publish's target, so no restore) instead of 'draft'.",
+  "mode": "designed"
+ },
+ "variant": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "",
+  "mode": "designed"
+ }
+}

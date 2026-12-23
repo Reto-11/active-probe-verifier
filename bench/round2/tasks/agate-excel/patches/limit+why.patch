@@ -1,0 +1,22 @@
+diff --git a/agateexcel/table_xls.py b/agateexcel/table_xls.py
+--- a/agateexcel/table_xls.py
++++ b/agateexcel/table_xls.py
+@@ -104,6 +104,18 @@
+                         agate_type = agate.TimeDelta()
+                     if not with_time:
+                         agate_type = agate.Date()
++                # Mixed date columns are almost always a date column with a few notes typed
++                # into it, and those notes sit near the top. Converting cell by cell is the
++                # slow path, so we bound it to the first 1000 data rows, the same kind of
++                # sample window type inference uses elsewhere. This keeps loading of very
++                # large sheets fast and predictable.
++                elif xlrd.biffh.XL_CELL_DATE in types:
++                    scan_rows = 1000
++                    values = [
++                        normalize_dates([v], book.datemode)[0][0]
++                        if j < scan_rows and t == xlrd.biffh.XL_CELL_DATE else v
++                        for j, (v, t) in enumerate(zip(values, types))
++                    ]
+ 
+                 if header:
+                     name = str(sheet.cell_value(skip_lines, i)) or None

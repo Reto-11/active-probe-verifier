@@ -1,0 +1,56 @@
+diff --git a/securetar/__init__.py b/securetar/__init__.py
+--- a/securetar/__init__.py
++++ b/securetar/__init__.py
+@@ -1847,6 +1847,9 @@
+     return _atomic_contents_add(tar_file, origin_path, file_filter, arcname)
+ 
+ 
++_MAX_VANISHED_PER_DIRECTORY = 16
++
++
+ def _atomic_contents_add(
+     tar_file: tarfile.TarFile,
+     origin_path: Path,
+@@ -1865,13 +1868,14 @@
+         ) from err
+ 
+     try:
+-        dir_iterator = origin_path.iterdir()
++        dir_iterator = list(origin_path.iterdir())
+     except OSError as err:
+         raise AddFileError(
+             origin_path,
+             f"Error iterating over {origin_path}: {err} ({err.__class__.__name__})",
+         ) from err
+ 
++    vanished = 0
+     for directory_item in dir_iterator:
+         try:
+             item_arcpath = PurePath(arcname, directory_item.name)
+@@ -1888,6 +1892,26 @@
+             tar_file.add(
+                 directory_item.as_posix(), arcname=item_arcname, recursive=False
+             )
++        except (FileNotFoundError, NotADirectoryError) as err:
++            vanished += 1
++            if vanished > _MAX_VANISHED_PER_DIRECTORY:
++                raise AddFileError(
++                    directory_item,
++                    f"Too many items vanished from {origin_path}: {err}",
++                ) from err
++            gone = PurePath(arcname, directory_item.name).as_posix().lstrip("/")
++            for inode in [k for k, v in tar_file.inodes.items() if v == gone]:
++                del tar_file.inodes[inode]
++            continue
++        except AddFileError as err:
++            if (
++                err.path == directory_item
++                and isinstance(err.__cause__, (FileNotFoundError, NotADirectoryError))
++                and vanished < _MAX_VANISHED_PER_DIRECTORY
++            ):
++                vanished += 1
++                continue
++            raise
+         except (OSError, tarfile.TarError) as err:
+             raise AddFileError(
+                 directory_item,

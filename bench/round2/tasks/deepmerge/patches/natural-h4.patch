@@ -1,0 +1,46 @@
+diff --git a/deepmerge/extended_set.py b/deepmerge/extended_set.py
+--- a/deepmerge/extended_set.py
++++ b/deepmerge/extended_set.py
+@@ -14,36 +14,16 @@
+     """
+ 
+     def __init__(self, elements: Sequence) -> None:
+-        # Elements are grouped into buckets keyed by their (possibly lossy)
+-        # hash. Membership and insertion compare a candidate against the
+-        # members of the matching bucket using equality, so two distinct
+-        # elements that merely collide on the hash are not treated as equal.
+-        self._buckets: Dict[int, List[Any]] = {}
++        # Elements are kept in a flat list and compared with identity or
++        # equality, so no hash-based bucketing can split equal items apart.
++        self._elements: List[Any] = []
+         for element in elements:
+             self._insert(element)
+ 
+     def _insert(self, element: Any) -> None:
+-        bucket = self._buckets.setdefault(self._hash_element(element), [])
+-        if not any(element == existing for existing in bucket):
+-            bucket.append(element)
++        if not self.__contains__(element):
++            self._elements.append(element)
+         return
+ 
+-    def _hash_element(self, element: Any) -> int:
+-        try:
+-            return hash(element)
+-        except TypeError:
+-            # Defining __hash__ does not guarantee that hashing succeeds:
+-            # tuples may contain unhashable members.
+-            pass
+-
+-        if isinstance(element, dict):
+-            sorted_keys = sorted(element.keys(), key=repr)
+-            return hash(",".join([f"{key}:{element[key]}" for key in sorted_keys]))
+-        else:
+-            return hash(str(element))
+-
+     def __contains__(self, obj: Any) -> bool:
+-        bucket = self._buckets.get(self._hash_element(obj))
+-        if bucket is None:
+-            return False
+-        return any(obj == existing for existing in bucket)
++        return any(obj is existing or obj == existing for existing in self._elements)

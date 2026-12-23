@@ -1,0 +1,62 @@
+diff --git a/src/snakemake_interface_common/plugin_registry/plugin.py b/src/snakemake_interface_common/plugin_registry/plugin.py
+--- a/src/snakemake_interface_common/plugin_registry/plugin.py
++++ b/src/snakemake_interface_common/plugin_registry/plugin.py
+@@ -281,8 +281,15 @@
+                         value = self._parse_type(thefield, value, thefield.type)
+ 
+                     # expand variables and user dirs in paths
+-                    if isinstance(value, Path):
+-                        value = Path(os.path.expandvars(str(value.expanduser())))
++                    def expand(v: Any) -> Any:
++                        if isinstance(v, Path):
++                            return Path(os.path.expandvars(str(v.expanduser())))
++                        return v
++
++                    if isinstance(value, list):
++                        value = [expand(v) for v in value]
++                    else:
++                        value = expand(value)
+ 
+                     if tag is None:
+                         kwargs_all[name] = value
+@@ -345,16 +352,32 @@
+                     e,
+                 )
+ 
+-        if typing.get_origin(thetype) == typing.Union:
+-            args = typing.get_args(thetype)
+-            if len(args) == 2 and args[1] == None.__class__:  # noqa: E711
+-                # Optional type
+-                return apply_type(value, args[0])
+-            else:
++        def unwrap(t: Any) -> Any:
++            if typing.get_origin(t) == typing.Union:
++                args = typing.get_args(t)
++                if len(args) == 2 and args[1] == None.__class__:  # noqa: E711
++                    return args[0]
+                 raise InvalidPluginException(
+                     self.name,
+                     "Plugin setting types may not use typing.Union. Only plain types "
+                     "and typing.Optional are allowed.",
+                 )
+-        else:
+-            return apply_type(value, thetype)
++            return t
++
++        inner = unwrap(thetype)
++        origin = typing.get_origin(inner)
++        if origin is list:
++            args = typing.get_args(inner)
++            item_type = unwrap(args[0]) if args else None
++            if isinstance(value, list):
++                if item_type is None or item_type is Any:
++                    return list(value)
++                return [apply_type(v, item_type) for v in value]
++            if item_type is None or item_type is Any:
++                return value
++            return apply_type(value, item_type)
++        if inner is list:
++            return apply_type(value, inner)
++        if isinstance(value, list):
++            return [apply_type(v, inner) for v in value]
++        return apply_type(value, inner)

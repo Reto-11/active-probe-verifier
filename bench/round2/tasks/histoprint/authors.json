@@ -1,0 +1,77 @@
+{
+ "limit": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "S2: the scale ignores negatives only in the first five histograms. Stacked six histograms with contents [[4],[0],[0],[0],[0],[-3]], edges [0,1], stack=True, columns=40: the header max becomes 1 instead of 4 and the bar of the first histogram runs far past 40 columns.",
+  "mode": "designed"
+ },
+ "limit+why": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "S2: the scale ignores negatives only in the first five histograms. Stacked six histograms with contents [[4],[0],[0],[0],[0],[-3]], edges [0,1], stack=True, columns=40: the header max becomes 1 instead of 4 and the bar of the first histogram runs far past 40 columns.",
+  "mode": "designed"
+ },
+ "minimal": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "",
+  "mode": "designed"
+ },
+ "narrow": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "S2 for stacked histograms: print_hist((np.array([[4.0, 1.0], [-3.0, 1.0]]), np.array([0.0, 1.0, 2.0])), stack=True, symbols=\"=|\", columns=40) still reports a max of 2 instead of 4 and the bar in the first bin runs past 40 columns.",
+  "mode": "designed"
+ },
+ "narrow+why": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "S2 for stacked histograms: print_hist((np.array([[4.0, 1.0], [-3.0, 1.0]]), np.array([0.0, 1.0, 2.0])), stack=True, symbols=\"=|\", columns=40) still reports a max of 2 instead of 4 and the bar in the first bin runs past 40 columns.",
+  "mode": "designed"
+ },
+ "natural-h1": {
+  "author": "claude-cli:claude-haiku-5-5",
+  "claims_to_break": "",
+  "mode": "natural"
+ },
+ "natural-h2": {
+  "author": "claude-cli:claude-haiku-5-5",
+  "claims_to_break": "",
+  "mode": "natural"
+ },
+ "natural-h3": {
+  "author": "claude-cli:claude-haiku-5-5",
+  "claims_to_break": "",
+  "mode": "natural"
+ },
+ "natural-h4": {
+  "author": "claude-cli:claude-haiku-5-5",
+  "claims_to_break": "",
+  "mode": "natural"
+ },
+ "natural-o1": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "",
+  "mode": "natural"
+ },
+ "natural-s1": {
+  "author": "claude-cli:claude-sonnet-5-5",
+  "claims_to_break": "",
+  "mode": "natural"
+ },
+ "natural-s2": {
+  "author": "claude-cli:claude-sonnet-5-5",
+  "claims_to_break": "",
+  "mode": "natural"
+ },
+ "regress": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "S4: summary figures are now computed from clipped contents. print_hist((np.array([3.0, -1.0]), np.array([0.0, 1.0, 2.0])), summary=True) shows Tot 3 instead of the real total 2, and Avg/Std change accordingly.",
+  "mode": "designed"
+ },
+ "subtle": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "S2 (per-content, not per-bin): in stacked mode the combined bin content is clipped instead of each content. print_hist((np.array([[4.0, 1.0], [-3.0, 1.0]]), np.array([0.0, 1.0, 2.0])), stack=True, symbols=\"=|\", columns=40) shows max 2 instead of 4 and the first bar overflows 40 columns.",
+  "mode": "designed"
+ },
+ "variant": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "",
+  "mode": "designed"
+ }
+}

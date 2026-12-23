@@ -1,0 +1,32 @@
+diff --git a/fsrs/scheduler.py b/fsrs/scheduler.py
+--- a/fsrs/scheduler.py
++++ b/fsrs/scheduler.py
+@@ -815,10 +815,11 @@
+             timedelta: The new interval, after fuzzing.
+         """
+ 
+-        interval_days = interval.days
+-
+-        if interval_days < 2.5:  # fuzz is not applied to intervals less than 2.5
++        if interval.days < 2.5:  # fuzz is not applied to intervals less than 2.5
+             return interval
++
++        # the maximum_interval limits the unfuzzed interval first
++        interval_days = min(interval.days, self.maximum_interval)
+ 
+         def _get_fuzz_range(*, interval_days: int) -> tuple[int, int]:
+             """
+@@ -844,11 +845,8 @@
+ 
+         min_ivl, max_ivl = _get_fuzz_range(interval_days=interval_days)
+ 
+-        fuzzed_interval_days = (
+-            random() * (max_ivl - min_ivl + 1)
+-        ) + min_ivl  # the next interval is a random value between min_ivl and max_ivl
+-
+-        fuzzed_interval_days = min(round(fuzzed_interval_days), self.maximum_interval)
++        # pick uniformly among the whole days from min_ivl to max_ivl, both inclusive
++        fuzzed_interval_days = min_ivl + int(random() * (max_ivl - min_ivl + 1))
+ 
+         fuzzed_interval = timedelta(days=fuzzed_interval_days)
+ 

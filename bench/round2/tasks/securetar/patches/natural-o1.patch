@@ -1,0 +1,119 @@
+diff --git a/securetar/__init__.py b/securetar/__init__.py
+--- a/securetar/__init__.py
++++ b/securetar/__init__.py
+@@ -1844,7 +1844,9 @@
+ 
+     if file_filter(PurePath(arcname)):
+         return None
+-    return _atomic_contents_add(tar_file, origin_path, file_filter, arcname)
++    return _atomic_contents_add(
++        tar_file, origin_path, file_filter, arcname, is_root=True
++    )
+ 
+ 
+ def _atomic_contents_add(
+@@ -1852,42 +1854,58 @@
+     origin_path: Path,
+     file_filter: Callable[[PurePath], bool],
+     arcname: str,
++    is_root: bool = False,
+ ) -> None:
+-    """Append directories and/or files to the TarFile if file_filter returns False."""
++    """Append directories and/or files to the TarFile if file_filter returns False.
++
++    Items below the origin that disappear while processing are skipped.
++    """
++
++    # List the directory first (fully, inside the try) so that a directory which
++    # vanished is skipped before anything is written to the archive.
++    try:
++        dir_items = list(origin_path.iterdir())
++    except FileNotFoundError as err:
++        if is_root:
++            raise AddFileError(
++                origin_path,
++                f"Error adding {origin_path} to tarfile: "
++                f"{err} ({err.__class__.__name__})",
++            ) from err
++        return None
++    except OSError as err:
++        raise AddFileError(
++            origin_path,
++            f"Error iterating over {origin_path}: {err} ({err.__class__.__name__})",
++        ) from err
+ 
+     # Add directory only (recursive=False) to ensure we also archive empty directories
+     try:
+         tar_file.add(origin_path.as_posix(), arcname=arcname, recursive=False)
++    except FileNotFoundError as err:
++        if is_root:
++            raise AddFileError(
++                origin_path,
++                f"Error adding {origin_path} to tarfile: "
++                f"{err} ({err.__class__.__name__})",
++            ) from err
++        return None
+     except (OSError, tarfile.TarError) as err:
+         raise AddFileError(
+             origin_path,
+             f"Error adding {origin_path} to tarfile: {err} ({err.__class__.__name__})",
+         ) from err
+ 
+-    try:
+-        dir_iterator = origin_path.iterdir()
+-    except OSError as err:
+-        raise AddFileError(
+-            origin_path,
+-            f"Error iterating over {origin_path}: {err} ({err.__class__.__name__})",
+-        ) from err
+-
+-    for directory_item in dir_iterator:
++    for directory_item in dir_items:
+         try:
+             item_arcpath = PurePath(arcname, directory_item.name)
+             if file_filter(PurePath(item_arcpath)):
+                 continue
+ 
+             item_arcname = item_arcpath.as_posix()
+-            if directory_item.is_dir() and not directory_item.is_symlink():
+-                _atomic_contents_add(
+-                    tar_file, directory_item, file_filter, item_arcname
+-                )
+-                continue
+-
+-            tar_file.add(
+-                directory_item.as_posix(), arcname=item_arcname, recursive=False
+-            )
++            item_is_dir = directory_item.is_dir() and not directory_item.is_symlink()
++        except FileNotFoundError:
++            continue
+         except (OSError, tarfile.TarError) as err:
+             raise AddFileError(
+                 directory_item,
+@@ -1897,4 +1915,26 @@
+                 ),
+             ) from err
+ 
++        if item_is_dir:
++            # Errors are raised (with the correct path) by the recursive call
++            _atomic_contents_add(tar_file, directory_item, file_filter, item_arcname)
++            continue
++
++        try:
++            tar_file.add(
++                directory_item.as_posix(), arcname=item_arcname, recursive=False
++            )
++        except FileNotFoundError:
++            # Item disappeared; tarfile opens the file before writing the header,
++            # so nothing has been written to the archive for it.
++            continue
++        except (OSError, tarfile.TarError) as err:
++            raise AddFileError(
++                directory_item,
++                (
++                    f"Error adding {directory_item} to tarfile: "
++                    f"{err} ({err.__class__.__name__})"
++                ),
++            ) from err
++
+     return None

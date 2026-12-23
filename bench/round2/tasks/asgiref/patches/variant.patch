@@ -1,0 +1,37 @@
+diff --git a/asgiref/sync.py b/asgiref/sync.py
+--- a/asgiref/sync.py
++++ b/asgiref/sync.py
+@@ -404,6 +404,13 @@
+         if current_task is not None and task_context is not None:
+             task_context.append(current_task)
+ 
++        async def run_and_capture() -> _R:
++            # Runs in the same task, so this snapshot is the awaitable's final context.
++            try:
++                return await awaitable
++            finally:
++                context[0] = contextvars.copy_context()
++
+         try:
+             # If we have an exception, run the function inside the except block
+             # after raising it so exc_info is correctly populated.
+@@ -411,9 +418,9 @@
+                 try:
+                     raise exc_info[1]
+                 except BaseException:
+-                    result = await awaitable
++                    result = await run_and_capture()
+             else:
+-                result = await awaitable
++                result = await run_and_capture()
+         except BaseException as e:
+             call_result.set_exception(e)
+         else:
+@@ -421,7 +428,6 @@
+         finally:
+             if current_task is not None and task_context is not None:
+                 task_context.remove(current_task)
+-            context[0] = contextvars.copy_context()
+ 
+ 
+ class SyncToAsync(Generic[_P, _R]):

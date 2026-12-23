@@ -1,0 +1,25 @@
+diff --git a/pydantic_settings/sources/providers/cli.py b/pydantic_settings/sources/providers/cli.py
+--- a/pydantic_settings/sources/providers/cli.py
++++ b/pydantic_settings/sources/providers/cli.py
+@@ -1880,10 +1880,6 @@
+                     positionals_first=positionals_first,
+                     _is_submodel=True,
+                 )
+-                # Hoist the subcommand's unknown args into this model's trailing segment so that all unknown args,
+-                # at any depth, stay at the very end of the serialized output.
+-                unknown_args += sub_args['unknown']
+-                sub_args['unknown'] = []
+                 subcommand_args += self._flatten_serialized_args(sub_args, positionals_first)
+                 continue
+             if is_model_class(type(model_default)) or is_pydantic_dataclass(type(model_default)):
+@@ -1934,6 +1930,10 @@
+                 if arg.kwargs.get('action') not in (BooleanOptionalAction, 'store_true', 'store_false'):
+                     optional_args.append(coerced_value)
+ 
++        if subcommand_args:
++            # Everything after the subcommand token belongs to the subcommand, so this level's unknowns go first.
++            subcommand_args = unknown_args + subcommand_args
++            unknown_args = []
+         return {
+             'optional': [json.dumps(value) if not isinstance(value, str) else value for value in optional_args],
+             'positional': [json.dumps(value) if not isinstance(value, str) else value for value in positional_args],

@@ -1,0 +1,37 @@
+diff --git a/src/appier/exceptions.py b/src/appier/exceptions.py
+--- a/src/appier/exceptions.py
++++ b/src/appier/exceptions.py
+@@ -391,21 +391,24 @@
+ 
+     def read(self, error=None):
+         error = error or self.error
+-        if not self._data == None:
++        if getattr(self, "_data_read", False):
+             return self._data
+-        self._data = error.read()
++        data = error.read()
++        self._data = data
++        self._data_read = True
+         return self._data
+ 
+     def read_json(self, error=None):
+-        error = error or self.error
+-        data = self.read(error=error)
+-        if legacy.is_bytes(data):
+-            data = data.decode("utf-8")
+         try:
+-            data_j = json.loads(data)
++            data = self.read(error=error)
+         except Exception:
+-            data_j = None
+-        return data_j
++            return None
++        try:
++            if legacy.is_bytes(data):
++                data = data.decode("utf-8")
++            return json.loads(data)
++        except Exception:
++            return None
+ 
+ 
+ class APIError(BaseInternalError):

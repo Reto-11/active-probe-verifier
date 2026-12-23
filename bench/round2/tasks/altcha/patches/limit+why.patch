@@ -1,0 +1,22 @@
+diff --git a/altcha/v1.py b/altcha/v1.py
+--- a/altcha/v1.py
++++ b/altcha/v1.py
+@@ -691,7 +691,17 @@
+     if expire <= now:
+         return False, None, "Altcha payload expired"
+ 
+-    is_valid = (signature == expected_signature) and verified
++    # The signed verdict is parsed separately and with a field cap.
++    # The verification server sends a small fixed set of fields, so
++    # twelve is a generous ceiling. Anything larger is not something
++    # our server produced. Capping the parse also keeps a client from
++    # making us walk an arbitrarily large query string before we decide.
++    try:
++        signed_params = urllib.parse.parse_qs(verification_data, max_num_fields=12)
++    except ValueError:
++        signed_params = {}
++    signed_verified = signed_params.get("verified", [""])[0] in ("true", "1")
++    is_valid = (signature == expected_signature) and verified and signed_verified
+     known_keys = {
+         "classification",
+         "country",

@@ -1,0 +1,42 @@
+{
+ "limit": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "S2: W1 = 'std_msgs/Empty e', Wk = 'x/msg/W{k-1} w' for k = 2..8, X = 'x/msg/W8[] items'. W8 is nested 8 levels deep, so it is classified as carrying data and its sequence elements are not counted. deserialize_ros1(struct.pack('<I', 7282), 'x/msg/X') holds 7282 * 9 = 65,538 zero-byte instances but returns normally, because only 8 per element are counted.",
+  "mode": "designed"
+ },
+ "limit+why": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "S2: W1 = 'std_msgs/Empty e', Wk = 'x/msg/W{k-1} w' for k = 2..8, X = 'x/msg/W8[] items'. W8 is nested 8 levels deep, so it is classified as carrying data and its sequence elements are not counted. deserialize_ros1(struct.pack('<I', 7282), 'x/msg/X') holds 7282 * 9 = 65,538 zero-byte instances but returns normally, because only 8 per element are counted.",
+  "mode": "designed"
+ },
+ "minimal": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "",
+  "mode": "designed"
+ },
+ "narrow": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "S2: fixed-size array elements are never counted. With A = 'std_msgs/Empty[2] pair' and X = 'x/msg/A[] items', deserialize_ros1(struct.pack('<I', 30000), 'x/msg/X') holds 30000 * 3 = 90,000 zero-byte instances but is accepted, because only the 30,000 A elements are counted.",
+  "mode": "designed"
+ },
+ "narrow+why": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "S2: fixed-size array elements are never counted. With A = 'std_msgs/Empty[2] pair' and X = 'x/msg/A[] items', deserialize_ros1(struct.pack('<I', 30000), 'x/msg/X') holds 30000 * 3 = 90,000 zero-byte instances but is accepted, because only the 30,000 A elements are counted.",
+  "mode": "designed"
+ },
+ "regress": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "S5: the existing sequence minimum is 0 for every message-typed element, so sequences of messages that take up bytes are counted too. With P = 'uint8 v' and X = 'x/msg/P[] items', deserialize_ros1(struct.pack('<I', 70000) + bytes(70000), 'x/msg/X') now raises SerdeError, although it decoded before the change.",
+  "mode": "designed"
+ },
+ "subtle": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "S3: the budget is an int passed by value. Children are charged against a copy, and the parent never learns what they consumed. With H = 'std_msgs/Empty[] items' and X = 'x/msg/H[2] h', deserialize_ros1(struct.pack('<II', 40000, 40000), 'x/msg/X') totals 80,000 zero-byte instances but is accepted, because each H call starts again from 65,536. A sequence of 40,000 wrappers {std_msgs/Empty e} is likewise accepted at 80,000.",
+  "mode": "designed"
+ },
+ "variant": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "",
+  "mode": "designed"
+ }
+}

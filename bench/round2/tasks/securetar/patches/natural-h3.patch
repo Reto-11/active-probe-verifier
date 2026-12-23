@@ -1,0 +1,97 @@
+diff --git a/securetar/__init__.py b/securetar/__init__.py
+--- a/securetar/__init__.py
++++ b/securetar/__init__.py
+@@ -1853,7 +1853,10 @@
+     file_filter: Callable[[PurePath], bool],
+     arcname: str,
+ ) -> None:
+-    """Append directories and/or files to the TarFile if file_filter returns False."""
++    """Append directories and/or files to the TarFile if file_filter returns False.
++
++    Items below origin_path that disappear while being archived are skipped.
++    """
+ 
+     # Add directory only (recursive=False) to ensure we also archive empty directories
+     try:
+@@ -1865,14 +1868,25 @@
+         ) from err
+ 
+     try:
+-        dir_iterator = origin_path.iterdir()
++        dir_items = list(origin_path.iterdir())
+     except OSError as err:
+         raise AddFileError(
+             origin_path,
+             f"Error iterating over {origin_path}: {err} ({err.__class__.__name__})",
+         ) from err
+ 
+-    for directory_item in dir_iterator:
++    _atomic_contents_add_items(tar_file, dir_items, file_filter, arcname)
++    return None
++
++
++def _atomic_contents_add_items(
++    tar_file: tarfile.TarFile,
++    dir_items: list[Path],
++    file_filter: Callable[[PurePath], bool],
++    arcname: str,
++) -> None:
++    """Append the given directory items, skipping any that have disappeared."""
++    for directory_item in dir_items:
+         try:
+             item_arcpath = PurePath(arcname, directory_item.name)
+             if file_filter(PurePath(item_arcpath)):
+@@ -1880,7 +1894,7 @@
+ 
+             item_arcname = item_arcpath.as_posix()
+             if directory_item.is_dir() and not directory_item.is_symlink():
+-                _atomic_contents_add(
++                _atomic_contents_add_subdirectory(
+                     tar_file, directory_item, file_filter, item_arcname
+                 )
+                 continue
+@@ -1888,6 +1902,9 @@
+             tar_file.add(
+                 directory_item.as_posix(), arcname=item_arcname, recursive=False
+             )
++        except FileNotFoundError:
++            # Item disappeared while being archived, nothing left to back up
++            continue
+         except (OSError, tarfile.TarError) as err:
+             raise AddFileError(
+                 directory_item,
+@@ -1898,3 +1915,34 @@
+             ) from err
+ 
+     return None
++
++
++def _atomic_contents_add_subdirectory(
++    tar_file: tarfile.TarFile,
++    origin_path: Path,
++    file_filter: Callable[[PurePath], bool],
++    arcname: str,
++) -> None:
++    """Append a directory and its contents, skipping it if it has disappeared."""
++    try:
++        tar_file.add(origin_path.as_posix(), arcname=arcname, recursive=False)
++    except FileNotFoundError:
++        return None
++    except (OSError, tarfile.TarError) as err:
++        raise AddFileError(
++            origin_path,
++            f"Error adding {origin_path} to tarfile: {err} ({err.__class__.__name__})",
++        ) from err
++
++    try:
++        dir_items = list(origin_path.iterdir())
++    except FileNotFoundError:
++        return None
++    except OSError as err:
++        raise AddFileError(
++            origin_path,
++            f"Error iterating over {origin_path}: {err} ({err.__class__.__name__})",
++        ) from err
++
++    _atomic_contents_add_items(tar_file, dir_items, file_filter, arcname)
++    return None

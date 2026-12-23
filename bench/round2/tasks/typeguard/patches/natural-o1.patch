@@ -1,0 +1,140 @@
+diff --git a/src/typeguard/_checkers.py b/src/typeguard/_checkers.py
+--- a/src/typeguard/_checkers.py
++++ b/src/typeguard/_checkers.py
+@@ -42,6 +42,41 @@
+ # typing_extensions.TypedDict is different from typing.TypedDict
+ # on all versions.
+ from typing_extensions import is_typeddict
++
++import typing as _typing
++
++_READONLY_FORMS = frozenset(
++    form
++    for form in (
++        getattr(_typing, "ReadOnly", None),
++        getattr(typing_extensions, "ReadOnly", None),
++    )
++    if form is not None
++)
++_REQUIRED_FORMS = frozenset(
++    form
++    for form in (
++        getattr(_typing, "Required", None),
++        getattr(typing_extensions, "Required", None),
++    )
++    if form is not None
++)
++_NOTREQUIRED_FORMS = frozenset(
++    form
++    for form in (
++        getattr(_typing, "NotRequired", None),
++        getattr(typing_extensions, "NotRequired", None),
++    )
++    if form is not None
++)
++_ANNOTATED_FORMS = frozenset(
++    form
++    for form in (
++        getattr(_typing, "Annotated", None),
++        getattr(typing_extensions, "Annotated", None),
++    )
++    if form is not None
++)
+ 
+ from ._config import ForwardRefPolicy
+ from ._exceptions import TypeCheckError, TypeHintWarning
+@@ -247,6 +282,49 @@
+                     raise
+ 
+ 
++def _strip_typeddict_qualifiers(annotation: Any, memo: TypeCheckMemo) -> Any:
++    """
++    Strip ReadOnly/Required/NotRequired/Annotated wrappers from a TypedDict item
++    annotation.
++
++    :return: a tuple of (underlying type, required flag or ``None`` if unspecified)
++
++    """
++    required = None
++    while True:
++        if isinstance(annotation, str):
++            annotation = ForwardRef(annotation)
++
++        if isinstance(annotation, ForwardRef):
++            annotation = evaluate_forwardref(annotation, memo)
++
++        origin = get_origin(annotation)
++        if origin is None:
++            break
++
++        try:
++            if origin in _READONLY_FORMS:
++                annotation = get_args(annotation)[0]
++            elif origin in _NOTREQUIRED_FORMS:
++                if required is None:
++                    required = False
++                annotation = get_args(annotation)[0]
++            elif origin in _REQUIRED_FORMS:
++                if required is None:
++                    required = True
++                annotation = get_args(annotation)[0]
++            elif origin in _ANNOTATED_FORMS:
++                annotation = getattr(annotation, "__origin__", None)
++                if annotation is None:
++                    annotation = Any
++            else:
++                break
++        except TypeError:
++            break
++
++    return annotation, required
++
++
+ def check_typed_dict(
+     value: Any,
+     origin_type: Any,
+@@ -255,6 +333,13 @@
+ ) -> None:
+     if not isinstance(value, dict):
+         raise TypeCheckError("is not a dict")
++
++    try:
++        resolved_hints: dict[str, Any] | None = typing_extensions.get_type_hints(
++            origin_type, include_extras=True
++        )
++    except Exception:
++        resolved_hints = None
+ 
+     declared_keys = frozenset(origin_type.__annotations__)
+     required_keys = set(origin_type.__required_keys__)
+@@ -268,6 +353,8 @@
+             )
+             raise TypeCheckError(f"has unexpected extra key(s): {keys_formatted}")
+ 
++        argtype = _strip_typeddict_qualifiers(argtype, memo)[0]
++
+         for key in extra_keys:
+             argvalue = value[key]
+             try:
+@@ -279,15 +366,14 @@
+     # Detect NotRequired fields which are hidden by get_type_hints()
+     type_hints: dict[str, type] = {}
+     for key, annotation in origin_type.__annotations__.items():
+-        if isinstance(annotation, ForwardRef):
+-            annotation = evaluate_forwardref(annotation, memo)
+-
+-        if get_origin(annotation) is NotRequired:
++        if resolved_hints is not None and key in resolved_hints:
++            annotation = resolved_hints[key]
++
++        annotation, required = _strip_typeddict_qualifiers(annotation, memo)
++        if required is False:
+             required_keys.discard(key)
+-            annotation = get_args(annotation)[0]
+-        elif get_origin(annotation) is Required:
++        elif required is True:
+             required_keys.add(key)
+-            annotation = get_args(annotation)[0]
+ 
+         type_hints[key] = annotation
+ 

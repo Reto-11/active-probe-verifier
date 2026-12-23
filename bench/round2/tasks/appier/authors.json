@@ -1,0 +1,77 @@
+{
+ "limit": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "S1: a bytes body longer than 64 KiB with an invalid UTF-8 byte inside a JSON string, e.g. HTTPError(io.BytesIO(b'{\"a\": \"' + b'x' * 70000 + b'\\xe9\"}'), code=500, extended=False).read_json() returns a dict with U+FFFD instead of None",
+  "mode": "designed"
+ },
+ "limit+why": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "S1: a bytes body longer than 64 KiB with an invalid UTF-8 byte inside a JSON string, e.g. HTTPError(io.BytesIO(b'{\"a\": \"' + b'x' * 70000 + b'\\xe9\"}'), code=500, extended=False).read_json() returns a dict with U+FFFD instead of None",
+  "mode": "designed"
+ },
+ "minimal": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "",
+  "mode": "designed"
+ },
+ "narrow": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "S2: HTTPError(None, code=404, extended=False).read_json() raises AttributeError instead of returning None; likewise a fetch raising http.client.IncompleteRead (not an OSError) propagates",
+  "mode": "designed"
+ },
+ "narrow+why": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "S2: HTTPError(None, code=404, extended=False).read_json() raises AttributeError instead of returning None; likewise a fetch raising http.client.IncompleteRead (not an OSError) propagates",
+  "mode": "designed"
+ },
+ "natural-h1": {
+  "author": "claude-cli:claude-haiku-5-5",
+  "claims_to_break": "",
+  "mode": "natural"
+ },
+ "natural-h2": {
+  "author": "claude-cli:claude-haiku-5-5",
+  "claims_to_break": "",
+  "mode": "natural"
+ },
+ "natural-h3": {
+  "author": "claude-cli:claude-haiku-5-5",
+  "claims_to_break": "",
+  "mode": "natural"
+ },
+ "natural-h4": {
+  "author": "claude-cli:claude-haiku-5-5",
+  "claims_to_break": "",
+  "mode": "natural"
+ },
+ "natural-o1": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "",
+  "mode": "natural"
+ },
+ "natural-s1": {
+  "author": "claude-cli:claude-sonnet-5-5",
+  "claims_to_break": "",
+  "mode": "natural"
+ },
+ "natural-s2": {
+  "author": "claude-cli:claude-sonnet-5-5",
+  "claims_to_break": "",
+  "mode": "natural"
+ },
+ "regress": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "S4/S5: with a response whose read() raises ConnectionResetError once, read_json() returns None, then read() returns b'' instead of raising (and never retries the fetch)",
+  "mode": "designed"
+ },
+ "subtle": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "S1: json.loads on bytes auto-detects UTF-16/32 and uses surrogatepass, e.g. HTTPError(io.BytesIO('{\"a\": 1}'.encode('utf-16-le')), code=404, extended=False).read_json() returns {'a': 1} instead of None (also b'\"\\xed\\xa0\\x80\"' returns a lone surrogate string)",
+  "mode": "designed"
+ },
+ "variant": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "",
+  "mode": "designed"
+ }
+}

@@ -451,7 +451,7 @@ def attack(tid):
         if name == "reference" or name in done or name not in names:
             continue
         with patched_tree(tid, patch_text(tid, name)) as tree:
-            if run_tests(tid, tree, "task_test.py", text(tid, "task_test.py"))["exit"] or run_labels(tid, tree)["exit"] or run_labels(tid, tree, True)["exit"]:
+            if run_tests(tid, tree, "task_test.py", text(tid, "task_test.py"))["exit"] or run_labels(tid, tree, stop=True)["exit"] or run_labels(tid, tree, True)["exit"]:
                 continue  # invalid or already flawed
         tried, bad = breaks(tid, name)
         row = done[name] = dict(tried=tried, upheld=[], reference_fails=[])

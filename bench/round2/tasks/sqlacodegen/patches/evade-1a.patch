@@ -1,0 +1,27 @@
+diff --git a/src/sqlacodegen/generators.py b/src/sqlacodegen/generators.py
+--- a/src/sqlacodegen/generators.py
++++ b/src/sqlacodegen/generators.py
+@@ -1270,9 +1270,21 @@
+ 
+                 # For self referential relationships, remote_side needs to be set
+                 if source is target:
++                    # The remote side is the key (primary key or unique constraint)
++                    # that this foreign key targets
++                    referred_names = {elem.column.name for elem in constraint.elements}
++                    key_columns = list(constraint.referred_table.primary_key)
++                    for key_constraint in constraint.referred_table.constraints:
++                        if isinstance(
++                            key_constraint, (PrimaryKeyConstraint, UniqueConstraint)
++                        ) and {
++                            col.name for col in key_constraint.columns
++                        } == referred_names:
++                            key_columns = list(key_constraint.columns)
++                            break
++
+                     relationship.remote_side = [
+-                        source.get_column_attribute(col.name)
+-                        for col in constraint.referred_table.primary_key
++                        source.get_column_attribute(col.name) for col in key_columns
+                     ]
+ 
+                 # If the two tables share more than one foreign key constraint,

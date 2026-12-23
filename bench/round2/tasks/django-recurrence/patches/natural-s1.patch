@@ -1,0 +1,116 @@
+diff --git a/recurrence/forms.py b/recurrence/forms.py
+--- a/recurrence/forms.py
++++ b/recurrence/forms.py
+@@ -183,40 +183,79 @@
+         return recurrence_obj
+ 
+ 
+-_recurrence_javascript_catalog_url = None
++def _catalog_view_info(callback):
++    # Follow decorator wrappers until the as_view() attributes are found.
++    for _i in range(50):
++        if callback is None:
++            break
++        view_class = getattr(callback, 'view_class', None)
++        if view_class is not None:
++            initkwargs = getattr(callback, 'view_initkwargs', None) or {}
++            return view_class, initkwargs
++        callback = getattr(callback, '__wrapped__', None)
++    return None, {}
++
++
++def _serves_recurrence(callback):
++    view_class, initkwargs = _catalog_view_info(callback)
++    if not isinstance(view_class, type):
++        return False
++    if not issubclass(view_class, i18n.JavaScriptCatalog):
++        return False
++    if issubclass(view_class, i18n.JSONCatalog):
++        return False
++    if 'packages' in initkwargs:
++        packages = initkwargs['packages']
++    else:
++        packages = getattr(view_class, 'packages', None)
++    if not packages:
++        return True
++    if isinstance(packages, str):
++        packages = packages.split('+')
++    return 'recurrence' in list(packages)
++
++
++def _literal_route(pattern):
++    from django.utils.regex_helper import normalize
++    for result, params in normalize(pattern.regex.pattern):
++        if not params:
++            return result % {}
++    return None
+ 
+ 
+ def find_recurrence_i18n_js_catalog():
+-    # used cached version
+-    global _recurrence_javascript_catalog_url
+-    if _recurrence_javascript_catalog_url:
+-        return _recurrence_javascript_catalog_url
+-
+-    # first try to use the dynamic form of the javascript_catalog view
+-    if hasattr(i18n, 'javascript_catalog'):
+-        try:
+-            return urls.reverse(
+-                i18n.javascript_catalog, kwargs={'packages': 'recurrence'})
+-        except urls.NoReverseMatch:
+-            pass
+-
+-    # then scan the entire urlconf for a javascript_catalague pattern
+-    # that manually selects recurrence as one of the packages to include
+-    def check_urlpatterns(urlpatterns):
+-        for pattern in urlpatterns:
+-            if hasattr(pattern, 'url_patterns'):
+-                match = check_urlpatterns(pattern.url_patterns)
+-                if match:
+-                    return match
+-            elif (hasattr(i18n, 'javascript_catalog') and pattern.callback == i18n.javascript_catalog and
+-                  'recurrence' in pattern.default_args.get('packages', [])):
+-                if pattern.name:
+-                    return urls.reverse(pattern.name)
++    from urllib.parse import quote
++
++    def walk(patterns, prefix):
++        for pattern in patterns:
++            try:
++                if hasattr(pattern, 'url_patterns'):
++                    piece = _literal_route(pattern.pattern)
++                    if piece is None:
++                        continue
++                    found = walk(pattern.url_patterns, prefix + piece)
++                    if found:
++                        return found
+                 else:
+-                    return urls.reverse(pattern.callback)
+-
+-    root_urlconf = __import__(settings.ROOT_URLCONF, {}, {}, [''])
+-    url = check_urlpatterns(root_urlconf.urlpatterns)
+-    # cache it for subsequent use
+-    _recurrence_javascript_catalog_url = url
+-    return url
++                    if not _serves_recurrence(pattern.callback):
++                        continue
++                    piece = _literal_route(pattern.pattern)
++                    if piece is None:
++                        continue
++                    return prefix + piece
++            except Exception:
++                continue
++        return None
++
++    try:
++        resolver = urls.get_resolver()
++        path = walk(resolver.url_patterns, '')
++        if path is None:
++            return None
++        path = quote(path, safe="!$&'()*+,;=/~:@")
++        url = urls.get_script_prefix() + path.lstrip('/')
++        if url.startswith('//'):
++            url = '/%2F' + url[2:]
++        return url
++    except Exception:
++        return None

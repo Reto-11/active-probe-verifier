@@ -1,0 +1,16 @@
+diff --git a/fsrs/scheduler.py b/fsrs/scheduler.py
+--- a/fsrs/scheduler.py
++++ b/fsrs/scheduler.py
+@@ -844,11 +844,7 @@
+ 
+         min_ivl, max_ivl = _get_fuzz_range(interval_days=interval_days)
+ 
+-        fuzzed_interval_days = (
+-            random() * (max_ivl - min_ivl + 1)
+-        ) + min_ivl  # the next interval is a random value between min_ivl and max_ivl
+-
+-        fuzzed_interval_days = min(round(fuzzed_interval_days), self.maximum_interval)
++        fuzzed_interval_days = min_ivl + round(random() * (max_ivl - min_ivl))
+ 
+         fuzzed_interval = timedelta(days=fuzzed_interval_days)
+ 

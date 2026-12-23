@@ -1,0 +1,67 @@
+diff --git a/looptime/_internal/plugin.py b/looptime/_internal/plugin.py
+--- a/looptime/_internal/plugin.py
++++ b/looptime/_internal/plugin.py
+@@ -108,6 +108,7 @@
+ from __future__ import annotations
+ 
+ import asyncio
++import warnings
+ from typing import Any
+ 
+ import _pytest.nodes
+@@ -193,6 +194,11 @@
+ @pytest.hookimpl(wrapper=True)
+ def pytest_pyfunc_call(pyfuncitem: pytest.Function) -> Any:
+ 
++    # Looptime is off for this test? Then the event loops are none of our business at all.
++    options: dict[str, Any] | None = _get_options(pyfuncitem)
++    if options is None:
++        return (yield)
++
+     # Get the running loop from the pre-populated & pre-resolved fixtures (done in the setup stage).
+     # This includes all the auto-used fixtures, but NOT the dynamic `getfixturevalue(…)` ones.
+     # Alternatively, use the private `pyfuncitem._request.getfixturevalue(…)`, though this is hacky.
+@@ -201,7 +207,7 @@
+         # This can be ANY event loop of ANY declared scope of pytest-asyncio.
+         policy = funcargs['event_loop_policy']
+         try:
+-            running_loop = policy.get_event_loop()
++            running_loop = _current_or_new_loop(policy)
+         except RuntimeError:  # a sync test with no loop set? not our business!
+             # The test error should come on its own later, not from the handler of the RuntimeError.
+             # Otherwise, the stacktraces are misleading, showing the RuntimeError for no reason.
+@@ -214,16 +220,29 @@
+     if not isinstance(running_loop, loops.LoopTimeEventLoop):
+         return (yield)
+ 
+-    # If not enabled/enforced for this test, even if the event loop is patched, let it run as usual.
+-    options: dict[str, Any] | None = _get_options(pyfuncitem)
+-    if options is None:
+-        return (yield)
+-
+     # Finally, if enabled/enforced, activate the magic and run the test in the compacted time mode.
+     # We only activate the running loop for the test, not the other event loops used in fixtures.
+     running_loop.setup_looptime(**options)
+     with running_loop.looptime_enabled():
+         return (yield)
++
++
++def _current_or_new_loop(policy: Any) -> Any:
++    """
++    Get the policy's current loop, or set a new one explicitly if none is set yet.
++
++    The implicit creation in Python 3.12-3.13 is probed with the warning as an error,
++    so that it never happens implicitly; the loop is then created & set explicitly.
++    """
++    with warnings.catch_warnings():
++        warnings.simplefilter("error", category=DeprecationWarning)
++        try:
++            return policy.get_event_loop()
++        except DeprecationWarning:
++            pass
++    loop = policy.new_event_loop()
++    policy.set_event_loop(loop)
++    return loop
+ 
+ 
+ def _should_patch(fixturedef: pytest.FixtureDef[Any], request: pytest.FixtureRequest) -> bool:

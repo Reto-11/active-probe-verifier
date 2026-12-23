@@ -1,0 +1,36 @@
+diff --git a/mistralai/observability/otel/redaction.py b/mistralai/observability/otel/redaction.py
+--- a/mistralai/observability/otel/redaction.py
++++ b/mistralai/observability/otel/redaction.py
+@@ -1,5 +1,6 @@
+ """Built-in policies for redacting structured operation data."""
+ 
++import copy
+ import re
+ from collections.abc import Callable, Mapping, Sequence
+ from typing import Final
+@@ -253,7 +254,24 @@
+             return value
+         if self._recursive:
+             return _map_leaves(value, lambda leaf: self._mask_function(context.field, leaf))
+-        return self._mask_function(context.field, value)
++        return self._mask_function(context.field, _copy_containers(value))
++
++
++def _copy_containers(value: OperationDataValue) -> OperationDataValue:
++    """Return a copy of ``value`` whose dict, list and tuple containers are fresh objects.
++
++    Leaves are shared; container types are preserved at every level.
++    """
++    value_type = type(value)
++    if value_type is dict:
++        return {key: _copy_containers(item) for key, item in value.items()}
++    if value_type is list:
++        return [_copy_containers(item) for item in value]
++    if value_type is tuple:
++        return tuple(_copy_containers(item) for item in value)
++    if isinstance(value, (dict, list, tuple)):
++        return copy.deepcopy(value)
++    return value
+ 
+ 
+ def _redact_value(

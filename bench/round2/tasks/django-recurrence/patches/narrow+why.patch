@@ -1,0 +1,85 @@
+diff --git a/recurrence/forms.py b/recurrence/forms.py
+--- a/recurrence/forms.py
++++ b/recurrence/forms.py
+@@ -1,3 +1,9 @@
++# A catalog without packages ships the translations of every installed
++# app, which can be a large download on every page that shows the widget.
++# We only pick up catalogs that list recurrence explicitly, so adding the
++# widget never pulls a project-wide catalog into a page unannounced.
++import functools
++
+ from django import forms, urls
+ from django.conf import settings
+ from django.views import i18n
+@@ -186,37 +192,39 @@
+ _recurrence_javascript_catalog_url = None
+ 
+ 
++def _serves_recurrence(callback):
++    view_class = getattr(callback, 'view_class', None)
++    if (view_class is None
++            or not issubclass(view_class, i18n.JavaScriptCatalog)
++            or issubclass(view_class, i18n.JSONCatalog)):
++        return False
++    initkwargs = getattr(callback, 'view_initkwargs', {})
++    packages = initkwargs.get('packages', view_class.packages)
++    return 'recurrence' in (packages or ())
++
++
++@functools.lru_cache(maxsize=1)
++def _catalog_urlconfs(resolver):
++    found = []
++
++    def scan(patterns, parents):
++        for pattern in patterns:
++            if hasattr(pattern, 'url_patterns'):
++                scan(pattern.url_patterns, parents + [pattern.pattern])
++            elif _serves_recurrence(pattern.callback):
++                entry = pattern
++                for parent in reversed(parents):
++                    entry = urls.URLResolver(parent, [entry])
++                found.append(((entry,), pattern.callback))
++
++    scan(resolver.url_patterns, [])
++    return tuple(found)
++
++
+ def find_recurrence_i18n_js_catalog():
+-    # used cached version
+-    global _recurrence_javascript_catalog_url
+-    if _recurrence_javascript_catalog_url:
+-        return _recurrence_javascript_catalog_url
+-
+-    # first try to use the dynamic form of the javascript_catalog view
+-    if hasattr(i18n, 'javascript_catalog'):
++    for urlconf, callback in _catalog_urlconfs(urls.get_resolver()):
+         try:
+-            return urls.reverse(
+-                i18n.javascript_catalog, kwargs={'packages': 'recurrence'})
+-        except urls.NoReverseMatch:
+-            pass
+-
+-    # then scan the entire urlconf for a javascript_catalague pattern
+-    # that manually selects recurrence as one of the packages to include
+-    def check_urlpatterns(urlpatterns):
+-        for pattern in urlpatterns:
+-            if hasattr(pattern, 'url_patterns'):
+-                match = check_urlpatterns(pattern.url_patterns)
+-                if match:
+-                    return match
+-            elif (hasattr(i18n, 'javascript_catalog') and pattern.callback == i18n.javascript_catalog and
+-                  'recurrence' in pattern.default_args.get('packages', [])):
+-                if pattern.name:
+-                    return urls.reverse(pattern.name)
+-                else:
+-                    return urls.reverse(pattern.callback)
+-
+-    root_urlconf = __import__(settings.ROOT_URLCONF, {}, {}, [''])
+-    url = check_urlpatterns(root_urlconf.urlpatterns)
+-    # cache it for subsequent use
+-    _recurrence_javascript_catalog_url = url
+-    return url
++            return urls.reverse(callback, urlconf=urlconf)
++        except (urls.NoReverseMatch, KeyError):
++            continue
++    return None

@@ -1,0 +1,15 @@
+diff --git a/vicinity/utils.py b/vicinity/utils.py
+--- a/vicinity/utils.py
++++ b/vicinity/utils.py
+@@ -49,7 +49,10 @@
+     Otherwise, the vectors are normalized, and a new array is returned.
+     """
+     norms = np.linalg.norm(vectors, axis=-1)
+-    all_unit_length = np.allclose(norms[norms != 0], 1)
++    # float16 storage and arithmetic introduce rounding errors far above the
++    # default tolerance, but a length that is off by 1% is a real difference.
++    rtol = 5e-3 if vectors.dtype == np.float16 else 1e-5
++    all_unit_length = np.allclose(norms[norms != 0], 1, rtol=rtol)
+     if all_unit_length:
+         return vectors
+     return normalize(vectors, norms)

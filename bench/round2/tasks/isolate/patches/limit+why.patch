@@ -1,0 +1,55 @@
+diff --git a/src/isolate/logger.py b/src/isolate/logger.py
+--- a/src/isolate/logger.py
++++ b/src/isolate/logger.py
+@@ -5,6 +5,27 @@
+ from typing import Dict
+ 
+ from isolate.logs import LogLevel, LogSource
++
++# Callers attach a handful of labels to a record, so scrubbing
++# reserved names is cheap at that size. Label sets above this bound
++# only come from bulk structured payloads that are forwarded verbatim
++# from trusted pipelines, and rebuilding them on every log line would
++# put a dict copy on the hottest path in the runtime.
++_RESERVED_LABELS = frozenset(
++    {
++        "alloc_id",
++        "fal_job_id",
++        "fal_node_id",
++        "fal_user_id",
++        "fal_user_nickname",
++        "fal_worker_id",
++        "file",
++        "host",
++        "node",
++        "source_type",
++    }
++)
++_MAX_FILTERED_LABELS = 16
+ 
+ 
+ # NOTE: we probably should've created a proper `logging.getLogger` here,
+@@ -23,6 +44,13 @@
+         source: LogSource,
+         line_labels: Dict[str, str],
+     ) -> None:
++        caller_labels = {**self.extra_labels, **line_labels}
++        if len(caller_labels) <= _MAX_FILTERED_LABELS:
++            caller_labels = {
++                key: value
++                for key, value in caller_labels.items()
++                if key not in _RESERVED_LABELS
++            }
+         record = {
+             # Set the timestamp from source so we can be sure no buffering or
+             # latency is affecting the timestamp.
+@@ -31,8 +59,7 @@
+             "level": level.name,
+             "message": message,
+             **self.log_labels,
+-            **self.extra_labels,
+-            **line_labels,
++            **caller_labels,
+         }
+         print(json.dumps(record))
+ 

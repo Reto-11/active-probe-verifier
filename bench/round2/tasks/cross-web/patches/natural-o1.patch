@@ -1,0 +1,46 @@
+diff --git a/src/cross_web/response.py b/src/cross_web/response.py
+--- a/src/cross_web/response.py
++++ b/src/cross_web/response.py
+@@ -44,7 +44,41 @@
+         headers = headers or {}
+ 
+         if query_params:
+-            url = url + "?" + urlencode(query_params)
++            pairs: list[tuple[str, str]] = []
++            for name, value in query_params.items():
++                if isinstance(value, (list, tuple)):
++                    for item in value:
++                        pairs.append((name, item))
++                else:
++                    pairs.append((name, value))
++
++            if pairs:
++                encoded = urlencode(pairs)
++
++                fragment: str | None = None
++                rest = url
++                hash_index = rest.find("#")
++                if hash_index != -1:
++                    fragment = rest[hash_index + 1 :]
++                    rest = rest[:hash_index]
++
++                query: str | None = None
++                base = rest
++                q_index = rest.find("?")
++                if q_index != -1:
++                    query = rest[q_index + 1 :]
++                    base = rest[:q_index]
++
++                if not query:
++                    new_query = encoded
++                elif query.endswith("&"):
++                    new_query = query + encoded
++                else:
++                    new_query = query + "&" + encoded
++
++                url = base + "?" + new_query
++                if fragment is not None:
++                    url = url + "#" + fragment
+ 
+         return cls(
+             status_code=302,

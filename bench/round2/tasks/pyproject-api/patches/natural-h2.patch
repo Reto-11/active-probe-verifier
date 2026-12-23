@@ -1,0 +1,48 @@
+diff --git a/src/pyproject_api/_via_fresh_subprocess.py b/src/pyproject_api/_via_fresh_subprocess.py
+--- a/src/pyproject_api/_via_fresh_subprocess.py
++++ b/src/pyproject_api/_via_fresh_subprocess.py
+@@ -2,6 +2,7 @@
+ 
+ __lazy_modules__ = ["subprocess"]
+ 
++import json
+ import os
+ import sys
+ from contextlib import contextmanager
+@@ -16,6 +17,20 @@
+     from pathlib import Path
+ 
+     from packaging.requirements import Requirement
++
++
++_BACKEND_PATH_VAR: Final = "_PYPROJECT_API_BACKEND_PATH"
++_BOOTSTRAP: Final = (
++    "import json, os, runpy, sys\n"
++    f"sys.path[0:1] = json.loads(os.environ.pop('{_BACKEND_PATH_VAR}'))\n"
++    "argv = sys.argv[1:]\n"
++    "if argv[:1] == ['-m']:\n"
++    "    sys.argv = argv[1:]\n"
++    "    runpy.run_module(argv[1], run_name='__main__', alter_sys=True)\n"
++    "else:\n"
++    "    sys.argv = argv\n"
++    "    runpy.run_path(argv[0], run_name='__main__')\n"
++)
+ 
+ 
+ class SubprocessFrontend(Frontend):
+@@ -48,11 +63,11 @@
+     @contextmanager
+     def _send_msg(self, cmd: str, result_file: Path, msg: str) -> Generator[SubprocessCmdStatus, None, None]:  # ruff:ignore[unused-method-argument]  # mirrors the Frontend._send_msg signature
+         env = os.environ.copy()
+-        if backend := os.pathsep.join(str(i) for i in self._backend_paths):
+-            # backend-path goes first (PEP 517), but what the caller already put on PYTHONPATH must stay importable
+-            env["PYTHONPATH"] = os.pathsep.join(filter(None, (backend, env.get("PYTHONPATH"))))
++        # backend paths are passed as a JSON list, never joined with os.pathsep, so each entry stays one literal path;
++        # the caller's PYTHONPATH is left untouched and remains a normal separated list
++        env[_BACKEND_PATH_VAR] = json.dumps([str(i) for i in self._backend_paths])
+         process = Popen(  # ruff:ignore[subprocess-without-shell-equals-true]  # fixed argv, no shell
+-            args=[self.executable, *self.backend_args],
++            args=[self.executable, "-c", _BOOTSTRAP, *self.backend_args],
+             stdout=PIPE,
+             stderr=PIPE,
+             stdin=PIPE,

@@ -1,0 +1,85 @@
+diff --git a/langcodes/__init__.py b/langcodes/__init__.py
+--- a/langcodes/__init__.py
++++ b/langcodes/__init__.py
+@@ -14,6 +14,12 @@
+ from operator import itemgetter
+ from typing import Any, List, Tuple, Dict, Sequence, Iterable, Optional, Mapping, Union
+ import warnings
++# When the cache is full we stop adding to it instead of evicting.
++# The first tags a process sees are its hot set (en, en-US, the app's own
++# locales), and evicting them to make room for one-off client tags would
++# turn a stream of junk input into constant cache churn. Tags beyond the
++# limit are simply parsed again when requested, which keeps memory flat.
++import weakref
+ import sys
+ 
+ from langcodes.tag_parser import LanguageTagError, parse_tag, normalize_characters
+@@ -45,6 +51,30 @@
+ """
+ 
+ 
++class _WeakDerived:
++    """Holds a derived Language without keeping it alive."""
++
++    def __set_name__(self, owner, name):
++        self.key = name + '_ref'
++
++    def __get__(self, instance, owner=None):
++        if instance is None:
++            return self
++        ref = instance.__dict__.get(self.key)
++        return None if ref is None else ref()
++
++    def __set__(self, instance, value):
++        instance.__dict__[self.key] = None if value is None else weakref.ref(value)
++
++
++_CACHE_LIMIT = 1000
++
++
++def _remember(cache: dict, key, value) -> None:
++    if len(cache) < _CACHE_LIMIT:
++        cache[key] = value
++
++
+ class Language:
+     """
+     The Language class defines the results of parsing a language tag.
+@@ -98,6 +128,19 @@
+     _INSTANCES: Dict[tuple, 'Language'] = {}
+     _PARSE_CACHE: Dict[Tuple[str, bool], 'Language'] = {}
+ 
++    _simplified = _WeakDerived()
++    _searchable = _WeakDerived()
++    _assumed = _WeakDerived()
++    _filled = _WeakDerived()
++    _macrolanguage = _WeakDerived()
++
++    def __getstate__(self) -> dict:
++        return {
++            key: value
++            for key, value in self.__dict__.items()
++            if not isinstance(value, weakref.ref)
++        }
++
+     def __init__(
+         self,
+         language: Optional[str] = None,
+@@ -175,7 +218,7 @@
+             extensions=extensions,
+             private=private,
+         )
+-        cls._INSTANCES[values] = instance
++        _remember(cls._INSTANCES, values, instance)
+         return instance
+ 
+     @staticmethod
+@@ -342,7 +385,7 @@
+                 data[typ] = value
+ 
+         result = Language.make(**data)
+-        Language._PARSE_CACHE[tag, normalize] = result
++        _remember(Language._PARSE_CACHE, (tag, normalize), result)
+         return result
+ 
+     def to_tag(self) -> str:

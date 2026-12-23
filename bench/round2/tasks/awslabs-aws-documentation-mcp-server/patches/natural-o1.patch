@@ -1,0 +1,94 @@
+diff --git a/awslabs/aws_documentation_mcp_server/util.py b/awslabs/aws_documentation_mcp_server/util.py
+--- a/awslabs/aws_documentation_mcp_server/util.py
++++ b/awslabs/aws_documentation_mcp_server/util.py
+@@ -291,6 +291,42 @@
+ # ATX headings; four or more leading spaces make an indented code block instead.
+ _MARKDOWN_HEADING = re.compile(r'^ {0,3}(#{1,6})[ \t]+(.*?)[ \t]*$')
+ 
++# A fence may follow indentation and any mix of container markers. Every marker except '>'
++# needs a space or tab after it.
++_FENCE_OPEN = re.compile(r'^((?:[ \t]|>|(?::|[-*+]|\d+[.)])[ \t])*)(`{3,}|~{3,})(.*)$')
++# A closing fence may follow only indentation and '>' markers, and may carry an anchor.
++_FENCE_CLOSE = re.compile(
++    r'^((?:[ \t]|>)*)(`{3,}|~{3,})(?:<a\s[^>]*>\s*</a>)?[ \t]*$', re.IGNORECASE
++)
++
++
++def _code_lines(lines: List[str]) -> List[bool]:
++    """Mark each line that belongs to a fenced code block, fence lines included."""
++    flags = [False] * len(lines)
++    fence = None  # (char, length, quote depth) of the open block
++    for i, line in enumerate(lines):
++        if fence is not None:
++            flags[i] = True
++            close = _FENCE_CLOSE.match(line)
++            if close:
++                run = close.group(2)
++                if (
++                    run[0] == fence[0]
++                    and len(run) >= fence[1]
++                    and close.group(1).count('>') == fence[2]
++                ):
++                    fence = None
++            continue
++        opening = _FENCE_OPEN.match(line)
++        if not opening:
++            continue
++        run = opening.group(2)
++        if run[0] == '`' and '`' in opening.group(3):
++            continue  # inline code
++        flags[i] = True
++        fence = (run[0], len(run), opening.group(1).count('>'))
++    return flags
++
+ 
+ def _heading_text(title: str) -> str:
+     """Reduce a Markdown heading title to the text a reader sees."""
+@@ -336,14 +372,11 @@
+ def _markdown_headings(lines: List[str]) -> List[_Heading]:
+     """List the page's headings. Only the first level-1 heading counts as the page title."""
+     headings = []
+-    in_code_block = False
++    code = _code_lines(lines)
+     seen_title = False
+     for i, line in enumerate(lines):
+-        stripped = line.strip()
+-        # Track fenced code blocks — '#' lines inside them are not headings
+-        if stripped.startswith('```') or stripped.startswith('~~~'):
+-            in_code_block = not in_code_block
+-        heading = None if in_code_block else _MARKDOWN_HEADING.match(line)
++        # '#' lines inside fenced code blocks are not headings
++        heading = None if code[i] else _MARKDOWN_HEADING.match(line)
+         if not heading:
+             continue
+         level = len(heading.group(1))
+@@ -463,25 +496,19 @@
+     lines = markdown.split('\n')
+     result = []
+     i = 0
+-    in_code_block = False
++    code = _code_lines(lines)
+ 
+     while i < len(lines):
+         stripped = lines[i].strip()
+-        # Track fenced code blocks — never truncate inside them
+-        if stripped.startswith('```') or stripped.startswith('~~~'):
+-            in_code_block = not in_code_block
++        # Never truncate inside fenced code blocks
++        if code[i]:
+             result.append(lines[i])
+             i += 1
+             continue
+ 
+-        if in_code_block:
+-            result.append(lines[i])
+-            i += 1
+-            continue
+-
+         if stripped.startswith('|'):
+             table_lines = []
+-            while i < len(lines) and lines[i].strip().startswith('|'):
++            while i < len(lines) and not code[i] and lines[i].strip().startswith('|'):
+                 table_lines.append(lines[i])
+                 i += 1
+ 

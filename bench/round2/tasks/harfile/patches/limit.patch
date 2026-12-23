@@ -1,0 +1,51 @@
+diff --git a/src/harfile/__init__.py b/src/harfile/__init__.py
+--- a/src/harfile/__init__.py
++++ b/src/harfile/__init__.py
+@@ -48,6 +48,19 @@
+ # A single reusable encoder avoids the per-call argument handling in ``json.dumps``.
+ # With default options this produces output identical to ``json.dumps(obj)``.
+ _encode = json.JSONEncoder().encode
++
++
++def _check_json(value: object, depth: int = 0) -> None:
++    if depth > 3:
++        return
++    if isinstance(value, dict):
++        for item in value.values():
++            _check_json(item, depth + 1)
++    elif isinstance(value, (list, tuple)):
++        for item in value:
++            _check_json(item, depth + 1)
++    elif value is not None and not isinstance(value, (str, int, float)):
++        raise TypeError(f"Object of type {type(value).__name__} is not JSON serializable")
+ 
+ 
+ class HarFile:
+@@ -118,7 +131,7 @@
+         value: BaseException | None,
+         traceback: TracebackType | None,
+     ) -> None:
+-        if type is None:
++        if type is None or self._has_preable:
+             self.close()
+         elif self._is_managed_fd:
+             self._fd.close()
+@@ -139,6 +152,18 @@
+         comment: str | None = None,
+     ) -> None:
+         """Add an HTTP request to the HAR file."""
++        if self.closed:
++            raise ValueError("I/O operation on closed file.")
++        _check_json([
++            None if isinstance(startedDateTime, datetime) else startedDateTime,
++            request.asdict(),
++            response.asdict(),
++            timings.asdict(),
++            None if cache is None else cache.asdict(),
++            serverIPAddress,
++            connection,
++            comment,
++        ])
+         if not self._has_preable:
+             self._write_preamble()
+             self._has_preable = True

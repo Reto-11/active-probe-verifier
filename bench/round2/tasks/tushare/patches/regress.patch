@@ -1,0 +1,17 @@
+diff --git a/tushare/pro/client.py b/tushare/pro/client.py
+--- a/tushare/pro/client.py
++++ b/tushare/pro/client.py
+@@ -39,7 +39,12 @@
+             'fields': fields
+         }
+ 
+-        res = requests.post(f"{self.__http_url}/{api_name}", json=req_params, timeout=self.__timeout)
++        try:
++            res = requests.post(f"{self.__http_url}/{api_name}", json=req_params, timeout=self.__timeout)
++            res.raise_for_status()
++        except requests.RequestException as e:
++            body = e.response.text if e.response is not None else ''
++            raise Exception(f"{e}: {body}")
+         if res:
+             result = json.loads(res.text)
+             if result['code'] != 0:

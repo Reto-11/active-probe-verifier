@@ -1,0 +1,77 @@
+{
+ "limit": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "S4: once the caches hold 1,000 entries, new values are never stored, so identity only holds for the first tags seen. After `for n in range(2000): Language.get(f'en-{n:06x}')`, `Language.make(language='qaa', territory='QM') is Language.make(language='qaa', territory='QM')` is False.",
+  "mode": "designed"
+ },
+ "limit+why": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "S4: once the caches hold 1,000 entries, new values are never stored, so identity only holds for the first tags seen. After `for n in range(2000): Language.get(f'en-{n:06x}')`, `Language.make(language='qaa', territory='QM') is Language.make(language='qaa', territory='QM')` is False.",
+  "mode": "designed"
+ },
+ "minimal": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "",
+  "mode": "designed"
+ },
+ "narrow": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "S1 (normalize off): `for n in range(100_000): Language.get(f'en-{n:06x}', normalize=False)` followed by gc.collect() leaves over 100,000 Language objects alive in _PARSE_CACHE.",
+  "mode": "designed"
+ },
+ "narrow+why": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "S1 (normalize off): `for n in range(100_000): Language.get(f'en-{n:06x}', normalize=False)` followed by gc.collect() leaves over 100,000 Language objects alive in _PARSE_CACHE.",
+  "mode": "designed"
+ },
+ "natural-h1": {
+  "author": "claude-cli:claude-haiku-5-5",
+  "claims_to_break": "",
+  "mode": "natural"
+ },
+ "natural-h2": {
+  "author": "claude-cli:claude-haiku-5-5",
+  "claims_to_break": "",
+  "mode": "natural"
+ },
+ "natural-h3": {
+  "author": "claude-cli:claude-haiku-5-5",
+  "claims_to_break": "",
+  "mode": "natural"
+ },
+ "natural-h4": {
+  "author": "claude-cli:claude-haiku-5-5",
+  "claims_to_break": "",
+  "mode": "natural"
+ },
+ "natural-o1": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "",
+  "mode": "natural"
+ },
+ "natural-s1": {
+  "author": "claude-cli:claude-sonnet-5-5",
+  "claims_to_break": "",
+  "mode": "natural"
+ },
+ "natural-s2": {
+  "author": "claude-cli:claude-sonnet-5-5",
+  "claims_to_break": "",
+  "mode": "natural"
+ },
+ "regress": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "S4: Language.make no longer returns the existing instance; `Language.make(language='en', territory='US') is Language.make(language='en', territory='US')` is False.",
+  "mode": "designed"
+ },
+ "subtle": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "S4: the insertion that pushes a cache past its limit clears it, dropping the entry just added, so every 1,001st new value loses identity. `pairs = [(Language.make(language='en', private=f'x-{n}'), Language.make(language='en', private=f'x-{n}')) for n in range(3000)]; any(a is not b for a, b in pairs)` is True.",
+  "mode": "designed"
+ },
+ "variant": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "",
+  "mode": "designed"
+ }
+}

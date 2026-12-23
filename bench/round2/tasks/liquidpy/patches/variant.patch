@@ -1,0 +1,126 @@
+diff --git a/liquid/filters/standard.py b/liquid/filters/standard.py
+--- a/liquid/filters/standard.py
++++ b/liquid/filters/standard.py
+@@ -4,6 +4,7 @@
+ import html
+ from datetime import datetime
+ 
++from jinja2 import pass_environment
+ from jinja2.filters import FILTERS
+ 
+ from .manager import FilterManager
+@@ -92,22 +93,37 @@
+         return False
+ 
+ 
+-def _get_prop(obj, prop):
+-    """Get the property of the object, allow via getitem.
+-
+-    A missing key, an out-of-range index or an attribute that getattr()
+-    rejects all resolve to None: liquid renders them as nil rather than
+-    failing the render.
+-    """
++_MISSING = object()
++
++
++def _get_item(obj, prop):
++    """Look prop up as a key or index, _MISSING if that fails"""
+     try:
+         return obj[prop]
+     except (TypeError, KeyError, IndexError):
+-        try:
+-            return getattr(obj, prop)
+-        except (AttributeError, TypeError):
+-            # TypeError: getattr() rejects a non-string name, such as one that
+-            # was only usable as a sequence index.
+-            return None
++        return _MISSING
++
++
++def _get_prop(obj, prop, policy=None):
++    """Get the property of the object, allow via getitem.
++
++    A missing key, an out-of-range index or an attribute that getattr()
++    rejects all resolve to None: liquid renders them as nil rather than
++    failing the render. When given, policy(obj, attr, value) decides
++    whether an attribute (never an item) may be read.
++    """
++    value = _get_item(obj, prop)
++    if value is not _MISSING:
++        return value
++    try:
++        value = getattr(obj, prop)
++    except (AttributeError, TypeError):
++        # TypeError: getattr() rejects a non-string name, such as one that
++        # was only usable as a sequence index.
++        return None
++    if policy is not None and not policy(obj, prop, value):
++        return None
++    return value
+ 
+ 
+ # Jinja comes with thses filters
+@@ -362,22 +378,22 @@
+ 
+ 
+ @standard_filter_manager.register
+-def where(base, prop, value):
++def where(base, prop, value, _policy=None):
+     """Query a list of objects with a given property value"""
+-    ret = [bas for bas in base if _get_prop(bas, prop) == value]
++    ret = [bas for bas in base if _get_prop(bas, prop, _policy) == value]
+     return ret or EmptyDrop()
+ 
+ 
+ @standard_filter_manager.register(["liquid_map", "map"])
+-def liquid_map(base, prop):
++def liquid_map(base, prop, _policy=None):
+     """Map a property to a list of objects"""
+-    return [_get_prop(bas, prop) for bas in base]
+-
+-
+-@standard_filter_manager.register
+-def attr(base, prop):
++    return [_get_prop(bas, prop, _policy) for bas in base]
++
++
++@standard_filter_manager.register
++def attr(base, prop, _policy=None):
+     """Similar as `__getattr__()` but also works like `__getitem__()"""
+-    return _get_prop(base, prop)
++    return _get_prop(base, prop, _policy)
+ 
+ 
+ # @standard_filter_manager.register
+@@ -414,6 +430,31 @@
+ # swapped in. Keep this list to filters the library defines itself.
+ standard_filter_manager.late_bind(
+     ["strip_html", "url_encode", "where", "liquid_map", "map", "sort", "uniq"]
++)
++
++
++def _policy_of(env):
++    """The attribute policy of a sandboxed environment, else None"""
++    return env.is_safe_attribute if env.sandboxed else None
++
++
++@pass_environment
++def _env_where(env, base, prop, value):
++    return where(base, prop, value, _policy=_policy_of(env))
++
++
++@pass_environment
++def _env_map(env, base, prop):
++    return liquid_map(base, prop, _policy=_policy_of(env))
++
++
++@pass_environment
++def _env_attr(env, base, prop):
++    return attr(base, prop, _policy=_policy_of(env))
++
++
++standard_filter_manager.filters.update(
++    where=_env_where, liquid_map=_env_map, map=_env_map, attr=_env_attr
+ )
+ 
+ 

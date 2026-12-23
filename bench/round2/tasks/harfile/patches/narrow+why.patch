@@ -1,0 +1,43 @@
+diff --git a/src/harfile/__init__.py b/src/harfile/__init__.py
+--- a/src/harfile/__init__.py
++++ b/src/harfile/__init__.py
+@@ -118,7 +118,12 @@
+         value: BaseException | None,
+         traceback: TracebackType | None,
+     ) -> None:
+-        if type is None:
++        # Only ordinary exceptions finalize the document here.
++        # KeyboardInterrupt, SystemExit and GeneratorExit mean the process
++        # or generator is being torn down. Doing more file I/O at that point
++        # can stall shutdown or hide the real reason for exiting, so Ctrl-C
++        # stops the run immediately.
++        if type is None or (self._has_preable and issubclass(type, Exception)):
+             self.close()
+         elif self._is_managed_fd:
+             self._fd.close()
+@@ -139,11 +144,9 @@
+         comment: str | None = None,
+     ) -> None:
+         """Add an HTTP request to the HAR file."""
+-        if not self._has_preable:
+-            self._write_preamble()
+-            self._has_preable = True
++        if self.closed:
++            raise ValueError("I/O operation on closed file.")
+         separator = "\n" if self._is_first_entry else ",\n"
+-        self._is_first_entry = False
+         dumps = _encode
+         # ISO 8601 output never needs escaping, so only user-supplied strings go through the encoder.
+         if isinstance(startedDateTime, datetime):
+@@ -169,7 +172,11 @@
+         if comment:
+             chunk += f',\n                "comment": {dumps(comment)}'
+         chunk += "\n            }"
++        if not self._has_preable:
++            self._write_preamble()
++            self._has_preable = True
+         self._fd.write(chunk)
++        self._is_first_entry = False
+ 
+     def _write_preamble(self) -> None:
+         creator = f"""{{

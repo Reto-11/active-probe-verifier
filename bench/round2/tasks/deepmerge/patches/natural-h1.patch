@@ -1,0 +1,57 @@
+diff --git a/deepmerge/extended_set.py b/deepmerge/extended_set.py
+--- a/deepmerge/extended_set.py
++++ b/deepmerge/extended_set.py
+@@ -14,36 +14,29 @@
+     """
+ 
+     def __init__(self, elements: Sequence) -> None:
+-        # Elements are grouped into buckets keyed by their (possibly lossy)
+-        # hash. Membership and insertion compare a candidate against the
+-        # members of the matching bucket using equality, so two distinct
+-        # elements that merely collide on the hash are not treated as equal.
+-        self._buckets: Dict[int, List[Any]] = {}
++        # Elements are kept in insertion order and compared directly, so
++        # membership depends only on identity or equality, never on hashing.
++        self._items: List[Any] = []
+         for element in elements:
+             self._insert(element)
+ 
+     def _insert(self, element: Any) -> None:
+-        bucket = self._buckets.setdefault(self._hash_element(element), [])
+-        if not any(element == existing for existing in bucket):
+-            bucket.append(element)
+-        return
++        if not self._contains(element):
++            self._items.append(element)
+ 
+-    def _hash_element(self, element: Any) -> int:
++    @staticmethod
++    def _same(a: Any, b: Any) -> bool:
++        if a is b:
++            return True
+         try:
+-            return hash(element)
+-        except TypeError:
+-            # Defining __hash__ does not guarantee that hashing succeeds:
+-            # tuples may contain unhashable members.
+-            pass
++            return bool(a == b)
++        except RecursionError:
++            return False
+ 
+-        if isinstance(element, dict):
+-            sorted_keys = sorted(element.keys(), key=repr)
+-            return hash(",".join([f"{key}:{element[key]}" for key in sorted_keys]))
+-        else:
+-            return hash(str(element))
++    def _contains(self, obj: Any) -> bool:
++        return any(self._same(obj, existing) for existing in self._items)
++
++
+ 
+     def __contains__(self, obj: Any) -> bool:
+-        bucket = self._buckets.get(self._hash_element(obj))
+-        if bucket is None:
+-            return False
+-        return any(obj == existing for existing in bucket)
++        return self._contains(obj)

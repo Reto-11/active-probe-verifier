@@ -1,0 +1,44 @@
+diff --git a/agateexcel/table_xls.py b/agateexcel/table_xls.py
+--- a/agateexcel/table_xls.py
++++ b/agateexcel/table_xls.py
+@@ -96,7 +96,9 @@
+                 excel_type = determine_excel_type(types)
+                 agate_type = determine_agate_type(excel_type)
+ 
+-                if excel_type == xlrd.biffh.XL_CELL_BOOLEAN:
++                if excel_type == xlrd.biffh.XL_CELL_TEXT and xlrd.biffh.XL_CELL_DATE in types:
++                    values = normalize_mixed_dates(values, types, book.datemode)
++                elif excel_type == xlrd.biffh.XL_CELL_BOOLEAN:
+                     values = normalize_booleans(values)
+                 elif excel_type == xlrd.biffh.XL_CELL_DATE:
+                     values, with_date, with_time = normalize_dates(values, book.datemode)
+@@ -159,6 +161,29 @@
+         return types_set.pop()
+     except KeyError:
+         return xlrd.biffh.XL_CELL_EMPTY
++
++
++def normalize_mixed_dates(values, types, datemode=0):
++    """
++    Convert date cells in a column that also contains other kinds of cells to
++    ISO-formatted text ('YYYY-MM-DD' for midnight, 'YYYY-MM-DD HH:MM:SS' otherwise).
++    All other cells are left untouched.
++    """
++    normalized = []
++
++    for v, t in zip(values, types):
++        if t != xlrd.biffh.XL_CELL_DATE:
++            normalized.append(v)
++            continue
++
++        dt = xlrd.xldate.xldate_as_datetime(v, datemode)
++
++        if dt.time() == datetime.time(0, 0, 0):
++            normalized.append(dt.date().isoformat())
++        else:
++            normalized.append(dt.replace(microsecond=0).isoformat(sep=' '))
++
++    return normalized
+ 
+ 
+ def normalize_booleans(values):

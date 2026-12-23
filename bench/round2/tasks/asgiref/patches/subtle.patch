@@ -1,0 +1,23 @@
+diff --git a/asgiref/sync.py b/asgiref/sync.py
+--- a/asgiref/sync.py
++++ b/asgiref/sync.py
+@@ -404,6 +404,11 @@
+         if current_task is not None and task_context is not None:
+             task_context.append(current_task)
+ 
++        def publish_context(_: "Future[_R]") -> None:
++            context[0] = contextvars.copy_context()
++
++        call_result.add_done_callback(publish_context)
++
+         try:
+             # If we have an exception, run the function inside the except block
+             # after raising it so exc_info is correctly populated.
+@@ -421,7 +426,6 @@
+         finally:
+             if current_task is not None and task_context is not None:
+                 task_context.remove(current_task)
+-            context[0] = contextvars.copy_context()
+ 
+ 
+ class SyncToAsync(Generic[_P, _R]):

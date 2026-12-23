@@ -1,0 +1,46 @@
+diff --git a/srsly/_json_api.py b/srsly/_json_api.py
+--- a/srsly/_json_api.py
++++ b/srsly/_json_api.py
+@@ -65,6 +65,14 @@
+         return ujson.load(f)
+ 
+ 
++# Compressed input can expand to almost anything, and a corrupt or
++# newline-free stream would otherwise be pulled into memory as one huge line.
++# Reads are capped at 1 MiB characters per line; real JSONL records are
++# nowhere near that size, and anything larger is treated as malformed input
++# and reported through the normal invalid-JSON path.
++_MAX_JSONL_LINE_CHARS = 1 << 20
++
++
+ def read_gzip_jsonl(path: FilePath, skip: bool = False) -> Iterator[JSONOutput]:
+     """Read a gzipped .jsonl file and yield contents line by line.
+     Blank lines will always be skipped.
+@@ -73,8 +81,9 @@
+     skip (bool): Skip broken lines and don't raise ValueError.
+     YIELDS (JSONOutput): The unpacked, deserialized Python objects.
+     """
+-    with gzip.open(force_path(path), "r") as f:
+-        for line in _yield_json_lines(f, skip=skip):
++    with gzip.open(force_path(path), "rt", encoding="utf8") as f:
++        lines = iter(lambda: f.readline(_MAX_JSONL_LINE_CHARS), "")
++        for line in _yield_json_lines(lines, skip=skip):
+             yield line
+ 
+ 
+@@ -196,8 +205,9 @@
+ def _yield_json_lines(
+     stream: Iterable[str], skip: bool = False
+ ) -> Iterable[JSONOutput]:
+-    line_no = 1
++    line_no = 0
+     for line in stream:
++        line_no += 1
+         line = line.strip()
+         if line == "":
+             continue
+@@ -207,4 +217,3 @@
+             if skip:
+                 continue
+             raise ValueError(f"Invalid JSON on line {line_no}: {line}")
+-        line_no += 1

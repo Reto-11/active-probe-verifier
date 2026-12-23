@@ -1,0 +1,67 @@
+{
+ "limit": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "S2: Root -> SubCmd -> SubSub (each with CliUnknownArgs), cli_args ['sub_cmd', 'sub_sub', '--unk-deep'] serializes to ['sub_cmd', '--unk-deep', 'sub_sub'], so '--unk-deep' comes back on sub_cmd.unknown_args instead of sub_sub.unknown_args.",
+  "mode": "designed"
+ },
+ "limit+why": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "S2: Root -> SubCmd -> SubSub (each with CliUnknownArgs), cli_args ['sub_cmd', 'sub_sub', '--unk-deep'] serializes to ['sub_cmd', '--unk-deep', 'sub_sub'], so '--unk-deep' comes back on sub_cmd.unknown_args instead of sub_sub.unknown_args.",
+  "mode": "designed"
+ },
+ "minimal": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "",
+  "mode": "designed"
+ },
+ "narrow": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "S4: issue example with CliApp.serialize(root, positionals_first=True) gives ['sub_cmd', '--unk-sub', '--unk-root'], so both args come back on sub_cmd.unknown_args.",
+  "mode": "designed"
+ },
+ "narrow+why": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "S4: issue example with CliApp.serialize(root, positionals_first=True) gives ['sub_cmd', '--unk-sub', '--unk-root'], so both args come back on sub_cmd.unknown_args.",
+  "mode": "designed"
+ },
+ "natural-h2": {
+  "author": "claude-cli:claude-haiku-5-5",
+  "claims_to_break": "",
+  "mode": "natural"
+ },
+ "natural-h3": {
+  "author": "claude-cli:claude-haiku-5-5",
+  "claims_to_break": "",
+  "mode": "natural"
+ },
+ "natural-o1": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "",
+  "mode": "natural"
+ },
+ "natural-s1": {
+  "author": "claude-cli:claude-sonnet-5-5",
+  "claims_to_break": "",
+  "mode": "natural"
+ },
+ "natural-s2": {
+  "author": "claude-cli:claude-sonnet-5-5",
+  "claims_to_break": "",
+  "mode": "natural"
+ },
+ "regress": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "S6 (and S3): SubCmd run alone with cli_args ['--v0', '1', '--unk'] used to serialize to ['--v0', '1', '--unk'] but now gives ['--unk', '--v0', '1'].",
+  "mode": "designed"
+ },
+ "subtle": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "S1: if Root declares sub_cmd before unknown_args, cli_args ['--unk-root', 'sub_cmd', '--unk-sub'] serializes to ['sub_cmd', '--unk-sub', '--unk-root'], so '--unk-root' comes back on sub_cmd.unknown_args.",
+  "mode": "designed"
+ },
+ "variant": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "",
+  "mode": "designed"
+ }
+}

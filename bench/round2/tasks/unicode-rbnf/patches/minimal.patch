@@ -1,0 +1,43 @@
+diff --git a/unicode_rbnf/decimal_format.py b/unicode_rbnf/decimal_format.py
+--- a/unicode_rbnf/decimal_format.py
++++ b/unicode_rbnf/decimal_format.py
+@@ -3,7 +3,7 @@
+ See: https://unicode-org.github.io/icu-docs/apidoc/released/icu4c/classicu_1_1DecimalFormat.html
+ """
+ 
+-from decimal import Decimal
++from decimal import MAX_EMAX, MIN_EMIN, ROUND_HALF_EVEN, Context, Decimal
+ from typing import Optional, Tuple, Union
+ 
+ 
+@@ -62,8 +62,20 @@
+     max_fraction_digits = len(fractional_part)
+ 
+     # Round the number to the maximum fractional digits
+-    format_str = f"{{:.{max_fraction_digits}f}}"
+-    rounded_value = format_str.format(value)
++    if isinstance(value, (int, Decimal)):
++        dec_value = Decimal(value)
++    else:
++        dec_value = Decimal(str(value))
++    context = Context(
++        prec=max(28, dec_value.adjusted() + max_fraction_digits + 2),
++        rounding=ROUND_HALF_EVEN,
++        Emin=MIN_EMIN,
++        Emax=MAX_EMAX,
++    )
++    rounded = dec_value.quantize(
++        Decimal((0, (1,), -max_fraction_digits)), context=context
++    )
++    rounded_value = format(rounded, "f")
+ 
+     # Split the rounded value into integer and fractional parts
+     if fractional_part:
+@@ -83,6 +95,7 @@
+     # Combine integer and fractional parts
+     if min_fraction_digits > 0:
+         fractional_value = fractional_value.ljust(min_fraction_digits, "0")
++    if fractional_value:
+         formatted_number = f"{integer_value}.{fractional_value}"
+     else:
+         formatted_number = integer_value

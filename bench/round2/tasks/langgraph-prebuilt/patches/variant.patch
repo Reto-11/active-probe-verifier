@@ -1,0 +1,17 @@
+diff --git a/langgraph/prebuilt/tool_node.py b/langgraph/prebuilt/tool_node.py
+--- a/langgraph/prebuilt/tool_node.py
++++ b/langgraph/prebuilt/tool_node.py
+@@ -204,6 +204,13 @@
+             new_request = request.override(tool_call=modified_call, state=new_state)
+             ```
+         """
++        new_runtime = overrides.get("runtime", self.runtime)
++        if "state" in overrides and isinstance(new_runtime, ToolRuntime):
++            import copy
++
++            new_runtime = copy.copy(new_runtime)
++            object.__setattr__(new_runtime, "state", overrides["state"])
++            overrides = {**overrides, "runtime": new_runtime}
+         return replace(self, **overrides)
+ 
+ 

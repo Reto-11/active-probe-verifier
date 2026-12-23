@@ -1,0 +1,104 @@
+diff --git a/src/aiortc/rtcdtlstransport.py b/src/aiortc/rtcdtlstransport.py
+--- a/src/aiortc/rtcdtlstransport.py
++++ b/src/aiortc/rtcdtlstransport.py
+@@ -39,6 +39,63 @@
+ V = TypeVar("V")
+ 
+ logger = logging.getLogger(__name__)
++
++# Maximum size of a datagram carrying DTLS handshake records.
++DTLS_DATAGRAM_MAX = 1200
++
++# OpenSSL's SSL_CTRL_SET_MTU command, used to implement SSL_set_mtu().
++SSL_CTRL_SET_MTU = 17
++
++# DTLS content types which belong to the handshake flight.
++DTLS_CONTENT_TYPE_CHANGE_CIPHER_SPEC = 20
++DTLS_CONTENT_TYPE_HANDSHAKE = 22
++
++DTLS_RECORD_HEADER_LENGTH = 13
++
++
++def split_dtls_records(data: bytes) -> list[bytes]:
++    """
++    Split a buffer of concatenated DTLS records into individual records.
++    """
++    records = []
++    offset = 0
++    while offset < len(data):
++        length = int.from_bytes(data[offset + 11 : offset + 13], "big")
++        end = offset + DTLS_RECORD_HEADER_LENGTH + length
++        records.append(data[offset:end])
++        offset = end
++    return records
++
++
++def pack_dtls_datagrams(data: bytes) -> list[bytes]:
++    """
++    Group DTLS records into datagrams without ever splitting a record.
++
++    Handshake records (and change cipher spec records) which are sent together
++    share a datagram for as long as the next record still fits within
++    DTLS_DATAGRAM_MAX bytes. Every other record is sent in a datagram of its own.
++    """
++    datagrams: list[bytes] = []
++    current = b""
++    for record in split_dtls_records(data):
++        content_type = record[0]
++        is_flight = content_type in (
++            DTLS_CONTENT_TYPE_CHANGE_CIPHER_SPEC,
++            DTLS_CONTENT_TYPE_HANDSHAKE,
++        )
++        if is_flight:
++            if current and len(current) + len(record) > DTLS_DATAGRAM_MAX:
++                datagrams.append(current)
++                current = b""
++            current += record
++        else:
++            if current:
++                datagrams.append(current)
++                current = b""
++            datagrams.append(record)
++    if current:
++        datagrams.append(current)
++    return datagrams
+ 
+ # Mapping of supported `RTCDtlsFingerprint` algorithms to the
+ # corresponding argument for `x509.Certificate.fingerprint`.
+@@ -537,6 +594,10 @@
+             self.__local_certificate._create_ssl_context(
+                 srtp_profiles=self._srtp_profiles
+             )
++        )
++        # Limit DTLS handshake fragments so that they fit in a single datagram.
++        SSL._lib.SSL_ctrl(
++            self._ssl._ssl, SSL_CTRL_SET_MTU, DTLS_DATAGRAM_MAX, SSL._ffi.NULL
+         )
+         if self._role == "server":
+             self._ssl.set_accept_state()
+@@ -763,13 +824,18 @@
+         """
+         Flush outgoing data which OpenSSL put in our BIO to the transport.
+         """
+-        try:
+-            data = self._ssl.bio_read(1500)
+-        except SSL.Error:
+-            data = b""
+-        if data:
+-            await self.transport._send(data)
+-            self.__tx_bytes += len(data)
++        chunks = []
++        while True:
++            try:
++                chunk = self._ssl.bio_read(65536)
++            except SSL.Error:
++                break
++            if not chunk:
++                break
++            chunks.append(chunk)
++        for datagram in pack_dtls_datagrams(b"".join(chunks)):
++            await self.transport._send(datagram)
++            self.__tx_bytes += len(datagram)
+             self.__tx_packets += 1
+ 
+     def __log_debug(self, msg: str, *args: object) -> None:

@@ -1,0 +1,77 @@
+diff --git a/sseclient/__init__.py b/sseclient/__init__.py
+--- a/sseclient/__init__.py
++++ b/sseclient/__init__.py
+@@ -5,6 +5,7 @@
+ """
+ 
+ import logging
++import re
+ 
+ __author__ = 'Maxime Petazzoni <maxime.petazzoni@bulix.org>'
+ __email__ = 'maxime.petazzoni@bulix.org'
+@@ -41,27 +42,54 @@
+         event into multiple HTTP chunks in the response. It is thus necessary
+         to correctly stitch together consecutive response chunks and find the
+         SSE delimiter (empty new line) to yield full, correct event chunks."""
+-        data = b''
++        bom = b'\xef\xbb\xbf'
++        ending = re.compile(b'\r\n|\r|\n')
++        buf = b''
++        bom_checked = False
++        prev_cr = False
++        lines = []
+         for chunk in self._event_source:
+-            for line in chunk.splitlines(True):
+-                data += line
+-                if data.endswith((b'\r\r', b'\n\n', b'\r\n\r\n')):
+-                    yield data
+-                    data = b''
+-        if data:
+-            yield data
++            if not chunk:
++                continue
++            buf += chunk
++            if not bom_checked:
++                if len(buf) < 3 and bom.startswith(buf):
++                    continue
++                if buf.startswith(bom):
++                    buf = buf[3:]
++                bom_checked = True
++            if not buf:
++                continue
++            if prev_cr:
++                if buf.startswith(b'\n'):
++                    buf = buf[1:]
++                prev_cr = False
++            pos = 0
++            for m in ending.finditer(buf):
++                line = buf[pos:m.start()]
++                pos = m.end()
++                if line:
++                    lines.append(line)
++                elif lines:
++                    yield lines
++                    lines = []
++                prev_cr = (m.group() == b'\r' and pos == len(buf))
++            buf = buf[pos:]
++        if buf:
++            lines.append(buf)
++        if lines:
++            yield lines
+ 
+     def events(self):
+         for chunk in self._read():
+             event = Event()
+-            # Split before decoding so splitlines() only uses \r and \n
+-            for line in chunk.splitlines():
++            for line in chunk:
+                 # Decode the line.
+                 line = line.decode(self._char_enc)
+ 
+                 # Lines starting with a separator are comments and are to be
+                 # ignored.
+-                if not line.strip() or line.startswith(_FIELD_SEPARATOR):
++                if not line or line.startswith(_FIELD_SEPARATOR):
+                     continue
+ 
+                 data = line.split(_FIELD_SEPARATOR, 1)

@@ -1,0 +1,46 @@
+diff --git a/collate_sqllineage/core/holders.py b/collate_sqllineage/core/holders.py
+--- a/collate_sqllineage/core/holders.py
++++ b/collate_sqllineage/core/holders.py
+@@ -28,6 +28,9 @@
+             return set()
+ 
+         column_graph = self.graph.subgraph(column_nodes)
++        # Values read back into the table they are written to (self loops) pass on no lineage
++        column_graph = nx.DiGraph(column_graph)
++        column_graph.remove_edges_from(list(nx.selfloop_edges(column_graph)))
+ 
+         # Find source and target columns more efficiently
+         source_columns = set()
+@@ -51,11 +54,29 @@
+                 if not exclude_subquery or isinstance(node.parent, Table):
+                     target_columns.add(node)
+ 
++        columns: Set[Tuple[Column, ...]] = set()
++
++        # Two or more tables that only load each other: report both directions
++        for scc in nx.strongly_connected_components(column_graph):
++            if len(scc) < 2:
++                continue
++            if any(
++                pred not in scc
++                for node in scc
++                for pred in column_graph.predecessors(node)
++            ) or any(
++                succ not in scc
++                for node in scc
++                for succ in column_graph.successors(node)
++            ):
++                continue
++            for cyc_source, cyc_target in itertools.permutations(scc, 2):
++                for path in nx.all_simple_paths(self.graph, cyc_source, cyc_target):
++                    columns.add(tuple(path))
++
+         # Skip full processing if no valid sources or targets
+         if not source_columns or not target_columns:
+-            return set()
+-
+-        columns = set()
++            return columns
+ 
+         # Use reachable targets optimization to reduce unnecessary path finding
+         for source in source_columns:

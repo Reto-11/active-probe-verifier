@@ -1,0 +1,26 @@
+diff --git a/src/cross_web/response.py b/src/cross_web/response.py
+--- a/src/cross_web/response.py
++++ b/src/cross_web/response.py
+@@ -44,7 +44,21 @@
+         headers = headers or {}
+ 
+         if query_params:
+-            url = url + "?" + urlencode(query_params)
++            pairs = []
++            for name, value in query_params.items():
++                items = value if isinstance(value, list) else [value]
++                pairs.extend(urlencode({name: item}) for item in items)
++            if pairs:
++                hash_at = url.find("#")
++                if hash_at == -1:
++                    hash_at = len(url)
++                head, tail = url[:hash_at], url[hash_at:]
++                q_at = head.find("?")
++                if q_at == -1:
++                    head += "?"
++                elif q_at != len(head) - 1:
++                    head += "&"
++                url = head + "&".join(pairs) + tail
+ 
+         return cls(
+             status_code=302,

@@ -1,0 +1,34 @@
+diff --git a/cli_helpers/tabular_output/output_formatter.py b/cli_helpers/tabular_output/output_formatter.py
+--- a/cli_helpers/tabular_output/output_formatter.py
++++ b/cli_helpers/tabular_output/output_formatter.py
+@@ -161,12 +161,30 @@
+         _, _preprocessors, formatter, fkwargs = self._output_formats[format_name]
+         fkwargs = fkwargs.copy()
+         fkwargs.update(kwargs)
++        data = self._materialize_iterator_rows(data)
+         if column_types is None:
+             data = list(data)
+             column_types = self._get_column_types(data)
+         for f in unique_items(preprocessors + _preprocessors):
+             data, headers = f(data, headers, column_types=column_types, **fkwargs)
+         return formatter(list(data), headers, column_types=column_types, **fkwargs)
++
++    @staticmethod
++    def _materialize_iterator_rows(data):
++        """Yield each row of *data*, turning iterator rows into lists.
++
++        Each iterator row is consumed as soon as it is pulled out of
++        *data*, before the next row is requested. Other rows are yielded
++        unchanged.
++        """
++        for row in data:
++            try:
++                is_iterator = iter(row) is row
++            except TypeError:
++                is_iterator = False
++            if is_iterator:
++                row = list(row)
++            yield row
+ 
+     def _get_column_types(self, data):
+         """Get a list of the data types for each column in *data*."""

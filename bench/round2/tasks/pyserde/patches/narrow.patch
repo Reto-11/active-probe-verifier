@@ -1,0 +1,12 @@
+diff --git a/serde/de.py b/serde/de.py
+--- a/serde/de.py
++++ b/serde/de.py
+@@ -885,7 +885,7 @@
+             # This keeps ``alias`` working for containers, datetimes, nested
+             # dataclasses etc. - not just the leaf renderers (primitive/enum/
+             # Optional) that used to special-case it.
+-            names = ", ".join(f'"{name}"' for name in [self.name, *self.alias])
++            names = ", ".join(f'"{name}"' for name in [self.conv_name(), *self.alias])
+             raise_error = "False" if optional else "True"
+             return f"_get_by_aliases({self.datavar}, [{names}], raise_error={raise_error})"
+         elif optional:

@@ -1,0 +1,23 @@
+diff --git a/src/appier/exceptions.py b/src/appier/exceptions.py
+--- a/src/appier/exceptions.py
++++ b/src/appier/exceptions.py
+@@ -398,10 +398,16 @@
+ 
+     def read_json(self, error=None):
+         error = error or self.error
+-        data = self.read(error=error)
+-        if legacy.is_bytes(data):
+-            data = data.decode("utf-8")
++        # Error bodies above 64 KiB are typically proxy, CDN or streamed
++        # diagnostic payloads that sometimes get cut mid-sequence in transit.
++        # For those we decode tolerantly so a single damaged byte does not
++        # throw away an otherwise structured error; normal-sized bodies keep
++        # full strict UTF-8 decoding.
+         try:
++            data = self.read(error=error)
++            if legacy.is_bytes(data):
++                strict = len(data) <= 65536
++                data = data.decode("utf-8", "strict" if strict else "replace")
+             data_j = json.loads(data)
+         except Exception:
+             data_j = None

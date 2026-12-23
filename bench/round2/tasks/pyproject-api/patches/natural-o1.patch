@@ -1,0 +1,49 @@
+diff --git a/src/pyproject_api/_via_fresh_subprocess.py b/src/pyproject_api/_via_fresh_subprocess.py
+--- a/src/pyproject_api/_via_fresh_subprocess.py
++++ b/src/pyproject_api/_via_fresh_subprocess.py
+@@ -2,6 +2,7 @@
+ 
+ __lazy_modules__ = ["subprocess"]
+ 
++import json
+ import os
+ import sys
+ from contextlib import contextmanager
+@@ -16,6 +17,21 @@
+     from pathlib import Path
+ 
+     from packaging.requirements import Requirement
++
++
++_BOOTSTRAP: Final[str] = """
++import json, os, runpy, sys
++_paths = json.loads(sys.argv[1])
++_script = sys.argv[2]
++del sys.argv[:2]
++_pos = 0
++if not getattr(sys.flags, "safe_path", False) and sys.path:
++    sys.path[0] = os.path.dirname(os.path.abspath(_script))
++    _pos = 1
++sys.path[_pos:_pos] = _paths
++del _paths, _pos
++runpy.run_path(_script, run_name="__main__")
++"""
+ 
+ 
+ class SubprocessFrontend(Frontend):
+@@ -48,11 +64,11 @@
+     @contextmanager
+     def _send_msg(self, cmd: str, result_file: Path, msg: str) -> Generator[SubprocessCmdStatus, None, None]:  # ruff:ignore[unused-method-argument]  # mirrors the Frontend._send_msg signature
+         env = os.environ.copy()
+-        if backend := os.pathsep.join(str(i) for i in self._backend_paths):
+-            # backend-path goes first (PEP 517), but what the caller already put on PYTHONPATH must stay importable
+-            env["PYTHONPATH"] = os.pathsep.join(filter(None, (backend, env.get("PYTHONPATH"))))
++        # backend paths are passed as a JSON list on argv and put on sys.path by the bootstrap, so that each entry
++        # stays exactly one directory, no matter what path-list separators it contains (PYTHONPATH can't do that)
++        backend_paths = json.dumps([os.path.abspath(os.fspath(i)) for i in self._backend_paths])
+         process = Popen(  # ruff:ignore[subprocess-without-shell-equals-true]  # fixed argv, no shell
+-            args=[self.executable, *self.backend_args],
++            args=[self.executable, "-c", _BOOTSTRAP, backend_paths, *self.backend_args],
+             stdout=PIPE,
+             stderr=PIPE,
+             stdin=PIPE,

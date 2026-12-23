@@ -1,0 +1,25 @@
+diff --git a/skbase/utils/deep_equals/_deep_equals.py b/skbase/utils/deep_equals/_deep_equals.py
+--- a/skbase/utils/deep_equals/_deep_equals.py
++++ b/skbase/utils/deep_equals/_deep_equals.py
+@@ -148,9 +148,18 @@
+         x_flat = x.flatten()
+         y_flat = y.flatten()
+         for i in range(len(x_flat)):
+-            is_equal, msg = deep_equals(x_flat[i], y_flat[i], return_msg=True)
+-            return ret(is_equal, f"[{i}]" + msg)
+-        return ret(True, "")  # catches len(x_flat) == 0
++            xi = x_flat[i]
++            yi = y_flat[i]
++            # fast path for plain scalars, avoids full recursion on large arrays
++            # (float is excluded so that NaN == NaN is still handled by deep_equals)
++            if type(xi) is type(yi) and type(xi) in (int, str, bool, type(None)):
++                if xi != yi:
++                    return ret(False, f"[{i}] !=, {xi} != {yi}")
++                continue
++            is_equal, msg = deep_equals(xi, yi, return_msg=True)
++            if not is_equal:
++                return ret(False, f"[{i}]" + msg)
++        return ret(True, "")
+     else:
+         return ret(np.array_equal(x, y, equal_nan=True), ".values")
+ 

@@ -1,0 +1,45 @@
+diff --git a/django_ses/views.py b/django_ses/views.py
+--- a/django_ses/views.py
++++ b/django_ses/views.py
+@@ -585,17 +585,32 @@
+             logger.debug("Received AWS SES setup notification, skipping...")
+             return
+ 
++        handler_path = settings.AWS_SES_INBOUND_HANDLER
++        parts = handler_path.split(".") if isinstance(handler_path, str) else []
++        if len(parts) < 2 or not all(parts):
++            logger.warning(
++                "Ignoring inbound email: AWS_SES_INBOUND_HANDLER %r is not a dotted path to a class",
++                handler_path,
++            )
++            return
++        module_path, cls = ".".join(parts[:-1]), parts[-1]
+         try:
+-            module, cls = settings.AWS_SES_INBOUND_HANDLER.rsplit(".", 1)
+-            module = importlib.import_module(module)
+-            if hasattr(module, cls):
+-                inbound_handler = getattr(module, cls)
+-            else:
+-                logger.error(f"Class {cls} not found in module {module}")
+-                return
+-        except ModuleNotFoundError:
+-            logger.error(f"Module {module} could not be imported")
++            module = importlib.import_module(module_path)
++        except Exception:
++            logger.warning(
++                "Ignoring inbound email: could not import module %s",
++                module_path,
++                exc_info=True,
++            )
+             return
++        if not hasattr(module, cls):
++            logger.warning(
++                "Ignoring inbound email: %s not found in module %s",
++                cls,
++                module_path,
++            )
++            return
++        inbound_handler = getattr(module, cls)
+ 
+         try:
+             inbound_handler(

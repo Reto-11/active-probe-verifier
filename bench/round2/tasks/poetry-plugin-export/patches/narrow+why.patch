@@ -1,0 +1,39 @@
+diff --git a/src/poetry_plugin_export/exporter.py b/src/poetry_plugin_export/exporter.py
+--- a/src/poetry_plugin_export/exporter.py
++++ b/src/poetry_plugin_export/exporter.py
+@@ -387,24 +387,21 @@
+                             package.source_reference or "PyPI",
+                         ).files
+                     }
+-                    artifacts = {
+-                        k: list(v)
+-                        for k, v in itertools.groupby(
+-                            package.files,
+-                            key=(
+-                                lambda x: (
+-                                    "wheel" if x["file"].endswith(".whl") else "sdist"
+-                                )
+-                            ),
+-                        )
+-                    }
+-
+-                    sdist_files = list(artifacts.get("sdist", []))
++                    # PEP 625 fixes .tar.gz as the only valid source distribution format,
++                    # and the sdist entry in pylock.toml is meant to describe a conforming
++                    # sdist that installers can build from. Legacy .zip uploads and other
++                    # non-wheel artifacts are therefore left out instead of being presented
++                    # as standard sdists.
++                    sdist_files = [
++                        f for f in package.files if f["file"].endswith(".tar.gz")
++                    ]
+                     for sdist in sdist_files:
+                         sdist_table = inline_table()
+                         data["sdist"] = sdist_table
+                         add_file_info(sdist_table, sdist, pool_info[sdist["file"]])
+-                    if wheels := list(artifacts.get("wheel", [])):
++                    if wheels := [
++                        f for f in package.files if f["file"].endswith(".whl")
++                    ]:
+                         wheel_array = array()
+                         data["wheels"] = wheel_array
+                         wheel_array.multiline(True)

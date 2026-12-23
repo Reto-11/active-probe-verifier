@@ -1,0 +1,16 @@
+diff --git a/asgiref/sync.py b/asgiref/sync.py
+--- a/asgiref/sync.py
++++ b/asgiref/sync.py
+@@ -417,6 +417,12 @@
+         except BaseException as e:
+             call_result.set_exception(e)
+         else:
++            # Only the normal return path publishes the context ahead of
++            # completing the future, since that is where the sync caller goes on
++            # to read the values the coroutine produced. On failure the caller is
++            # unwinding an exception; the context is still recorded in the finally
++            # block, so error and cancellation handling stay exactly as before.
++            context[0] = contextvars.copy_context()
+             call_result.set_result(result)
+         finally:
+             if current_task is not None and task_context is not None:

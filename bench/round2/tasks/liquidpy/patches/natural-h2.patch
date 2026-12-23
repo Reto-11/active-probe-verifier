@@ -1,0 +1,53 @@
+diff --git a/liquid/filters/standard.py b/liquid/filters/standard.py
+--- a/liquid/filters/standard.py
++++ b/liquid/filters/standard.py
+@@ -2,6 +2,7 @@
+ import re
+ import math
+ import html
++from contextvars import ContextVar
+ from datetime import datetime
+ 
+ from jinja2.filters import FILTERS
+@@ -92,16 +93,38 @@
+         return False
+ 
+ 
++# The security policy of the environment that is rendering, set while a
++# sandboxed render runs. None means there is no sandbox, so attributes stay
++# readable as before.
++_attribute_policy = ContextVar("liquid_attribute_policy", default=None)
++
++
++def _may_read_attribute(obj, prop):
++    """Ask the sandbox policy whether obj.prop may be read as an attribute."""
++    policy = _attribute_policy.get()
++    if policy is None:
++        return True
++    if not isinstance(prop, str):
++        return False
++    try:
++        return bool(policy.is_safe_attribute(obj, prop, None))
++    except Exception:  # pylint: disable=broad-except
++        return False
++
++
+ def _get_prop(obj, prop):
+     """Get the property of the object, allow via getitem.
+ 
+-    A missing key, an out-of-range index or an attribute that getattr()
+-    rejects all resolve to None: liquid renders them as nil rather than
+-    failing the render.
++    Item lookup is never restricted. Attribute lookup is only done when the
++    sandbox policy allows it. A missing key, an out-of-range index, a refused
++    attribute or an attribute that getattr() rejects all resolve to None:
++    liquid renders them as nil rather than failing the render.
+     """
+     try:
+         return obj[prop]
+     except (TypeError, KeyError, IndexError):
++        if not _may_read_attribute(obj, prop):
++            return None
+         try:
+             return getattr(obj, prop)
+         except (AttributeError, TypeError):

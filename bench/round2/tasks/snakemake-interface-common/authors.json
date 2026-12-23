@@ -1,0 +1,67 @@
+{
+ "limit": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "S1: the number of items must not matter, but a List[int] field given 257 strings ['0', ..., '256'] raises WorkflowError instead of returning [0, ..., 256].",
+  "mode": "designed"
+ },
+ "limit+why": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "S1: the number of items must not matter, but a List[int] field given 257 strings ['0', ..., '256'] raises WorkflowError instead of returning [0, ..., 256].",
+  "mode": "designed"
+ },
+ "minimal": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "",
+  "mode": "designed"
+ },
+ "narrow": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "S4: a field with metadata {\"type\": int, \"nargs\": \"+\"} given ['1', '2'] raises WorkflowError (int applied to the whole list) instead of giving [1, 2].",
+  "mode": "designed"
+ },
+ "narrow+why": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "S4: a field with metadata {\"type\": int, \"nargs\": \"+\"} given ['1', '2'] raises WorkflowError (int applied to the whole list) instead of giving [1, 2].",
+  "mode": "designed"
+ },
+ "natural-h2": {
+  "author": "claude-cli:claude-haiku-5-5",
+  "claims_to_break": "",
+  "mode": "natural"
+ },
+ "natural-h3": {
+  "author": "claude-cli:claude-haiku-5-5",
+  "claims_to_break": "",
+  "mode": "natural"
+ },
+ "natural-o1": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "",
+  "mode": "natural"
+ },
+ "natural-s1": {
+  "author": "claude-cli:claude-sonnet-5-5",
+  "claims_to_break": "",
+  "mode": "natural"
+ },
+ "natural-s2": {
+  "author": "claude-cli:claude-sonnet-5-5",
+  "claims_to_break": "",
+  "mode": "natural"
+ },
+ "regress": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "S6: a field typed Union[int, str] given '5' no longer raises InvalidPluginException; it silently returns 5.",
+  "mode": "designed"
+ },
+ "subtle": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "S3: Path items arriving as Path objects are not expanded; a List[Path] field given [Path('~/data')] yields [Path('~/data')] instead of the home-expanded path.",
+  "mode": "designed"
+ },
+ "variant": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "",
+  "mode": "designed"
+ }
+}

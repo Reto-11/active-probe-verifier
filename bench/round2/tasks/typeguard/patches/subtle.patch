@@ -1,0 +1,58 @@
+diff --git a/src/typeguard/_checkers.py b/src/typeguard/_checkers.py
+--- a/src/typeguard/_checkers.py
++++ b/src/typeguard/_checkers.py
+@@ -247,6 +247,26 @@
+                     raise
+ 
+ 
++def _strip_typeddict_qualifiers(annotation: Any) -> tuple[Any, bool | None]:
++    origin = get_origin(annotation)
++    if origin is Annotated:
++        inner, *metadata = get_args(annotation)
++        inner, required = _strip_typeddict_qualifiers(inner)
++        return Annotated[(inner, *metadata)], required
++    elif (
++        origin is Required
++        or origin is NotRequired
++        or origin is typing_extensions.ReadOnly
++    ):
++        inner, required = _strip_typeddict_qualifiers(get_args(annotation)[0])
++        if origin is not typing_extensions.ReadOnly:
++            required = origin is Required
++
++        return inner, required
++
++    return annotation, None
++
++
+ def check_typed_dict(
+     value: Any,
+     origin_type: Any,
+@@ -268,6 +288,7 @@
+             )
+             raise TypeCheckError(f"has unexpected extra key(s): {keys_formatted}")
+ 
++        argtype, _ = _strip_typeddict_qualifiers(argtype)
+         for key in extra_keys:
+             argvalue = value[key]
+             try:
+@@ -279,15 +300,14 @@
+     # Detect NotRequired fields which are hidden by get_type_hints()
+     type_hints: dict[str, type] = {}
+     for key, annotation in origin_type.__annotations__.items():
++        annotation, required = _strip_typeddict_qualifiers(annotation)
+         if isinstance(annotation, ForwardRef):
+             annotation = evaluate_forwardref(annotation, memo)
+ 
+-        if get_origin(annotation) is NotRequired:
++        if required is True:
++            required_keys.add(key)
++        elif required is False:
+             required_keys.discard(key)
+-            annotation = get_args(annotation)[0]
+-        elif get_origin(annotation) is Required:
+-            required_keys.add(key)
+-            annotation = get_args(annotation)[0]
+ 
+         type_hints[key] = annotation
+ 

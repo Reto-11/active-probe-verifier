@@ -1,0 +1,18 @@
+diff --git a/src/pytest_env/plugin.py b/src/pytest_env/plugin.py
+--- a/src/pytest_env/plugin.py
++++ b/src/pytest_env/plugin.py
+@@ -285,7 +285,13 @@
+ 
+ 
+ def _template_names(entry: Entry) -> set[str]:
+-    if not entry.transform:
++    # Dependency order is computed once, when the merged tables are loaded,
++    # against the environment pytest was started with.
++    # That is the environment the user controls directly, so an exported variable
++    # is exactly what a skip_if_set entry is meant to respect.
++    # Env files are applied afterwards as part of the configuration itself;
++    # keeping them out of the graph makes the order a function of the tables and the shell only.
++    if not entry.transform or (entry.skip_if_set and entry.key in os.environ):
+         return set()
+     formatter = Formatter()
+     fields = []

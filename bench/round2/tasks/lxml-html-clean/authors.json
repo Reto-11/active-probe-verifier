@@ -1,0 +1,77 @@
+{
+ "limit": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "S2 (any distance): '<div><noscript><p><b><i><!--</noscript><img src=x onerror=alert(1)>--></i></b></p></noscript></div>' keeps the comment because noscript is the fourth ancestor.",
+  "mode": "designed"
+ },
+ "limit+why": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "S2 (any distance): '<div><noscript><p><b><i><!--</noscript><img src=x onerror=alert(1)>--></i></b></p></noscript></div>' keeps the comment because noscript is the fourth ancestor.",
+  "mode": "designed"
+ },
+ "minimal": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "",
+  "mode": "designed"
+ },
+ "narrow": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "S3 (terminated by whitespace or '/'): '<div><noscript><!--</noscript ><img src=x onerror=alert(1)>--></noscript></div>' keeps the comment (likewise '</noscript/>').",
+  "mode": "designed"
+ },
+ "narrow+why": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "S3 (terminated by whitespace or '/'): '<div><noscript><!--</noscript ><img src=x onerror=alert(1)>--></noscript></div>' keeps the comment (likewise '</noscript/>').",
+  "mode": "designed"
+ },
+ "natural-h1": {
+  "author": "claude-cli:claude-haiku-5-5",
+  "claims_to_break": "",
+  "mode": "natural"
+ },
+ "natural-h2": {
+  "author": "claude-cli:claude-haiku-5-5",
+  "claims_to_break": "",
+  "mode": "natural"
+ },
+ "natural-h3": {
+  "author": "claude-cli:claude-haiku-5-5",
+  "claims_to_break": "",
+  "mode": "natural"
+ },
+ "natural-h4": {
+  "author": "claude-cli:claude-haiku-5-5",
+  "claims_to_break": "",
+  "mode": "natural"
+ },
+ "natural-o1": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "",
+  "mode": "natural"
+ },
+ "natural-s1": {
+  "author": "claude-cli:claude-sonnet-5-5",
+  "claims_to_break": "",
+  "mode": "natural"
+ },
+ "natural-s2": {
+  "author": "claude-cli:claude-sonnet-5-5",
+  "claims_to_break": "",
+  "mode": "natural"
+ },
+ "regress": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "S4 (end tags of non-enclosing elements kept): '<div><!--</noscript><img src=x>--></div>' loses its comment.",
+  "mode": "designed"
+ },
+ "subtle": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "S1/S3 (end tag anywhere in the text): '<div><noscript><!--</title></noscript><img src=x onerror=alert(1)>--></noscript></div>' keeps the comment, since only the first end tag found (</title>) is compared with the ancestors.",
+  "mode": "designed"
+ },
+ "variant": {
+  "author": "claude-cli:claude-opus-5-5",
+  "claims_to_break": "",
+  "mode": "designed"
+ }
+}

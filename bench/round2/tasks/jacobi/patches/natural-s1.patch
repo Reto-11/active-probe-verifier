@@ -1,0 +1,41 @@
+diff --git a/src/jacobi/_jacobi.py b/src/jacobi/_jacobi.py
+--- a/src/jacobi/_jacobi.py
++++ b/src/jacobi/_jacobi.py
+@@ -190,16 +190,29 @@
+             rei = c[-1, -1] ** 0.5
+ 
+             # update estimates that have smaller estimated error
+-            sub_todo = rei < res_err[todo]
+             todo1 = todo.copy()
++            improved = rei < res_err[todo1]
++            upd = todo1.copy()
++            upd[todo1] = improved
++            res[upd] = ri[improved]
++            res_err[upd] = rei[improved]
++
++            # only give up on non-improving estimates once degree maxgrad is used
++            if grad < maxgrad:
++                sub_todo = np.ones_like(improved, dtype=bool)
++            else:
++                sub_todo = improved.copy()
++
++            cur = res[todo1]
++            cur_err = res_err[todo1]
++            # finish estimates at machine precision
++            with np.errstate(invalid="ignore"):
++                done = cur_err <= np.finfo(float).eps * np.abs(cur)
++                # finish estimates which meet the tolerance
++                if rtol > 0:
++                    done |= cur_err <= rtol * np.abs(cur)
++            sub_todo &= ~done
+             todo[todo1] = sub_todo
+-            res[todo] = ri[sub_todo]
+-            res_err[todo] = rei[sub_todo]
+-
+-            # do not improve estimates further which meet the tolerance
+-            if rtol > 0:
+-                sub_todo &= rei > rtol * np.abs(ri)
+-                todo[todo1] = sub_todo
+ 
+             if diagnostic is not None:
+                 re2 = res_err.copy()

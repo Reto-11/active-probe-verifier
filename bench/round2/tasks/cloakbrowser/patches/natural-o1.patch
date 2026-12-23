@@ -1,0 +1,63 @@
+diff --git a/cloakbrowser/download.py b/cloakbrowser/download.py
+--- a/cloakbrowser/download.py
++++ b/cloakbrowser/download.py
+@@ -960,17 +960,53 @@
+         logger.debug("Failed to remove quarantine attributes", exc_info=True)
+ 
+ 
++def _rmtree_force(path: Path) -> None:
++    """Remove a directory tree, making read-only entries writable if needed."""
++    import sys as _sys
++
++    def _handler(func, p, *_args):
++        try:
++            os.chmod(p, stat.S_IWUSR | stat.S_IRUSR | stat.S_IXUSR)
++            parent = os.path.dirname(p)
++            if parent:
++                os.chmod(parent, stat.S_IWUSR | stat.S_IRUSR | stat.S_IXUSR)
++        except OSError:
++            pass
++        func(p)
++
++    if _sys.version_info >= (3, 12):
++        shutil.rmtree(path, onexc=_handler)
++    else:
++        shutil.rmtree(path, onerror=_handler)
++
++
+ def clear_cache() -> None:
+-    """Remove all cached binaries. Forces re-download on next launch."""
++    """Remove all cached browser builds. Forces re-download on next launch.
++
++    Only directories directly inside the cache directory whose name starts
++    with ``chromium-`` are removed. Everything else (license key, GeoIP
++    database, user files) is left untouched, as is the cache directory itself.
++    """
+     from .config import get_cache_dir
+ 
+-    cache_dir = get_cache_dir()
+-    if cache_dir.exists():
+-        try:
+-            shutil.rmtree(cache_dir)
++    cache_dir = Path(get_cache_dir())
++    if not cache_dir.is_dir():
++        return
++
++    removed = 0
++    for entry in sorted(cache_dir.iterdir()):
++        if not entry.name.startswith("chromium-"):
++            continue
++        if entry.is_symlink() or not entry.is_dir():
++            continue
++        try:
++            _rmtree_force(entry)
+         except OSError:
+-            logger.error("Failed to clear cache: %s", cache_dir)
++            logger.error("Failed to clear cached build: %s", entry)
+             raise
++        removed += 1
++
++    if removed:
+         logger.info("Cache cleared: %s", cache_dir)
+ 
+ 

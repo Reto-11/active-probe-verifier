@@ -1,0 +1,15 @@
+diff --git a/pytest_github_actions_annotate_failures/plugin.py b/pytest_github_actions_annotate_failures/plugin.py
+--- a/pytest_github_actions_annotate_failures/plugin.py
++++ b/pytest_github_actions_annotate_failures/plugin.py
+@@ -175,4 +175,10 @@
+ 
+ 
+ def _escape(s: str) -> str:
+-    return s.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
++    return (
++        s.replace("%", "%25")
++        .replace("\r", "%0D")
++        .replace("\n", "%0A")
++        .replace(":", "%3A")
++        .replace(",", "%2C")
++    )

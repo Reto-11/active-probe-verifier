@@ -1,0 +1,13 @@
+diff --git a/pytest_github_actions_annotate_failures/plugin.py b/pytest_github_actions_annotate_failures/plugin.py
+--- a/pytest_github_actions_annotate_failures/plugin.py
++++ b/pytest_github_actions_annotate_failures/plugin.py
+@@ -157,6 +157,9 @@
+     """Build a command to annotate a workflow."""
+     result = f"::{command_name} "
+ 
++    if any(c in file for c in ",:"):
++        file = _escape(file).replace(":", "%3A").replace(",", "%2C")
++
+     entries = [
+         ("file", file),
+         ("line", line),

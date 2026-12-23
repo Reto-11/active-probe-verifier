@@ -1,0 +1,22 @@
+diff --git a/pdfplumber/utils/exceptions.py b/pdfplumber/utils/exceptions.py
+--- a/pdfplumber/utils/exceptions.py
++++ b/pdfplumber/utils/exceptions.py
+@@ -3,4 +3,17 @@
+ 
+ 
+ class PdfminerException(Exception):
+-    pass
++    def __str__(self) -> str:
++        base = super().__str__()
++        if self.args and isinstance(self.args[0], BaseException):
++            wrapped = self.args[0]
++            try:
++                wrapped_text = str(wrapped)
++            except Exception:
++                wrapped_text = ""
++            if not wrapped_text.strip():
++                name = type(wrapped).__name__
++                if len(self.args) == 1:
++                    return name
++                return f"{name}: {base}"
++        return base

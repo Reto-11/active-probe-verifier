@@ -1,0 +1,38 @@
+diff --git a/jupyter_server_proxy/handlers.py b/jupyter_server_proxy/handlers.py
+--- a/jupyter_server_proxy/handlers.py
++++ b/jupyter_server_proxy/handlers.py
+@@ -371,6 +371,10 @@
+         )
+         return req
+ 
++    @staticmethod
++    def _host_has_only_name_chars(host):
++        return bool(host) and all(c.isalnum() or c in "_-." for c in host)
++
+     def _check_host_allowlist(self, host):
+         if callable(self.host_allowlist):
+             return self.host_allowlist(self, host)
+@@ -385,7 +389,10 @@
+             {base_url}/{proxy_base}/{proxied_path}
+         """
+ 
+-        if not self._check_host_allowlist(host):
++        if not (
++            self._host_has_only_name_chars(host)
++            and self._check_host_allowlist(host)
++        ):
+             raise web.HTTPError(
+                 403,
+                 f"Host '{host}' is not allowed. "
+@@ -624,7 +631,10 @@
+         set up a callback to relay messages through.
+         """
+ 
+-        if not self._check_host_allowlist(host):
++        if not (
++            self._host_has_only_name_chars(host)
++            and self._check_host_allowlist(host)
++        ):
+             self.set_status(403)
+             self.log.info(
+                 "Host '{host}' is not allowed. "

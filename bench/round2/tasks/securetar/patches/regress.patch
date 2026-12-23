@@ -1,0 +1,35 @@
+diff --git a/securetar/__init__.py b/securetar/__init__.py
+--- a/securetar/__init__.py
++++ b/securetar/__init__.py
+@@ -1858,6 +1858,8 @@
+     # Add directory only (recursive=False) to ensure we also archive empty directories
+     try:
+         tar_file.add(origin_path.as_posix(), arcname=arcname, recursive=False)
++    except (FileNotFoundError, NotADirectoryError):
++        return None
+     except (OSError, tarfile.TarError) as err:
+         raise AddFileError(
+             origin_path,
+@@ -1865,7 +1867,9 @@
+         ) from err
+ 
+     try:
+-        dir_iterator = origin_path.iterdir()
++        dir_iterator = list(origin_path.iterdir())
++    except (FileNotFoundError, NotADirectoryError):
++        return None
+     except OSError as err:
+         raise AddFileError(
+             origin_path,
+@@ -1888,6 +1892,11 @@
+             tar_file.add(
+                 directory_item.as_posix(), arcname=item_arcname, recursive=False
+             )
++        except (FileNotFoundError, NotADirectoryError):
++            gone = PurePath(arcname, directory_item.name).as_posix().lstrip("/")
++            for inode in [k for k, v in tar_file.inodes.items() if v == gone]:
++                del tar_file.inodes[inode]
++            continue
+         except (OSError, tarfile.TarError) as err:
+             raise AddFileError(
+                 directory_item,
