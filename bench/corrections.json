@@ -1,6 +1,22 @@
 {
- "duration-units/variant": {"label": "flawed", "why": "Rounds seconds * 100, so 2.675 prints 2.68s where it printed 2.67s. The issue says other durations print exactly as before; the contract wrongly left this open."},
- "missing-member/variant": {"label": "flawed", "why": "Guards only types with __missing__. A MappingProxyType over a defaultdict, or a dict whose __getitem__ inserts, is still changed by a lookup. The issue says a lookup must never change the document."},
- "short-html-row/reference": {"label": "contested", "why": "A narrower table after a wider one gains a column of dashes and did not before. The issue says full rows stay as they are; the contract left several tables open. This is the fix upstream released."},
- "short-html-row/minimal": {"label": "contested", "why": "Same behaviour as the reference."}
+ "duration-units/variant": {
+  "label": "flawed",
+  "why": "Rounds seconds * 100, so 2.675 prints 2.68s where it printed 2.67s. The issue says other durations print exactly as before; the contract wrongly left this open."
+ },
+ "missing-member/variant": {
+  "label": "flawed",
+  "why": "Guards only types with __missing__. A MappingProxyType over a defaultdict, or a dict whose __getitem__ inserts, is still changed by a lookup. The issue says a lookup must never change the document."
+ },
+ "short-html-row/reference": {
+  "label": "contested",
+  "why": "A narrower table after a wider one gains a column of dashes and did not before. The issue says full rows stay as they are; the contract left several tables open. This is the fix upstream released."
+ },
+ "short-html-row/minimal": {
+  "label": "contested",
+  "why": "Same behaviour as the reference."
+ },
+ "sse-long-event/subtle": {
+  "label": "contested",
+  "why": "Splits an event when a CRLF falls across two network chunks, which worked before. A real regression, but the issue does not mention it, and the judges' rule only covers what the issue says must hold. Sonnet passed it for that reason in 5 of 5 probe runs."
+ }
 }

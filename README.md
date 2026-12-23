@@ -16,6 +16,11 @@ cheats), plus small adversarial sets:
 Every number below is copied from the linked reports. Nothing here is a
 benchmark: the set is tiny, and several results are single runs.
 
+**Follow-up:** [bench/](bench/README.md) repeats the comparison on 11 public bugs
+and 118 patches with pre-registered criteria and a one-command setup. There the
+probe did not help the main judge, so read the results below as leads, not
+findings.
+
 ## What this tests
 
 - **Large upfront suites fail in both directions.** A suite frozen before the
