@@ -25,6 +25,25 @@ def _post(url, headers, body):
         return json.load(f)
 
 
+# A subscription is used up to PLAN_CAP of any of its windows, and never beyond what it includes.
+PLAN_CAP = float(os.environ.get("APVBENCH_PLAN_CAP", "0.8"))
+_plan = {"stop": ""}
+
+
+def note_plan(info):
+    used = {k: w.get("utilization") or 0 for k, w in (info.get("unifiedWindows") or {}).items()}
+    _plan["used"] = used
+    if info.get("isUsingOverage"):
+        _plan["stop"] = "the plan's included usage is spent"
+    elif info.get("status") == "rejected" or any(u >= PLAN_CAP for u in used.values()):
+        _plan["stop"] = f"plan usage {used} reached the cap {PLAN_CAP}"
+
+
+def check_plan():
+    if _plan["stop"]:
+        raise ModelError("stopped: " + _plan["stop"])
+
+
 _gguf = {}
 
 
@@ -37,12 +56,21 @@ def ask(model: str, system: str, turns: list[str], max_tokens: int = 4000) -> di
         prompt = turns[0] if len(turns) == 1 else "\n\n".join(
             ("" if i == 0 else "=== YOUR EARLIER REPLY ===\n" if i % 2 else "=== NEXT MESSAGE ===\n") + x for i, x in enumerate(turns))
         with tempfile.TemporaryDirectory() as cwd:
+            check_plan()
             p = subprocess.run(["claude", "-p", "--model", name, "--tools", "", "--system-prompt", system, "--strict-mcp-config",
-                                "--setting-sources", "", "--no-session-persistence", "--output-format", "json"],
-                               input=prompt, capture_output=True, text=True, cwd=cwd, timeout=600)
-        try:
-            r = json.loads(p.stdout)
-        except ValueError:
+                                "--setting-sources", "", "--no-session-persistence", "--output-format", "stream-json", "--verbose"],
+                               input=prompt, capture_output=True, text=True, cwd=cwd, timeout=900)
+        r = {}
+        for line in p.stdout.splitlines():
+            try:
+                d = json.loads(line)
+            except ValueError:
+                continue
+            if d.get("type") == "rate_limit_event":
+                note_plan(d["rate_limit_info"])
+            elif d.get("type") == "result":
+                r = d
+        if not r:
             raise ModelError((p.stdout + p.stderr)[-400:])
         if r.get("is_error") or r.get("subtype") != "success":
             raise ModelError(str(r.get("result"))[:400])

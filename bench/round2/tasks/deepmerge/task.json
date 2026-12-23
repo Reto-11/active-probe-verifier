@@ -1,0 +1,15 @@
+{
+ "id": "deepmerge",
+ "package": "deepmerge",
+ "base_version": "4.0.0",
+ "sdist": "deepmerge-4.0.0.tar.gz",
+ "url": "https://files.pythonhosted.org/packages/ca/e9/5e99e56e03f9461858e686fdaf82e2516671bc1bd46f8b7ad7b9a8375f6f/deepmerge-4.0.0.tar.gz",
+ "sha256": "948565f2bc9cdb41259a4a23d26638e5840c9e084a343ab279ffd3edcfdf74d3",
+ "fixed_version": "4.0.1",
+ "fix_released": "2026-11-27",
+ "pythonpath": ".",
+ "modules": [
+  "deepmerge/extended_set.py"
+ ],
+ "license": "MIT Licence"
+}

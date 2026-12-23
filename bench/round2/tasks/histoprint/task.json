@@ -1,0 +1,15 @@
+{
+ "id": "histoprint",
+ "package": "histoprint",
+ "base_version": "2.7.1",
+ "sdist": "histoprint-2.7.1.tar.gz",
+ "url": "https://files.pythonhosted.org/packages/a8/a9/ebe8bfedb12fac0836cf47dd52dec4e5e73bc9a884d046e7fddd26ff311a/histoprint-2.7.1.tar.gz",
+ "sha256": "b5ec8096a8c666b6eb6dbbc3385bdeb11c278711b7c6b2671cbf9afc7b1f3417",
+ "fixed_version": "2.7.2",
+ "fix_released": "2026-12-17",
+ "pythonpath": "src",
+ "modules": [
+  "src/histoprint/formatter.py"
+ ],
+ "license": "MIT"
+}

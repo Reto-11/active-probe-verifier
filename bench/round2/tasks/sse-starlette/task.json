@@ -1,0 +1,15 @@
+{
+ "id": "sse-starlette",
+ "package": "sse-starlette",
+ "base_version": "3.7.2",
+ "sdist": "sse_starlette-3.7.2.tar.gz",
+ "url": "https://files.pythonhosted.org/packages/d1/28/93214967c6ef99229c723f1c6926a5406be36a1c78838c67bdcce5aa60cb/sse_starlette-3.7.2.tar.gz",
+ "sha256": "31885cef90bbc1aec78dbad5d2661491a469b97999bd08ca7f2c4e27d55887c6",
+ "fixed_version": "3.7.3",
+ "fix_released": "2026-12-13",
+ "pythonpath": ".",
+ "modules": [
+  "sse_starlette/event.py"
+ ],
+ "license": "BSD-3-Clause"
+}

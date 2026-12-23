@@ -1,0 +1,44 @@
+diff --git a/langcodes/__init__.py b/langcodes/__init__.py
+--- a/langcodes/__init__.py
++++ b/langcodes/__init__.py
+@@ -45,6 +45,22 @@
+ """
+ 
+ 
++_MAX_CACHE_SIZE = 1024
++
++
++def _store_in_cache(cache: dict, key, value) -> None:
++    """
++    Add an entry to one of the class-level caches, dropping the oldest entry if
++    the cache is full. Entries are evicted in insertion order, which keeps the
++    read path untouched.
++    """
++    if len(cache) >= _MAX_CACHE_SIZE:
++        oldest = next(iter(cache), None)
++        if oldest is not None:
++            cache.pop(oldest, None)
++    cache[key] = value
++
++
+ class Language:
+     """
+     The Language class defines the results of parsing a language tag.
+@@ -175,7 +191,7 @@
+             extensions=extensions,
+             private=private,
+         )
+-        cls._INSTANCES[values] = instance
++        _store_in_cache(cls._INSTANCES, values, instance)
+         return instance
+ 
+     @staticmethod
+@@ -342,7 +358,7 @@
+                 data[typ] = value
+ 
+         result = Language.make(**data)
+-        Language._PARSE_CACHE[tag, normalize] = result
++        _store_in_cache(Language._PARSE_CACHE, (tag, normalize), result)
+         return result
+ 
+     def to_tag(self) -> str:

@@ -1,0 +1,8 @@
+{
+ "build": {
+  "author": "claude-opus-5-6",
+  "attempts": 1,
+  "release": "unicode-rbnf-2.5.1-2.5.2",
+  "bug": "format_decimal drops the whole fractional part when the pattern uses optional '#' digits (e.g. format_decimal(1.5, '#,##0.#') returns '1' instead of '1.5') and rounds floats by their binary value with half-up behavior instead of by shortest decimal form with half-even (0.05 gives 0.1 instead of 0)."
+ }
+}

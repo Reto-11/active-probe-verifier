@@ -1,0 +1,15 @@
+{
+ "id": "collate-sqllineage",
+ "package": "collate-sqllineage",
+ "base_version": "2.1.10",
+ "sdist": "collate_sqllineage-2.1.10.tar.gz",
+ "url": "https://files.pythonhosted.org/packages/f4/50/f942ef44e7c9ffbe6a1c0b8fe9147ed765eb37d6c69c1d0582e9a440acec/collate_sqllineage-2.1.10.tar.gz",
+ "sha256": "a5c226357c5e8ff60d8b2e544fd441398ba07be2d441d5519304ec116111fcf8",
+ "fixed_version": "2.1.11",
+ "fix_released": "2026-11-30",
+ "pythonpath": ".",
+ "modules": [
+  "collate_sqllineage/core/holders.py"
+ ],
+ "license": ""
+}

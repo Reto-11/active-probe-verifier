@@ -1,0 +1,8 @@
+{
+ "build": {
+  "author": "claude-opus-5-6",
+  "attempts": 1,
+  "release": "collate-sqllineage-2.1.10-2.1.11",
+  "bug": "get_column_lineage drops all column lineage into a target table when the statement also reads that table (self-reference via cycles like t.a -> t.a or t.a -> cte.a -> t.a, or dead-end edges from joins/filters), because the target's columns then have out-edges and are not recognized as targets."
+ }
+}

@@ -1,0 +1,15 @@
+{
+ "id": "isolate",
+ "package": "isolate",
+ "base_version": "0.26.12",
+ "sdist": "isolate-0.26.12.tar.gz",
+ "url": "https://files.pythonhosted.org/packages/e0/d8/27c9efbdc1ac2e13c1a554102bb5a139069247aee66f955615a87a648f5e/isolate-0.26.12.tar.gz",
+ "sha256": "594174a70aab580bfb92cfe496f0944eeb52cae5e904382f61ca3d203f5e126e",
+ "fixed_version": "0.26.13",
+ "fix_released": "2026-11-13",
+ "pythonpath": "src",
+ "modules": [
+  "src/isolate/logger.py"
+ ],
+ "license": ""
+}

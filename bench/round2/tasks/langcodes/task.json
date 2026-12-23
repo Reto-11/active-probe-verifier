@@ -1,0 +1,15 @@
+{
+ "id": "langcodes",
+ "package": "langcodes",
+ "base_version": "3.5.1",
+ "sdist": "langcodes-3.5.1.tar.gz",
+ "url": "https://files.pythonhosted.org/packages/a9/75/f9edc5d72945019312f359e69ded9f82392a81d49c5051ed3209b100c0d2/langcodes-3.5.1.tar.gz",
+ "sha256": "40bff315e01b01d11c2ae3928dd4f5cbd74dd38f9bd912c12b9a3606c143f731",
+ "fixed_version": "3.5.2",
+ "fix_released": "2026-12-22",
+ "pythonpath": ".",
+ "modules": [
+  "langcodes/__init__.py"
+ ],
+ "license": ""
+}

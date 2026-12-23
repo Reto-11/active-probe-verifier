@@ -1,0 +1,15 @@
+{
+ "id": "axe-playwright-python",
+ "package": "axe-playwright-python",
+ "base_version": "0.1.8",
+ "sdist": "axe_playwright_python-0.1.8.tar.gz",
+ "url": "https://files.pythonhosted.org/packages/4c/3a/0ac4e97b92a3f8dc98f7dfb3b68c3e8d3811eda630000ccf4f7654e3498a/axe_playwright_python-0.1.8.tar.gz",
+ "sha256": "97de160210fd5ce51e552d21d3b0a1cabb850235942737643ee3b9398de81a47",
+ "fixed_version": "0.1.9",
+ "fix_released": "2026-11-23",
+ "pythonpath": ".",
+ "modules": [
+  "axe_playwright_python/base.py"
+ ],
+ "license": ""
+}

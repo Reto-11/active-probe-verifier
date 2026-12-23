@@ -1,0 +1,8 @@
+{
+ "build": {
+  "author": "claude-opus-5-6",
+  "attempts": 1,
+  "release": "sseclient-py-1.8.0-2.0.0",
+  "bug": "SSEClient._read/events mishandle line endings and BOM: CRLF/CR split across chunks or mixed endings (e.g. CR followed by LF, or CR then LF in the next chunk) produce wrong event boundaries, and a leading UTF-8 BOM corrupts the first field name so the first event is lost or misparsed."
+ }
+}

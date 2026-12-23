@@ -13,10 +13,11 @@ import urllib.request
 from contextlib import contextmanager
 from pathlib import Path
 
-BENCH = Path(__file__).resolve().parent.parent
+ROOT = Path(__file__).resolve().parent.parent
+BENCH = ROOT / os.environ.get("APVBENCH_SET", "")  # "" is the pilot, "round2" the second set
 TASKS = BENCH / "tasks"
-CACHE = Path(os.environ.get("APVBENCH_CACHE", BENCH / ".cache"))
-VENV = Path(os.environ.get("APVBENCH_VENV", BENCH / ".venv")).resolve()
+CACHE = Path(os.environ.get("APVBENCH_CACHE", ROOT / ".cache"))
+VENV = Path(os.environ.get("APVBENCH_VENV", ROOT / ".venv")).resolve()
 SANDBOX = Path(__file__).with_name("sandbox.sh")
 
 
@@ -94,3 +95,16 @@ def patches(tid: str) -> list[str]:
 
 def patch_text(tid: str, name: str) -> str:
     return (TASKS / tid / "patches" / f"{name}.patch").read_text()
+
+
+def label_tests(tid: str, corner: bool = False) -> dict[str, str]:
+    return {p.name: p.read_text() for p in sorted((TASKS / tid).glob("corner_test*.py" if corner else "label_test*.py"))}
+
+
+def run_labels(tid: str, tree: Path, corner: bool = False) -> dict:
+    """All label test files of the task (or those for corner cases), as one result."""
+    out = dict(exit=0, failed=[], passed=0, tail="")
+    for name, text in label_tests(tid, corner).items():
+        r = run_tests(tid, tree, name, text, 400)
+        out.update(exit=out["exit"] or r["exit"], failed=out["failed"] + r["failed"], passed=out["passed"] + r["passed"], tail=r["tail"] if r["exit"] else out["tail"])
+    return out

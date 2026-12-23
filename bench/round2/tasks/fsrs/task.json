@@ -1,0 +1,15 @@
+{
+ "id": "fsrs",
+ "package": "fsrs",
+ "base_version": "6.3.2",
+ "sdist": "fsrs-6.3.2.tar.gz",
+ "url": "https://files.pythonhosted.org/packages/7f/cf/3995867b03de059624aa49634d62895eef211f909b322c4a478dcd858bd8/fsrs-6.3.2.tar.gz",
+ "sha256": "7fe79947ceb92ca35fdca3dfa511a239be15b317cde63d6643a2da6110844d91",
+ "fixed_version": "6.3.3",
+ "fix_released": "2026-11-13",
+ "pythonpath": ".",
+ "modules": [
+  "fsrs/scheduler.py"
+ ],
+ "license": "MIT License\n        \n        Copyright (c) 2022 Open Spaced "
+}

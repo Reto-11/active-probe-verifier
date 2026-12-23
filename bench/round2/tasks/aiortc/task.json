@@ -1,0 +1,15 @@
+{
+ "id": "aiortc",
+ "package": "aiortc",
+ "base_version": "1.17.0",
+ "sdist": "aiortc-1.17.0.tar.gz",
+ "url": "https://files.pythonhosted.org/packages/04/f0/7ea7fd109ddb1fd347c071ebb1e626f92adf24999231b5d8019ea3bccea8/aiortc-1.17.0.tar.gz",
+ "sha256": "69c14be1699839b36ab8d8910b155cd95882f31e94b52edfb293cd827164df54",
+ "fixed_version": "1.17.1",
+ "fix_released": "2026-12-02",
+ "pythonpath": "src",
+ "modules": [
+  "src/aiortc/rtcdtlstransport.py"
+ ],
+ "license": "BSD-3-Clause"
+}

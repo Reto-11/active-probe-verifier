@@ -1,0 +1,15 @@
+{
+ "id": "srsly",
+ "package": "srsly",
+ "base_version": "3.0.0",
+ "sdist": "srsly-3.0.0.tar.gz",
+ "url": "https://files.pythonhosted.org/packages/af/fa/cf884a0e39a03b3224b328230f375bec7cd173fff5cd09e0584414b96df1/srsly-3.0.0.tar.gz",
+ "sha256": "53f058acb2ed4ded122fd4fb337a90fc17f14a6a01c98b1698f27f24ce7e6d3c",
+ "fixed_version": "3.0.1",
+ "fix_released": "2026-11-03",
+ "pythonpath": ".",
+ "modules": [
+  "srsly/_json_api.py"
+ ],
+ "license": "MIT"
+}

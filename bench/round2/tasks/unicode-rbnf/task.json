@@ -1,0 +1,15 @@
+{
+ "id": "unicode-rbnf",
+ "package": "unicode-rbnf",
+ "base_version": "2.5.1",
+ "sdist": "unicode_rbnf-2.5.1.tar.gz",
+ "url": "https://files.pythonhosted.org/packages/a7/a8/7fae3c3afa43a11d50a103eac8c849d5ed94fcb8c2524baefe4a0d210d18/unicode_rbnf-2.5.1.tar.gz",
+ "sha256": "d0b3e77d1ce27666d3e67834518c53642ff191e674ee423faa89c37f554a7efb",
+ "fixed_version": "2.5.2",
+ "fix_released": "2026-11-30",
+ "pythonpath": ".",
+ "modules": [
+  "unicode_rbnf/decimal_format.py"
+ ],
+ "license": "MIT"
+}

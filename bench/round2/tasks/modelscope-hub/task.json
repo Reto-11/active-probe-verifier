@@ -1,0 +1,15 @@
+{
+ "id": "modelscope-hub",
+ "package": "modelscope-hub",
+ "base_version": "0.7.0",
+ "sdist": "modelscope_hub-0.7.0.tar.gz",
+ "url": "https://files.pythonhosted.org/packages/de/73/e26ea3c20a77bfb00f87a7d65fc39b38d53b256c9e7f42dbbb9040d5759c/modelscope_hub-0.7.0.tar.gz",
+ "sha256": "9eef39af521f58dd887c988b1854c01c926c79d57f93fa8205064a490e6f3210",
+ "fixed_version": "0.7.1",
+ "fix_released": "2026-11-10",
+ "pythonpath": "src",
+ "modules": [
+  "src/modelscope_hub/_download.py"
+ ],
+ "license": "Apache-2.0"
+}

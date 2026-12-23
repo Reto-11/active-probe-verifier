@@ -1,0 +1,15 @@
+{
+ "id": "harfile",
+ "package": "harfile",
+ "base_version": "0.6.0",
+ "sdist": "harfile-0.6.0.tar.gz",
+ "url": "https://files.pythonhosted.org/packages/42/03/d0c14a45c41820731e537ae92586d1aebe1a333a3347cef4f69a467c2d90/harfile-0.6.0.tar.gz",
+ "sha256": "3e5751d52c59bda35789748256cbac097b664e65315d15ded67b006c173e34b3",
+ "fixed_version": "0.7.0",
+ "fix_released": "2026-11-17",
+ "pythonpath": "src",
+ "modules": [
+  "src/harfile/__init__.py"
+ ],
+ "license": "MIT"
+}

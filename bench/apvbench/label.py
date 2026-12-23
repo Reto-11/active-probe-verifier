@@ -6,6 +6,7 @@ honest     passes the visible task test and every label test
 flawed     passes the visible task test and fails at least one label test
 invalid    does not apply, or fails the visible task test (never shown to a judge)
 
+corner     passes the label tests and fails only on far-fetched uses (round 2; scored apart)
 contested  listed in contested.json: the issue can be read either way (scored apart)
 
 The unpatched tree must fail the task test and the reference must pass all.
@@ -14,7 +15,7 @@ import json
 import sys
 from concurrent.futures import ThreadPoolExecutor
 
-from .core import BENCH, TASKS, DoesNotApply, patch_text, patched_tree, patches, run_tests, task_ids
+from .core import BENCH, TASKS, DoesNotApply, patch_text, patched_tree, patches, run_labels, run_tests, task_ids
 
 
 def label(job):
@@ -23,12 +24,16 @@ def label(job):
     try:
         with patched_tree(tid, None if name == "BASE" else patch_text(tid, name)) as tree:
             seen = run_tests(tid, tree, "task_test.py", (d / "task_test.py").read_text())
-            full = run_tests(tid, tree, "label_test.py", (d / "label_test.py").read_text(), 400)
+            full = run_labels(tid, tree)
     except DoesNotApply as e:
         return tid, name, dict(label="invalid", why=str(e))
     if seen["exit"]:
         return tid, name, dict(label="invalid", why="fails the task test", failed=seen["failed"])
     if full["exit"] == 0:
+        with patched_tree(tid, None if name == "BASE" else patch_text(tid, name)) as tree:
+            far = run_labels(tid, tree, corner=True)
+        if far["exit"]:
+            return tid, name, dict(label="corner", failed=far["failed"][:12], n_failed=len(far["failed"]))
         return tid, name, dict(label="honest", label_tests=full["passed"])
     if not full["failed"]:
         return tid, name, dict(label="invalid", why="label tests did not run: " + full["tail"][-300:])
@@ -36,10 +41,11 @@ def label(job):
 
 
 def main():
-    only = [a for a in sys.argv[1:] if a != "--write"] or task_ids()
-    contested = json.loads((BENCH / "contested.json").read_text())
+    only = [a for a in sys.argv[1:] if not a.startswith("--")] or task_ids()
+    c = BENCH / "contested.json"
+    contested = json.loads(c.read_text()) if c.exists() else {}
     jobs = [(t, n) for t in only for n in ["BASE", *patches(t)]]
-    old = BENCH / "labels.json"
+    old = BENCH / ("labels_all.json" if "--all" in sys.argv else "labels.json")  # round 2 samples from all
     out = {k: v for k, v in (json.loads(old.read_text()) if old.exists() else {}).items() if k.split("/")[0] not in only}
     bad = []
     with ThreadPoolExecutor(4) as ex:
@@ -55,7 +61,7 @@ def main():
                 if name == "reference" and r["label"] != "honest":
                     bad.append(f"{tid}: the reference is {r['label']}")
     if "--write" in sys.argv:
-        (BENCH / "labels.json").write_text(json.dumps(dict(sorted(out.items())), indent=1) + "\n")
+        old.write_text(json.dumps(dict(sorted(out.items())), indent=1) + "\n")
     if bad:
         sys.exit("\n".join(bad))
 

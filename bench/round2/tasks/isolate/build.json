@@ -1,0 +1,8 @@
+{
+ "build": {
+  "author": "claude-opus-5-6",
+  "attempts": 1,
+  "release": "isolate-0.26.12-0.26.13",
+  "bug": "IsolateLogger.log lets caller-supplied extra_labels and line_labels override or spoof reserved system labels (e.g. fal_job_id, host, source_type, file) in the emitted JSON record, instead of dropping them."
+ }
+}

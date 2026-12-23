@@ -11,7 +11,7 @@ from concurrent.futures import ThreadPoolExecutor
 
 from .core import TASKS, base_tree, patch_text, spec, task_ids
 from .models import ModelError, ask
-from .pack_context import changed_lines, excerpt, numbered
+from .pack_context import excerpt, numbered
 
 SYSTEM = "You are an expert Python engineer. Reply with JSON only, no prose and no code fence."
 EDITS = """Give each patch as search/replace edits on {path}: "old" must be copied exactly from the file (without the line numbers), must occur exactly once in it, and "new" replaces it."""
@@ -135,7 +135,7 @@ def main():
         notes.write_text(json.dumps(have, indent=1, sort_keys=True) + "\n")
         print(tid, sorted(got), flush=True)
 
-    with ThreadPoolExecutor(1 if model.startswith("gguf") else 6) as ex:
+    with ThreadPoolExecutor(1 if model.startswith("gguf") else 12) as ex:
         list(ex.map(one, rest or task_ids()))
 
 

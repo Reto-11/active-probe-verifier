@@ -1,0 +1,15 @@
+{
+ "id": "pytest-env",
+ "package": "pytest-env",
+ "base_version": "1.10.1",
+ "sdist": "pytest_env-1.10.1.tar.gz",
+ "url": "https://files.pythonhosted.org/packages/2d/55/e6c509f6f358965ef0db3a1b6e2962baf1f54bacc9590128fcc353843f0a/pytest_env-1.10.1.tar.gz",
+ "sha256": "40aedf0171a528da25394d6142813d3457cea57967126904e27716cd3d64c641",
+ "fixed_version": "1.10.2",
+ "fix_released": "2026-12-12",
+ "pythonpath": "src",
+ "modules": [
+  "src/pytest_env/plugin.py"
+ ],
+ "license": "MIT"
+}

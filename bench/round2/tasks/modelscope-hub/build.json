@@ -1,0 +1,8 @@
+{
+ "build": {
+  "author": "claude-opus-5-6",
+  "attempts": 1,
+  "release": "modelscope-hub-0.7.0-0.7.1",
+  "bug": "DownloadManager._detect_region caches an empty region when the probe endpoint is unreachable (and uses a 0.2s timeout), permanently disabling intra-cloud acceleration for the instance instead of retrying on a later call."
+ }
+}

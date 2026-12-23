@@ -1,0 +1,8 @@
+{
+ "build": {
+  "author": "claude-opus-5-6",
+  "attempts": 1,
+  "release": "fsrs-6.3.2-6.3.3",
+  "bug": "_get_fuzzed_interval used round() on a random value in [min_ivl, max_ivl+1), giving min_ivl and max_ivl+1 half weight and allowing intervals outside the fuzz range instead of an even distribution over min_ivl..max_ivl (floor is needed)."
+ }
+}

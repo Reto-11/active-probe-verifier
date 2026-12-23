@@ -1,0 +1,8 @@
+{
+ "build": {
+  "author": "claude-opus-5-6",
+  "attempts": 1,
+  "release": "axe-playwright-python-0.1.8-0.1.9",
+  "bug": "Report generation crashes with a TypeError (str.join on a list) when a node's target contains nested lists for shadow DOM selectors, instead of rendering them as 'host >>> descendant'."
+ }
+}

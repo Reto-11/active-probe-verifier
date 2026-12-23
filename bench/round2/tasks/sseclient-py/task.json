@@ -1,0 +1,15 @@
+{
+ "id": "sseclient-py",
+ "package": "sseclient-py",
+ "base_version": "1.8.0",
+ "sdist": "sseclient-py-1.8.0.tar.gz",
+ "url": "https://files.pythonhosted.org/packages/e8/ed/3df5ab8bb0c12f86c28d0cadb11ed1de44a92ed35ce7ff4fd5518a809325/sseclient-py-1.8.0.tar.gz",
+ "sha256": "c547c5c1a7633230a38dc599a21a2dc638f9b5c297286b48b46b935c71fac3e8",
+ "fixed_version": "2.0.0",
+ "fix_released": "2026-11-15",
+ "pythonpath": ".",
+ "modules": [
+  "sseclient/__init__.py"
+ ],
+ "license": "Apache-2.0"
+}

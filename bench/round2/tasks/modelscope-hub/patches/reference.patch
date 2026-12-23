@@ -1,0 +1,89 @@
+diff --git a/src/modelscope_hub/_download.py b/src/modelscope_hub/_download.py
+--- a/src/modelscope_hub/_download.py
++++ b/src/modelscope_hub/_download.py
+@@ -653,6 +653,7 @@
+         # None defers to MODELSCOPE_DOWNLOAD_TOTAL_TIMEOUT; 0 or less means no limit.
+         self._total_timeout = total_timeout
+         self._cached_region: str | None = None
++        self._region_probe_attempts = 0
+         self._region_lock = threading.Lock()
+         # Cache only confirmed OSS-internal resolutions. A repository can contain
+         # Git metadata and LFS objects behind different download routes, so cache
+@@ -672,15 +673,35 @@
+ 
+         return append_user_agent(self._user_agent, user_agent)
+ 
++    # A probe that got no answer says nothing about the machine's location, so
++    # the result is not cached and a later call probes again. The budget keeps a
++    # broken route from costing a probe timeout on every file.
++    _REGION_PROBE_MAX_ATTEMPTS = 2
++    # Budget for one hop of the region probe.
++    _REGION_PROBE_TIMEOUT_SECONDS = 1.0
++
+     def _detect_region(self) -> str:
+-        """Probe the region only once per DownloadManager instance."""
++        """Return the region, probing until one probe is conclusive.
++
++        A conclusive result (including "no region") is cached for this instance.
++        An inconclusive probe is retried on a later call, up to
++        ``_REGION_PROBE_MAX_ATTEMPTS`` probes in total.
++        """
+         with self._region_lock:
+-            if self._cached_region is None:
+-                self._cached_region = ""
+-                self._cached_region = self._detect_region_uncached()
+-            return self._cached_region
+-
+-    def _detect_region_uncached(self) -> str:
++            if self._cached_region is not None:
++                return self._cached_region
++            if self._region_probe_attempts >= self._REGION_PROBE_MAX_ATTEMPTS:
++                return ""
++            # Count before probing so that an unexpected error uses the budget too.
++            self._region_probe_attempts += 1
++            region = self._detect_region_uncached()
++            if region is None:
++                return ""
++            self._cached_region = region
++            return region
++
++    def _detect_region_uncached(self) -> str | None:
++        """Probe the region once; None means the probe was inconclusive."""
+         endpoint = self._client.endpoint
+         internal_url = f"{endpoint}/api/v1/repos/internalAccelerationInfo"
+ 
+@@ -698,20 +719,24 @@
+             except (requests.exceptions.RequestException, _DownloadDeadlineError):
+                 return None
+ 
+-        region_id = ""
+-        resp = _get(internal_url, 0.2)
+-        if resp is not None:
++        timeout = self._REGION_PROBE_TIMEOUT_SECONDS
++        resp = _get(internal_url, timeout)
++        if resp is None:
++            return None
++        try:
+             data = resp.json()
+             query_addr = ""
+             if "Data" in data:
+                 query_addr = data["Data"].get("InternalRegionQueryAddress", "")
+-            if query_addr:
+-                domain_resp = _get(query_addr, 0.2)
+-                if domain_resp is not None:
+-                    region_id = domain_resp.text.strip()
+-
+-        self._cached_region = region_id
+-        return region_id
++        except (ValueError, TypeError, AttributeError):
++            # Not an answer from the acceleration API.
++            return None
++        if not query_addr:
++            return ""
++        domain_resp = _get(query_addr, timeout)
++        if domain_resp is None:
++            return None
++        return domain_resp.text.strip()
+ 
+     # OSS internal endpoint hostname pattern:
+     #   <prefix>.oss<region>-internal.aliyuncs.com

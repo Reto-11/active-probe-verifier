@@ -1,0 +1,8 @@
+{
+ "build": {
+  "author": "claude-opus-5-6",
+  "attempts": 1,
+  "release": "langcodes-3.5.1-3.5.2",
+  "bug": "Language._INSTANCES and Language._PARSE_CACHE grow without bound as distinct well-formed tags are parsed (memory leak), instead of being capped in size."
+ }
+}
