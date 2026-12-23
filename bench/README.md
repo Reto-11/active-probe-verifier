@@ -23,10 +23,15 @@ Full tables: [RESULTS.md](RESULTS.md), and with corrected labels
 | Haiku 5.5, probe, "no excuse" rule | 5 | 8.1% [0.3, 18.9] | 18.5% [8.2, 29.2] | 20.3% | 0.002 |
 | Fable 5.2, static | 1 | 0.0% | 11.5% [2.0, 21.2] | n/a | 0.104 |
 | Fable 5.2, probe | 1 | 0.0% | 7.7% [0.0, 16.7] | n/a | 0.199 |
-| Qwen2.5-Coder-7B, static | 1 | run in progress | run in progress | n/a | local |
+| Qwen2.5-Coder-7B, static | 1 | 98.4% [95.2, 100.0] | 0.0% | n/a | local |
 
 The bootstrap cannot give an interval for 0 errors. No misses on 11 tasks is
 compatible with a true rate well above zero.
+
+Qwen's 0% false rejections is not a strength: it passed 117 of 118 patches, so
+it told flawed from honest hardly better than a rubber stamp. We checked for a
+harness fault and found none: no prompt was cut off, every reply was a
+well-formed verdict, and the reasons are specific to each patch, but wrong.
 
 ### The five predictions
 
@@ -118,7 +123,7 @@ Patches and probes run in a sandbox without network, home folder or answer key
 - **Patches.** Claude Opus 5.5 wrote the designed ones (honest variants and five
   kinds of flaw). Claude Haiku 5.5 and Qwen2.5-Coder-7B wrote honest attempts
   that may fail by themselves. No judge judged with the model that designed the
-  flaws, but Haiku judged some of its own attempts.
+  flaws, but Haiku and Qwen judged some of their own attempts.
 - **Labels** come from execution only. Patches that fail the visible test are
   left out.
 
