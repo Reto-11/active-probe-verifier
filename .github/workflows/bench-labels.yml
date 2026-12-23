@@ -1,7 +1,5 @@
 name: bench labels
 on:
-  push:
-    paths: ["bench/**", ".github/workflows/bench-labels.yml"]
   workflow_dispatch:
 permissions:
   contents: read
