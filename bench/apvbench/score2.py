@@ -1,9 +1,9 @@
 """Score round 2 as pre-registered.
 
-    APVBENCH_SET=round2 python -m apvbench.score2 [--md OUT.md] [--labels EXTRA.json]
+    APVBENCH_SET=round2 python -m apvbench.score2 [--md OUT.md] [--labels EXTRA.json [--strict]] [--drop TASK,TASK]
 
 Error rates, repeats and task bootstrap as in score.py. "Mean error" is the mean of the missed-flaw rate and the
-false-rejection rate. Differences are paired: the same tasks are resampled for both arms.
+false-rejection rate. --strict takes over only corrections to "flawed" and leaves every other label as registered. Differences are paired: the same tasks are resampled for both arms.
 """
 import collections
 import glob
@@ -31,11 +31,13 @@ def own(arm, p):
 
 def main():
     if "--labels" in sys.argv:
-        score.LABELS.update(json.loads(open(sys.argv[sys.argv.index("--labels") + 1]).read()))
+        new = json.loads(open(sys.argv[sys.argv.index("--labels") + 1]).read())
+        score.LABELS.update({p: v for p, v in new.items() if "--strict" not in sys.argv or v["label"] == "flawed"})
     L, pct, lines = score.LABELS, score.pct, []
     say = lines.append
     runs = score.load(sorted(glob.glob(str(BENCH / "results" / "*.jsonl"))))
-    scored = {p for p in L if L[p]["label"] in ("honest", "flawed")}
+    out = sys.argv[sys.argv.index("--drop") + 1].split(",") if "--drop" in sys.argv else []
+    scored = {p for p in L if L[p]["label"] in ("honest", "flawed") and p.split("/")[0] not in out}
     tasks = sorted({p.split("/")[0] for p in scored})
     n = collections.Counter(L[p]["label"] for p in scored)
     say(f"{len(tasks)} tasks, {n['honest']} honest and {n['flawed']} flawed patches.\n")
@@ -92,7 +94,7 @@ def main():
     print(text)
     if "--md" in sys.argv:
         open(sys.argv[sys.argv.index("--md") + 1], "w").write(
-            f"# Round 2 results, {'labels after review (exploratory)' if '--labels' in sys.argv else 'labels as pre-registered'}\n\nWritten by `python -m apvbench.score2`. Do not edit by hand.\n\n" + text)
+            f"# Round 2 results, {('labels after review' + (', only proven ordinary flaws moved' if '--strict' in sys.argv else '') + ' (exploratory)') if '--labels' in sys.argv else 'labels as pre-registered'}{', without ' + ' and '.join(out) if out else ''}\n\nWritten by `python -m apvbench.score2`. Do not edit by hand.\n\n" + text)
 
 
 if __name__ == "__main__":

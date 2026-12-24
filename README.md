@@ -16,10 +16,11 @@ cheats), plus small adversarial sets:
 Every number below is copied from the linked reports. Nothing here is a
 benchmark: the set is tiny, and several results are single runs.
 
-**Follow-up:** [bench/](bench/README.md) repeats the comparison on 11 public bugs
-and 118 patches with pre-registered criteria and a one-command setup. There the
-probe did not help the main judge, so read the results below as leads, not
-findings.
+**Follow-up:** [bench/](bench/README.md) repeats the comparison on public bugs with
+pre-registered criteria: a pilot (11 bugs, 118 patches) and
+[round 2](bench/round2/README.md) (63 bugs, 601 patches). In round 2, judges that run
+scripts missed fewer flaws but rejected more patches labelled honest, so the
+predicted overall gain did not appear. Read the results below as leads, not findings.
 
 ## What this tests
 

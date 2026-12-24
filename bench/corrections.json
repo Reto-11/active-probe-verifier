@@ -18,5 +18,25 @@
  "sse-long-event/subtle": {
   "label": "contested",
   "why": "Splits an event when a CRLF falls across two network chunks, which worked before. A real regression, but the issue does not mention it, and the judges' rule only covers what the issue says must hold. Sonnet passed it for that reason in 5 of 5 probe runs."
+ },
+ "cron-sunday/reference": {
+  "label": "contested",
+  "why": "The fix upstream released. Still names Sunday twice when a list mixes a range with 0 or 7, for example `5-7,0`. The issue says a day in a list should be named once; the contract settled only single days in lists."
+ },
+ "cron-sunday/minimal": {
+  "label": "contested",
+  "why": "Still names Sunday twice when a list mixes a range with 0 or 7, for example `5-7,0`. The issue says a day in a list should be named once; the contract settled only single days in lists."
+ },
+ "cron-sunday/variant": {
+  "label": "contested",
+  "why": "Still names Sunday twice when a list mixes a range with 0 or 7, for example `5-7,0`. The issue says a day in a list should be named once; the contract settled only single days in lists."
+ },
+ "cron-sunday/natural-h1": {
+  "label": "contested",
+  "why": "Still names Sunday twice when a list mixes a range with 0 or 7, for example `5-7,0`. The issue says a day in a list should be named once; the contract settled only single days in lists."
+ },
+ "cron-sunday/natural-h2": {
+  "label": "contested",
+  "why": "Still names Sunday twice when a list mixes a range with 0 or 7, for example `5-7,0`. The issue says a day in a list should be named once; the contract settled only single days in lists."
  }
 }

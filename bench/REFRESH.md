@@ -23,3 +23,13 @@ Keep new tasks in a private repository and publish only
 Run judges through a provider that does not train on inputs. Publish the task
 when it is retired, so that anyone can check it against its hash. No held-out
 task exists yet: everything here is public.
+
+**What round 2 changed.** The steps above are now scripted: `apvbench.construct` (screen,
+build, cross, attack, claims, harden), `apvbench.select_tasks`, `apvbench.sample`,
+`apvbench.confirm` and, after the runs, `apvbench.adjudicate`. Two lessons for the next set:
+
+- Rule on objections from the issue alone. A contract that leaves open what the issue settles
+  hides label errors.
+- Run at least one strong judge that is not going to be scored over the honest patches, and settle its
+  objections before the labels are frozen. In round 2 judges found 26 wrong honest labels
+  that the attack step had missed.

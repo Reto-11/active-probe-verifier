@@ -5,7 +5,8 @@ flawed one? 11 public Python bugs, 118 patches labelled by execution, several
 checkers, and the pass criteria written down before the runs
 ([PREREGISTRATION.md](PREREGISTRATION.md)).
 
-This is a pilot of a benchmark. It is too small to rank models.
+This is a pilot of a benchmark. It is too small to rank models. **[Round 2](round2/README.md)**
+is the larger run: 63 new bugs, 601 patches, new predictions.
 
 ## Results
 
@@ -69,13 +70,17 @@ Judges' objections to honest patches were run, not trusted
 left open something the issue settles. Two patches should be flawed and two
 contested, one of them the fix upstream released. A fifth, `sse-long-event/subtle`,
 is contested for the opposite reason: its label rests on something the issue does
-not say
-([corrections.json](corrections.json)). The numbers above keep the registered
-labels.
+not say. The numbers above keep the registered labels.
+
+**Added after the first version of this report:** all five honest patches of
+`cron-sunday`, the upstream fix included, still name Sunday twice in a list such as
+`5-7,0`, although the issue says a day in a list should be named once. They are now
+contested too. The main objection to `patch-alias` was run as well and is false. All changes:
+[corrections.json](corrections.json).
 
 With corrected labels, Fable with a probe makes no error on the set. The probe
-is still no help to Sonnet (+1.2 points [-2.5, +5.2]) and is close to helping Haiku
-(-4.4 points [-8.4, +0.4]). Treat this as a hint only: the corrections come from
+is still no help to Sonnet (+0.8 points [-3.1, +5.1]) and is close to helping Haiku
+(-5.1 points [-8.8, +0.0]). Treat this as a hint only: the corrections come from
 objections raised by these same judges, which favours them.
 
 ### Patches written against a checker (exploratory)
@@ -143,5 +148,8 @@ Patches and probes run in a sandbox without network, home folder or answer key
   1,200 tokens of its overhead per call.
 - Everything here is public and will leak into training data. See
   [REFRESH.md](REFRESH.md).
+
+The second set uses the same commands after the word `round2`, for example
+`./run.sh round2 setup`.
 
 Third-party source quoted in patches: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

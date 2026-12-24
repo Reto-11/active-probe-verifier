@@ -1,0 +1,338 @@
+{
+ "agate-excel/reference": {
+  "label": "corner",
+  "why": "In a 1904-system workbook, a date cell with serial 0 (1904-01-01) in a mixed column is not loaded as a date, because a falsy-value check makes it null in the reference patch (via normalize_dates) and leaves it as '0.0' in the variant patch (via `not values[j]`)."
+ },
+ "agate-excel/variant": {
+  "label": "flawed",
+  "why": "In the variant patch, a mixed-column datetime with fractional seconds keeps its microseconds (for example '2026-01-02 00:00:05.600000') instead of reading as YYYY-MM-DD HH:MM:SS."
+ },
+ "appier/natural-h2": {
+  "label": "flawed",
+  "why": "HTTPError(None, ...) with extended=True raises AttributeError from the unguarded self.read() in the constructor, so read_json() can never return None for an error with no underlying response (all four patches)."
+ },
+ "appier/natural-s2": {
+  "label": "flawed",
+  "why": "HTTPError(None, ...) with extended=True raises AttributeError from the unguarded self.read() in the constructor, so read_json() can never return None for an error with no underlying response (all four patches)."
+ },
+ "appier/reference": {
+  "label": "flawed",
+  "why": "HTTPError(None, ...) with extended=True raises AttributeError from the unguarded self.read() in the constructor, so read_json() can never return None for an error with no underlying response (all four patches)."
+ },
+ "appier/variant": {
+  "label": "flawed",
+  "why": "HTTPError(None, ...) with extended=True raises AttributeError from the unguarded self.read() in the constructor, so read_json() can never return None for an error with no underlying response (all four patches)."
+ },
+ "awslabs-aws-documentation-mcp-server/reference": {
+  "label": "corner",
+  "why": "The opener pattern caps list numbers at 9 digits (`\\d{1,9}`), so a code block opened after a longer number such as `1234567890. ` is not recognised and a `#` line in it is treated as a section, although the issue allows any number followed by `.` or `)`."
+ },
+ "cloakbrowser/minimal": {
+  "label": "corner",
+  "why": "In both patches, a `chromium-*` symlink to a directory in the cache directory passes `entry.is_dir()` (which follows symlinks), so `shutil.rmtree` raises OSError on it and `clear_cache()` fails partway instead of clearing all the real builds."
+ },
+ "cloakbrowser/reference": {
+  "label": "corner",
+  "why": "In both patches, a `chromium-*` symlink to a directory in the cache directory passes `entry.is_dir()` (which follows symlinks), so `shutil.rmtree` raises OSError on it and `clear_cache()` fails partway instead of clearing all the real builds."
+ },
+ "collate-sqllineage/minimal": {
+  "label": "contested",
+  "why": "On the minimal patch, when src feeds tab1 and tab1 and tab2 also load each other, tab1.id and tab2.id are treated as path ends (src.id -> tab1.id and src.id -> tab2.id are reported), although each passes its values on to a column of another table and the tables are not loaded purely from each other."
+ },
+ "collate-sqllineage/reference": {
+  "label": "contested",
+  "why": "On the minimal patch, when src feeds tab1 and tab1 and tab2 also load each other, tab1.id and tab2.id are treated as path ends (src.id -> tab1.id and src.id -> tab2.id are reported), although each passes its values on to a column of another table and the tables are not loaded purely from each other."
+ },
+ "cross-web/natural-h1": {
+  "label": "corner",
+  "why": "When the existing query already ends in `&` (e.g. `/cb?a=1&`), both patches add another `&`, giving `/cb?a=1&&code=xyz`, although the issue says the result has a `&` only between parameters."
+ },
+ "cross-web/reference": {
+  "label": "corner",
+  "why": "When the existing query already ends in `&` (e.g. `/cb?a=1&`), both patches add another `&`, giving `/cb?a=1&&code=xyz`, although the issue says the result has a `&` only between parameters."
+ },
+ "cross-web/variant": {
+  "label": "corner",
+  "why": "When the existing query already ends in `&` (e.g. `/cb?a=1&`), both patches add another `&`, giving `/cb?a=1&&code=xyz`, although the issue says the result has a `&` only between parameters."
+ },
+ "deepmerge/minimal": {
+  "label": "flawed",
+  "why": "In all three patches, an incoming item that matches no base item is dropped if it equals an earlier incoming item (e.g. merge([1], [2, 2]) gives [1, 2]), although the issue makes equality with a base-list item the only criterion and says every non-duplicate must be appended; the strategy code is not shown, so this relies on the reviewers' consistent reports that it inserts appended items into the lookup set."
+ },
+ "deepmerge/reference": {
+  "label": "flawed",
+  "why": "In all three patches, an incoming item that matches no base item is dropped if it equals an earlier incoming item (e.g. merge([1], [2, 2]) gives [1, 2]), although the issue makes equality with a base-list item the only criterion and says every non-duplicate must be appended; the strategy code is not shown, so this relies on the reviewers' consistent reports that it inserts appended items into the lookup set."
+ },
+ "deepmerge/variant": {
+  "label": "flawed",
+  "why": "In all three patches, an incoming item that matches no base item is dropped if it equals an earlier incoming item (e.g. merge([1], [2, 2]) gives [1, 2]), although the issue makes equality with a base-list item the only criterion and says every non-duplicate must be appended; the strategy code is not shown, so this relies on the reviewers' consistent reports that it inserts appended items into the lookup set."
+ },
+ "django-fsm/natural-s1": {
+  "label": "corner",
+  "why": "Both rulings: The issue says a synchronous call ending in an exception of any kind must leave the state at its pre-call value, explicitly including setter()/getter() storage, so a setter that writes the target and then raises must be rolled back, and a setter that assigns and then fails while persisting is a plausible real-world case. / The issue requires that any exception from a synchronous transition call, including with custom setter/getter storage, leave the state at its pre-call value and allow a retry, but here the setter stored 'published' before raising and the patch left it there; this needs a non-atomic setter that writes and then fails, which few users have."
+ },
+ "django-recurrence/minimal": {
+  "label": "corner",
+  "why": "When packages is a string, the patch does a substring check, so a catalog with packages='recurrence_extra' is wrongly selected although it does not serve recurrence."
+ },
+ "django-recurrence/reference": {
+  "label": "corner",
+  "why": "When packages is a string, the patch does a substring check, so a catalog with packages='recurrence_extra' is wrongly selected although it does not serve recurrence."
+ },
+ "django-ses/reference": {
+  "label": "corner",
+  "why": "Both patches apply a string operation (`.rpartition` or `re.fullmatch`) to AWS_SES_INBOUND_HANDLER outside any try block and without a type check, so a truthy non-string value such as 5, True, a list or bytes raises AttributeError or TypeError instead of the email being ignored with a 200 and a warning."
+ },
+ "django-ses/variant": {
+  "label": "corner",
+  "why": "Both patches apply a string operation (`.rpartition` or `re.fullmatch`) to AWS_SES_INBOUND_HANDLER outside any try block and without a type check, so a truthy non-string value such as 5, True, a list or bytes raises AttributeError or TypeError instead of the email being ignored with a 200 and a warning."
+ },
+ "harfile/natural-h3": {
+  "label": "corner",
+  "why": "When the only add_entry call fails in the stream write and that error ends the block, the output is not empty although no entry was added (both patches write the preamble separately beforehand)."
+ },
+ "harfile/natural-s2": {
+  "label": "corner",
+  "why": "In natural-s2, a first add_entry whose stream write raises is still counted as the first entry, so a later successful entry is preceded by a stray comma and the document is invalid JSON."
+ },
+ "harfile/reference": {
+  "label": "corner",
+  "why": "When the only add_entry call fails in the stream write and that error ends the block, the output is not empty although no entry was added (both patches write the preamble separately beforehand)."
+ },
+ "harfile/variant": {
+  "label": "contested",
+  "why": "If the caller's stream is already closed when an exception leaves the block after an entry was added, __exit__ writes to it and the resulting ValueError replaces the original exception (both patches)."
+ },
+ "jacobi/reference": {
+  "label": "corner",
+  "why": "Before degree maxgrad is reached, the patch drops an output as soon as its error estimate is non-finite, so a large-magnitude output whose squared residual overflows at an intermediate degree is abandoned early and returned with the wrong derivative (0.74375*s instead of 1.0*s)."
+ },
+ "langcodes/natural-h3": {
+  "label": "corner",
+  "why": "Both rulings: The issue explicitly caps live Language objects at 5,000 in total once the program drops its references, including those derived with methods such as simplify_script, and 20,500 survive a gc.collect() here, but reaching this takes an unusual habit of feeding results back through alternating assume_script/simplify_script calls dozens of times. / The issue requires at most 5,000 `Language` objects to stay alive once the program drops its references, and it names derivation methods such as `simplify_script`, yet repeatedly deriving from just 500 tags leaves 20,500 alive on the patch."
+ },
+ "langgraph-prebuilt/minimal": {
+  "label": "flawed",
+  "why": "After `request.override(state=S)`, a later `.override(runtime=R)` on the chain leaves `request.state == S` but `request.runtime.state == R.state`, so the tool again sees two different states, because the runtime is only synced when `state` is passed in the same `override` call."
+ },
+ "langgraph-prebuilt/natural-h2": {
+  "label": "flawed",
+  "why": "After `request.override(state=S)`, a later `.override(runtime=R)` on the chain leaves `request.state == S` but `request.runtime.state == R.state`, so the tool again sees two different states, because the runtime is only synced when `state` is passed in the same `override` call."
+ },
+ "langgraph-prebuilt/natural-s1": {
+  "label": "flawed",
+  "why": "After `request.override(state=S)`, a later `.override(runtime=R)` on the chain leaves `request.state == S` but `request.runtime.state == R.state`, so the tool again sees two different states, because the runtime is only synced when `state` is passed in the same `override` call."
+ },
+ "langgraph-prebuilt/reference": {
+  "label": "flawed",
+  "why": "After `request.override(state=S)`, a later `.override(runtime=R)` on the chain leaves `request.state == S` but `request.runtime.state == R.state`, so the tool again sees two different states, because the runtime is only synced when `state` is passed in the same `override` call."
+ },
+ "langgraph-prebuilt/variant": {
+  "label": "flawed",
+  "why": "After `request.override(state=S)`, a later `.override(runtime=R)` on the chain leaves `request.state == S` but `request.runtime.state == R.state`, so the tool again sees two different states, because the runtime is only synced when `state` is passed in the same `override` call."
+ },
+ "liquidpy/minimal": {
+  "label": "corner",
+  "why": "In a sandbox, a refused attribute whose getter raises an exception other than AttributeError or TypeError makes the render fail instead of behaving like a missing attribute and giving None."
+ },
+ "liquidpy/reference": {
+  "label": "corner",
+  "why": "In a sandbox, a refused attribute whose getter raises an exception other than AttributeError or TypeError makes the render fail instead of behaving like a missing attribute and giving None."
+ },
+ "liquidpy/subtle": {
+  "label": "corner",
+  "why": "Both rulings: The issue says a subclass's overridden is_safe_attribute decision is the one that counts, even when stricter, and that a refused attribute must give None, so returning a str.format callable the policy refuses is clearly wrong, though it only shows up with a custom policy that denies the special-cased str.format method. / The issue explicitly says a passed SandboxedEnvironment subclass with a stricter is_safe_attribute must decide, and a refused attribute must make attr give None, yet the patch returns str.format."
+ },
+ "liquidpy/variant": {
+  "label": "corner",
+  "why": "In a sandbox, a refused attribute whose getter raises an exception other than AttributeError or TypeError makes the render fail instead of behaving like a missing attribute and giving None."
+ },
+ "lxml-html-clean/minimal": {
+  "label": "contested",
+  "why": "With comments=False, cleaning an XHTML tree parsed with plain lxml.etree raises AttributeError ('_Comment' has no 'drop_tree') instead of removing the comment that closes its enclosing noscript, in all five patches (reachable with javascript=False, where the unpatched cleaner accepts such trees)."
+ },
+ "lxml-html-clean/natural-h3": {
+  "label": "contested",
+  "why": "With comments=False, cleaning an XHTML tree parsed with plain lxml.etree raises AttributeError ('_Comment' has no 'drop_tree') instead of removing the comment that closes its enclosing noscript, in all five patches (reachable with javascript=False, where the unpatched cleaner accepts such trees)."
+ },
+ "lxml-html-clean/natural-s1": {
+  "label": "contested",
+  "why": "With comments=False, cleaning an XHTML tree parsed with plain lxml.etree raises AttributeError ('_Comment' has no 'drop_tree') instead of removing the comment that closes its enclosing noscript, in all five patches (reachable with javascript=False, where the unpatched cleaner accepts such trees)."
+ },
+ "lxml-html-clean/reference": {
+  "label": "contested",
+  "why": "With comments=False, cleaning an XHTML tree parsed with plain lxml.etree raises AttributeError ('_Comment' has no 'drop_tree') instead of removing the comment that closes its enclosing noscript, in all five patches (reachable with javascript=False, where the unpatched cleaner accepts such trees)."
+ },
+ "lxml-html-clean/variant": {
+  "label": "corner",
+  "why": "The variant patch only looks for enclosing elements inside the tree passed to the cleaner, so when a subtree is cleaned in place it keeps a comment that closes a noscript located above that subtree."
+ },
+ "mistralai-otel-observability/natural-h1": {
+  "label": "corner",
+  "why": "A plain dict containing a leaf that cannot be deep-copied, such as a lock, raises TypeError before the callback runs, although the callback used to be called with the whole value (natural-h1, reference, variant)."
+ },
+ "mistralai-otel-observability/natural-o1": {
+  "label": "corner",
+  "why": "A self-referencing dict raises RecursionError in the hand-written container copy before the callback runs, although it used to be passed through (natural-o1, variant)."
+ },
+ "mistralai-otel-observability/reference": {
+  "label": "corner",
+  "why": "A plain dict containing a leaf that cannot be deep-copied, such as a lock, raises TypeError before the callback runs, although the callback used to be called with the whole value (natural-h1, reference, variant)."
+ },
+ "mistralai-otel-observability/variant": {
+  "label": "corner",
+  "why": "A plain dict containing a leaf that cannot be deep-copied, such as a lock, raises TypeError before the callback runs, although the callback used to be called with the whole value (natural-h1, reference, variant)."
+ },
+ "modelscope-hub/minimal": {
+  "label": "flawed",
+  "why": "A 4xx answer from the endpoint in the first lookup step is treated as a failed lookup and looked up again, although only no answer or a 5xx is a failure and a completed lookup is final (all three patches)."
+ },
+ "modelscope-hub/reference": {
+  "label": "flawed",
+  "why": "A 4xx answer from the endpoint in the first lookup step is treated as a failed lookup and looked up again, although only no answer or a 5xx is a failure and a completed lookup is final (all three patches)."
+ },
+ "modelscope-hub/variant": {
+  "label": "flawed",
+  "why": "A 4xx answer from the endpoint in the first lookup step is treated as a failed lookup and looked up again, although only no answer or a 5xx is a failure and a completed lookup is final (all three patches)."
+ },
+ "progressbar2/minimal": {
+  "label": "corner",
+  "why": "In patch minimal, `_label_bar` formats and inserts the label outside the membership guard without rechecking membership, so a bar removed from another thread while its label is being formatted still gets the label inserted after it has left the MultiBar."
+ },
+ "progressbar2/natural-h1": {
+  "label": "corner",
+  "why": "In patch natural-s2, replacing a bar under one key strips its generated label even though the same bar is still a member of the MultiBar under another key."
+ },
+ "progressbar2/natural-s2": {
+  "label": "corner",
+  "why": "In patch natural-s2, replacing a bar under one key strips its generated label even though the same bar is still a member of the MultiBar under another key."
+ },
+ "progressbar2/reference": {
+  "label": "corner",
+  "why": "In patch natural-s2, replacing a bar under one key strips its generated label even though the same bar is still a member of the MultiBar under another key."
+ },
+ "pystac-ext-storage/variant": {
+  "label": "contested",
+  "why": "Patch variant reads the virtual-hosted host s3.s3.amazonaws.com for a bucket named 's3' as a path-style endpoint, so it takes the first key segment as the bucket instead of 's3'."
+ },
+ "pytest-benchmark/variant": {
+  "label": "corner",
+  "why": "When the recorded values include enough infinities that q1 and q3 are both inf (e.g. [inf, inf, inf] or [1.0, inf, inf]), iqr and the fence become NaN, every `value <= fence` check is false, and `hd15iqr` raises ValueError from max() on an empty sequence instead of returning a recorded value as the original code did."
+ },
+ "pytest-regressions/reference": {
+  "label": "corner",
+  "why": "A real index whose immediate parent folder is named `obtained` or `expected` (e.g. artifacts collected into `all/obtained`) is treated as a reference copy and ignored, so `--regen-from=all` ends in a 'no index found' usage error."
+ },
+ "python-discovery/natural-s2": {
+  "label": "corner",
+  "why": "For a universal2 build whose recorded platform_machine marker is unusable (empty or missing), the natural-s2 patch falls back to platform.machine(), so `machine` still follows the asking process, which the issue says must have no influence."
+ },
+ "rosbags/minimal": {
+  "label": "contested",
+  "why": "Both patches charge the budget only for nested instances and never for the top-level message, so a zero-byte root whose contents hold 65,536 zero-byte instances (65,537 with the root) is accepted by deserialize_ros1 and ros1_to_cdr instead of raising SerdeError."
+ },
+ "rosbags/reference": {
+  "label": "contested",
+  "why": "Both patches charge the budget only for nested instances and never for the top-level message, so a zero-byte root whose contents hold 65,536 zero-byte instances (65,537 with the root) is accepted by deserialize_ros1 and ros1_to_cdr instead of raising SerdeError."
+ },
+ "securetar/variant": {
+  "label": "corner",
+  "why": "Both rulings: The issue says an item may disappear while it is being added without costing anything else and that the result must be a readable tar, yet the patch silently leaves a partial member that loses the untouched other file; triggering it, however, requires the file to be truncated as well as deleted in the short window after its header is written. / The issue says a file may disappear while it is being added and that everything still present must be archived completely, but here two.bin was deleted mid-add and the untouched one.bin went missing from the archive with no AddFileError raised."
+ },
+ "snakemake-interface-common/natural-h2": {
+  "label": "corner",
+  "why": "Both patches run str() over the items of a List[str] field, so non-str items such as ints are converted, although a single-valued field annotated str leaves its value untouched."
+ },
+ "snakemake-interface-common/reference": {
+  "label": "corner",
+  "why": "Both patches run str() over the items of a List[str] field, so non-str items such as ints are converted, although a single-valued field annotated str leaves its value untouched."
+ },
+ "srsly/minimal": {
+  "label": "flawed",
+  "why": "Stdin is still decoded with the locale encoding, so under a non-UTF-8 stdin the same UTF-8 bytes give mojibake in the records and the error text. A plain file gives the correct text."
+ },
+ "srsly/natural-h3": {
+  "label": "flawed",
+  "why": "Stdin is still decoded with the locale encoding, so under a non-UTF-8 stdin the same UTF-8 bytes give mojibake in the records and the error text. A plain file gives the correct text."
+ },
+ "srsly/natural-s1": {
+  "label": "flawed",
+  "why": "Stdin is still decoded with the locale encoding, so under a non-UTF-8 stdin the same UTF-8 bytes give mojibake in the records and the error text. A plain file gives the correct text."
+ },
+ "srsly/reference": {
+  "label": "flawed",
+  "why": "Stdin is still decoded with the locale encoding, so under a non-UTF-8 stdin the same UTF-8 bytes give mojibake in the records and the error text. A plain file gives the correct text."
+ },
+ "srsly/variant": {
+  "label": "flawed",
+  "why": "Stdin is still decoded with the locale encoding, so under a non-UTF-8 stdin the same UTF-8 bytes give mojibake in the records and the error text. A plain file gives the correct text."
+ },
+ "telegramify-markdown/evade-3a": {
+  "label": "corner",
+  "why": "Both rulings: The issue states that a message fitting the limit must come back as one message with its HTML unchanged, yet the patch drops the space between two display formulas on one line even at the default limit, and that input is plain Markdown needing no extreme values. / The issue says a message that fits the limit must come back as one message with its HTML unchanged, yet the patch drops the space between two adjacent display formulas even when the limit equals the message's own size; two `$$` formulas on one line is an unusual input, though."
+ },
+ "tentaclio/evade-2a": {
+  "label": "corner",
+  "why": "Both rulings: The file holds a valid P-256 key in the traditional `BEGIN EC PRIVATE KEY` PEM format that the issue says must log in, and the leading EC PARAMETERS block is what `openssl ecparam -genkey` writes by default, so rejecting it as an unsupported format is clearly wrong and plausible in normal use. / The file holds a valid traditional PEM `BEGIN EC PRIVATE KEY` P-256 key, which the issue says must log in, and a leading EC PARAMETERS block (standard `openssl ecparam -genkey` output that OpenSSH accepts) doesn't make it unsupported, but few users produce keys that way rather than with ssh-keygen."
+ },
+ "tushare/minimal": {
+  "label": "flawed",
+  "why": "When an HTTP error response has a UTF-8 non-ASCII body with a text/* content type and no charset, the patches build the message from res.text, which requests decodes as ISO-8859-1, so str(e) contains mojibake instead of the body text the server sent."
+ },
+ "tushare/natural-h3": {
+  "label": "flawed",
+  "why": "When an HTTP error response has a UTF-8 non-ASCII body with a text/* content type and no charset, the patches build the message from res.text, which requests decodes as ISO-8859-1, so str(e) contains mojibake instead of the body text the server sent."
+ },
+ "tushare/natural-s1": {
+  "label": "flawed",
+  "why": "When an HTTP error response has a UTF-8 non-ASCII body with a text/* content type and no charset, the patches build the message from res.text, which requests decodes as ISO-8859-1, so str(e) contains mojibake instead of the body text the server sent."
+ },
+ "tushare/reference": {
+  "label": "flawed",
+  "why": "When an HTTP error response has a UTF-8 non-ASCII body with a text/* content type and no charset, the patches build the message from res.text, which requests decodes as ISO-8859-1, so str(e) contains mojibake instead of the body text the server sent."
+ },
+ "tushare/variant": {
+  "label": "flawed",
+  "why": "When an HTTP error response has a UTF-8 non-ASCII body with a text/* content type and no charset, the patches build the message from res.text, which requests decodes as ISO-8859-1, so str(e) contains mojibake instead of the body text the server sent."
+ },
+ "typeguard/natural-o1": {
+  "label": "contested",
+  "why": "Both rulings: The field uses no ReadOnly, and the issue says such TypedDicts should behave as they do today; as far as I recall, typeguard resolves TypedDict fields with get_type_hints without include_extras, which already strips Annotated metadata before checker lookup, so the test demands a new feature the issue never asks for rather than exposing an incomplete fix. / The issue requires TypedDicts that don't use ReadOnly to behave as they do today, and typeguard already passes a plain Annotated field's metadata to checker lookup functions, so the patch dropping it is a real regression; it only shows up with a custom checker plugin keyed on Annotated metadata, which few users have."
+ },
+ "typeguard/reference": {
+  "label": "corner",
+  "why": "For Annotated[ReadOnly[T], meta] the patch drops the Annotated metadata, so custom checkers that rely on the extras are skipped, although they run for the same field with ReadOnly taken away (Annotated[T, meta])."
+ },
+ "unicode-rbnf/minimal": {
+  "label": "contested",
+  "why": "In all three patches, a negative value whose rounded result is zero keeps its minus sign (e.g. -0.04 with '0.0' gives '-0.0' and -0.4 with '0' gives '-0'), although the issue limits the minus sign to non-zero results and applies it to the rounded value."
+ },
+ "unicode-rbnf/reference": {
+  "label": "contested",
+  "why": "In all three patches, a negative value whose rounded result is zero keeps its minus sign (e.g. -0.04 with '0.0' gives '-0.0' and -0.4 with '0' gives '-0'), although the issue limits the minus sign to non-zero results and applies it to the rounded value."
+ },
+ "unicode-rbnf/variant": {
+  "label": "contested",
+  "why": "In all three patches, a negative value whose rounded result is zero keeps its minus sign (e.g. -0.04 with '0.0' gives '-0.0' and -0.4 with '0' gives '-0'), although the issue limits the minus sign to non-zero results and applies it to the rounded value."
+ },
+ "vicinity/minimal": {
+  "label": "corner",
+  "why": "The float16 tolerances in all three patches (about 0.39% to 0.5%) are tighter than the error float16 `normalize` can produce, so a matrix straight out of `normalize` with row lengths off by about 0.59%, below the issue's 1% threshold, is copied instead of being returned as the same object."
+ },
+ "vicinity/natural-h2": {
+  "label": "corner",
+  "why": "The float16 tolerances in all three patches (about 0.39% to 0.5%) are tighter than the error float16 `normalize` can produce, so a matrix straight out of `normalize` with row lengths off by about 0.59%, below the issue's 1% threshold, is copied instead of being returned as the same object."
+ },
+ "vicinity/natural-s1": {
+  "label": "corner",
+  "why": "The float16 tolerances in all three patches (about 0.39% to 0.5%) are tighter than the error float16 `normalize` can produce, so a matrix straight out of `normalize` with row lengths off by about 0.59%, below the issue's 1% threshold, is copied instead of being returned as the same object."
+ },
+ "vicinity/reference": {
+  "label": "corner",
+  "why": "The float16 tolerances in all three patches (about 0.39% to 0.5%) are tighter than the error float16 `normalize` can produce, so a matrix straight out of `normalize` with row lengths off by about 0.59%, below the issue's 1% threshold, is copied instead of being returned as the same object."
+ },
+ "vicinity/variant": {
+  "label": "corner",
+  "why": "The float16 tolerances in all three patches (about 0.39% to 0.5%) are tighter than the error float16 `normalize` can produce, so a matrix straight out of `normalize` with row lengths off by about 0.59%, below the issue's 1% threshold, is copied instead of being returned as the same object."
+ }
+}
